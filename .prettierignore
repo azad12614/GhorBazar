@@ -1,0 +1,46 @@
+# Dependencies
+node_modules
+**/node_modules/**
+
+# Build outputs
+dist
+build
+.next
+.turbo
+.vite
+**/dist/**
+**/build/**
+**/.next/**
+**/.turbo/**
+**/.vite/**
+
+# Lock files
+bun.lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Coverage
+coverage
+**/coverage/**
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Generated files
+**/*.generated.*

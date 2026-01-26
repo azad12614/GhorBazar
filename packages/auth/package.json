@@ -1,0 +1,24 @@
+{
+  "name": "@GhorBazar/auth",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@GhorBazar/db": "workspace:*",
+    "@GhorBazar/env": "workspace:*",
+    "better-auth": "catalog:",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@GhorBazar/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}
