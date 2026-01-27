@@ -1,5 +1,5 @@
 {
-  "extends": "@GhorBazar/config/tsconfig.base.json",
+  "extends": "@GhorBazar/config/tsconfig",
   "compilerOptions": {
     "composite": true,
     "outDir": "dist",

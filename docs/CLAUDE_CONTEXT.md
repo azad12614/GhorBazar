@@ -2,6 +2,12 @@
 
 > **Purpose**: This file maintains project context for Claude Code sessions to ensure consistency and quick onboarding.
 
+## ⚠️ Important Reminders
+
+- **Always use `bun`** as the package manager (NOT npm, yarn, or pnpm)
+- Run commands with `bun run <script>` or `bunx <package>`
+- Install packages with `bun add <package>` or `bun add -D <package>`
+
 ## Project Overview
 
 **GhorBazar** is a monorepo project using Turborepo for managing multiple applications and shared packages.
@@ -14,6 +20,7 @@
 ## Tech Stack
 
 ### Frontend (apps/web)
+
 - **Framework**: React 19.2.3
 - **Build Tool**: Vite 7.0.2
 - **Routing**: TanStack Router 1.141.1
@@ -29,21 +36,25 @@
 - **Icons**: Lucide React 0.525.0
 
 ### Backend (apps/server)
+
 - **Framework**: Hono 4.8.2
 - **Runtime**: Bun
 - **API**: oRPC 1.12.2 (with OpenAPI, Zod integration)
 - **Build**: tsdown 0.16.5
 
 ### Database (packages/db)
+
 - **Database**: PostgreSQL (via Supabase)
 - **ORM**: Drizzle ORM 0.45.1
 - **Driver**: pg 8.17.1
 - **Validation**: Drizzle-Zod 0.8.3
 
 ### Authentication (packages/auth)
+
 - **Library**: Better Auth 1.4.9
 
 ### Development Tools
+
 - **Linting**: ESLint 9.39.2 with TypeScript ESLint
 - **Formatting**: Prettier 3.8.1
 - **Git Hooks**: Husky 9.1.7
@@ -96,6 +107,7 @@ Use `catalog:` in workspace package.json files to reference these versions.
 ## Key Commands
 
 ### Development
+
 ```bash
 bun run dev              # Run all apps in dev mode
 bun run dev:web          # Run web app only
@@ -104,12 +116,14 @@ bun run dev:native       # Run native app only
 ```
 
 ### Build
+
 ```bash
 bun run build            # Build all packages
 bun run check-types      # Type check all packages
 ```
 
 ### Database
+
 ```bash
 bun run db:push          # Push schema changes to database
 bun run db:studio        # Open Drizzle Studio
@@ -118,6 +132,7 @@ bun run db:migrate       # Run migrations
 ```
 
 ### Code Quality
+
 ```bash
 bun run lint             # Lint all files
 bun run lint:fix         # Auto-fix linting errors
@@ -126,6 +141,7 @@ bun run format:check     # Check formatting without modifying
 ```
 
 ### Package Management
+
 ```bash
 bun add <package>        # Add production dependency
 bun add -d <package>     # Add dev dependency
@@ -136,6 +152,7 @@ bun install              # Install all dependencies
 ## Configuration Files
 
 ### ESLint (`eslint.config.js`)
+
 - Flat config format (ESLint 9+)
 - TypeScript support via typescript-eslint
 - React + React Hooks rules
@@ -143,6 +160,7 @@ bun install              # Install all dependencies
 - Shared config in `packages/config/eslint.config.js`
 
 ### Prettier (`.prettierrc`)
+
 ```json
 {
   "arrowParens": "always",
@@ -156,6 +174,7 @@ bun install              # Install all dependencies
 ```
 
 ### TypeScript (`tsconfig.json`)
+
 - Target: ESNext
 - Module: ESNext
 - Module Resolution: bundler
@@ -163,24 +182,29 @@ bun install              # Install all dependencies
 - Bun types included
 
 ### lint-staged
+
 Runs on pre-commit hook:
+
 - ESLint auto-fix on `.js`, `.ts`, `.jsx`, `.tsx` files
 - Prettier format on all applicable files
 
 ## Development Workflow
 
 ### 1. Starting Development
+
 ```bash
 bun install              # Install dependencies
 bun run dev              # Start all services
 ```
 
 ### 2. Making Changes
+
 - Write code following TypeScript strict mode
 - ESLint and Prettier will run on pre-commit
 - Type checking happens during build
 
 ### 3. Database Changes
+
 ```bash
 # Edit schema in packages/db/src/schema.ts
 bun run db:generate      # Generate migration
@@ -188,6 +212,7 @@ bun run db:push          # Apply to database
 ```
 
 ### 4. Adding Dependencies
+
 ```bash
 # For workspace-specific dependencies
 cd apps/web
@@ -198,6 +223,7 @@ bun add <package>
 ```
 
 ### 5. Creating Components
+
 - Use TypeScript with strict types
 - Follow React best practices
 - Use Tailwind CSS for styling
@@ -206,21 +232,25 @@ bun add <package>
 ## Important Patterns
 
 ### API Layer (oRPC)
+
 - Define procedures in `packages/api`
 - Server implementation in `apps/server`
 - Client usage in `apps/web` with TanStack Query integration
 
 ### Authentication
+
 - Better Auth handles auth flows
 - Configuration in `packages/auth`
 - Integration with both frontend and backend
 
 ### Database Access
+
 - All schema definitions in `packages/db`
 - Use Drizzle ORM for queries
 - Type-safe with drizzle-zod
 
 ### Environment Variables
+
 - Validated in `packages/env`
 - Use `.env` files in workspace roots
 - Never commit sensitive values
@@ -228,6 +258,7 @@ bun add <package>
 ## Code Style Guidelines
 
 ### TypeScript
+
 - Use strict mode
 - Prefer `const` over `let`
 - Use arrow functions for callbacks
@@ -236,6 +267,7 @@ bun add <package>
 - Explicit types for public APIs
 
 ### React
+
 - Functional components only
 - Use hooks (useState, useEffect, etc.)
 - Custom hooks for reusable logic
@@ -243,6 +275,7 @@ bun add <package>
 - Prefer composition over inheritance
 
 ### Naming Conventions
+
 - Components: PascalCase (`UserProfile.tsx`)
 - Files: kebab-case (`user-profile.ts`)
 - Functions: camelCase (`getUserData`)
@@ -250,6 +283,7 @@ bun add <package>
 - Types/Interfaces: PascalCase (`UserData`)
 
 ### File Organization
+
 - One component per file
 - Co-locate tests with components
 - Group related files in folders
@@ -258,12 +292,15 @@ bun add <package>
 ## Git Workflow
 
 ### Pre-commit Hook
+
 Automatically runs:
+
 1. ESLint with auto-fix
 2. Prettier formatting
 3. Only on staged files
 
 ### Commit Message Format
+
 ```
 <type>: <subject>
 
@@ -277,27 +314,32 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 ### Common Issues
 
 **ESLint Errors**
+
 ```bash
 bun run lint:fix         # Auto-fix where possible
 ```
 
 **Type Errors**
+
 ```bash
 bun run check-types      # Check all workspaces
 ```
 
 **Dependency Issues**
+
 ```bash
 rm -rf node_modules bun.lock
 bun install              # Clean reinstall
 ```
 
 **Database Connection**
+
 - Check `.env` files in workspace roots
 - Verify PostgreSQL connection string
 - Ensure Supabase project is running
 
 **Build Failures**
+
 ```bash
 turbo clean              # Clean build cache
 bun run build            # Rebuild
@@ -306,30 +348,35 @@ bun run build            # Rebuild
 ## Architecture Decisions
 
 ### Why Monorepo?
+
 - Shared code between frontend/backend
 - Consistent tooling and configs
 - Atomic commits across services
 - Type safety across boundaries
 
 ### Why Bun?
+
 - Fast package installation
 - Native TypeScript support
 - Compatible with Node.js ecosystem
 - Built-in test runner
 
 ### Why Turborepo?
+
 - Intelligent build caching
 - Parallel task execution
 - Workspace dependency management
 - Remote caching support
 
 ### Why Drizzle ORM?
+
 - Type-safe queries
 - SQL-like syntax
 - Lightweight and fast
 - Great TypeScript integration
 
 ### Why TanStack Query?
+
 - Server state management
 - Automatic caching and revalidation
 - Optimistic updates
@@ -338,12 +385,14 @@ bun run build            # Rebuild
 ## Environment Setup
 
 ### Required Tools
+
 - Bun 1.3.6+
 - Node.js 18+ (for compatibility)
 - PostgreSQL (via Supabase)
 - Git
 
 ### IDE Setup
+
 - VSCode recommended
 - Extensions:
   - ESLint
@@ -353,6 +402,7 @@ bun run build            # Rebuild
   - Drizzle Kit
 
 ### Environment Variables
+
 ```bash
 # apps/server/.env
 DATABASE_URL=postgresql://...
@@ -390,16 +440,19 @@ VITE_API_URL=http://localhost:3000
 ## Deployment
 
 ### Build Process
+
 ```bash
 bun run build            # Build all packages
 ```
 
 ### Server Deployment
+
 - Compile with tsdown or bun build --compile
 - Deploy to VPS/container
 - Environment variables via platform
 
 ### Web Deployment
+
 - Build with Vite
 - Deploy to Vercel/Netlify/Cloudflare Pages
 - Environment variables via platform

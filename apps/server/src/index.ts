@@ -1,3 +1,15 @@
+import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
+
+// Get the directory of the current file
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load .env file from the project root (go up from apps/server/src to project root)
+const projectRoot = path.resolve(__dirname, "../../..");
+dotenv.config({ path: path.join(projectRoot, ".env") });
+
 import { createContext } from "@GhorBazar/api/context";
 import { appRouter } from "@GhorBazar/api/routers/index";
 import { auth } from "@GhorBazar/auth";

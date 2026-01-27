@@ -1,0 +1,1594 @@
+# GhorBazar
+
+## Product Requirements Document
+
+---
+
+| **Attribute**    | **Details**                        |
+| ---------------- | ---------------------------------- |
+| Document Version | 4.0                                |
+| Created          | January 2026                       |
+| Last Updated     | January 2026                       |
+| Author           | Team Optima Ratio (Rakib and Azad) |
+| Status           | Final Draft                        |
+| Team Size        | 2 Developers                       |
+
+---
+
+## Table of Contents
+
+1. [Executive Summary](#1-executive-summary)
+2. [Product Vision and Goals](#2-product-vision-and-goals)
+3. [Target Audience](#3-target-audience)
+4. [Development Phases Overview](#4-development-phases-overview)
+5. [Phase 1: MVP (Critical)](#5-phase-1-mvp-critical)
+6. [Phase 2: High Priority](#6-phase-2-high-priority)
+7. [Phase 3: Differentiating Features](#7-phase-3-differentiating-features)
+8. [Phase 4: Advanced Features](#8-phase-4-advanced-features)
+9. [Non-Functional Requirements](#9-non-functional-requirements)
+10. [Success Metrics](#10-success-metrics)
+11. [Risk Assessment](#11-risk-assessment)
+12. [Dependencies and Assumptions](#12-dependencies-and-assumptions)
+13. [Glossary](#13-glossary)
+
+---
+
+## 1. Executive Summary
+
+### 1.1 Problem Statement
+
+The construction materials market in Bangladesh faces significant challenges that create friction for both buyers and sellers:
+
+| Challenge         | Description                                                                      |
+| ----------------- | -------------------------------------------------------------------------------- |
+| Fragmented Market | Buyers struggle to find reliable vendors for quality construction materials      |
+| Price Opacity     | No standardized pricing; buyers often overpay due to lack of comparison options  |
+| Trust Issues      | Difficulty verifying vendor authenticity and product quality                     |
+| Limited Access    | Rural and semi-urban areas have limited access to diverse construction materials |
+
+### 1.2 Proposed Solution
+
+GhorBazar is an e-commerce platform connecting buyers with verified vendors for construction materials. The platform features price comparison, intelligent tools for material estimation, and professional services—all unified in a single marketplace.
+
+### 1.3 Value Proposition
+
+**For Buyers:**
+
+- One-stop shop for construction materials with price comparison across multiple sellers
+- Verified vendors with trust badges ensuring reliability
+- Construction calculators for accurate material estimation
+- Access to professional services for complete project support
+
+**For Vendors:**
+
+- Access to a broader customer base beyond physical store limitations
+- Digital storefront with minimal setup and maintenance
+- Order management and analytics dashboard for business insights
+- Trust building through verification badges and customer reviews
+
+### 1.4 Project Scope by Phase
+
+| Phase       | Focus              | Key Deliverables                                                                                                                           |
+| ----------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Phase 1** | MVP                | Multi-vendor marketplace, authentication, product catalog, cart/checkout, payment integration, order management, admin dashboard, wishlist |
+| **Phase 2** | Trust & Engagement | Communication & notifications, vendor certification, reviews/ratings, promotional tools, vendor analytics                                  |
+| **Phase 3** | Differentiation    | Construction calculators, price comparison engine, bulk order/RFQ system                                                                   |
+| **Phase 4** | Expansion          | Professional services marketplace, equipment rental, loyalty program, vendor subscriptions                                                 |
+
+---
+
+## 2. Product Vision and Goals
+
+### 2.1 Vision Statement
+
+> _"To become the trusted digital platform for construction materials in Bangladesh, empowering homeowners and builders to construct their dreams with transparency and ease."_
+
+### 2.2 Project Goals
+
+**Learning Objectives:**
+
+- Build a complete, production-ready e-commerce platform
+- Gain hands-on experience with full-stack development
+- Create a portfolio-worthy project demonstrating real-world skills
+- Practice agile methodologies and collaborative development
+
+**Product Objectives:**
+
+- Create a functional multi-vendor marketplace for construction materials
+- Enable vendors to list and manage their products easily
+- Provide buyers with a seamless shopping experience
+- Implement construction-specific features that differentiate from generic marketplaces
+
+### 2.3 Product Principles
+
+| Principle    | Description                                                    |
+| ------------ | -------------------------------------------------------------- |
+| Simplicity   | Focus on core features that work well before adding complexity |
+| User-Centric | Intuitive UX for both buyers and vendors                       |
+| Reliability  | Stable, bug-free core functionality                            |
+| Scalability  | Architecture that supports future growth                       |
+
+---
+
+## 3. Target Audience
+
+### 3.1 Primary User Segments
+
+| Segment               | Profile                     | Primary Need                     | Pain Point                                            |
+| --------------------- | --------------------------- | -------------------------------- | ----------------------------------------------------- |
+| Individual Homeowners | Age 28-55, urban/semi-urban | Quality materials at fair prices | Uncertainty about vendor reliability and fair pricing |
+| Small Contractors     | 2-10 employees              | Reliable supply, bulk pricing    | Cash flow constraints, inconsistent pricing           |
+| Vendors/Shop Owners   | Small to medium businesses  | Reach customers beyond locality  | Limited to walk-in customers only                     |
+
+### 3.2 User Personas
+
+**Persona 1: Rafiq Ahmed (Homeowner)**
+| Attribute | Details |
+|-----------|---------|
+| Age | 42 |
+| Occupation | Bank Manager |
+| Goal | Building his first home |
+| Challenge | No construction experience, worried about pricing |
+| Quote | _"I want to compare prices and know I'm paying fairly."_ |
+
+**Persona 2: Kamal Hossain (Contractor)**
+| Attribute | Details |
+|-----------|---------|
+| Age | 38 |
+| Occupation | Small contractor (5 workers) |
+| Goal | Better material prices to improve margins |
+| Challenge | Cannot negotiate factory prices due to small volume |
+| Quote | _"If I could get bulk prices, I could take on more projects."_ |
+
+**Persona 3: Nasreen Begum (Vendor)**
+| Attribute | Details |
+|-----------|---------|
+| Age | 45 |
+| Occupation | Hardware shop owner |
+| Goal | Sell products to more customers |
+| Challenge | Limited digital presence |
+| Quote | _"I have good products but only locals know about my shop."_ |
+
+---
+
+## 4. Development Phases Overview
+
+### 4.1 Sprint Point Reference Scale
+
+| Points | Criteria                               | Description                                                                                        |
+| :----: | -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+|   1    | Clear in head, no collaboration needed | Everything is crystal clear; no need to talk to anyone else; can start immediately                 |
+|   2    | Clear but time-consuming               | Task is well understood but requires significant implementation time                               |
+|   3    | Dependency or clarification needed     | Work depends on someone else's work OR road-blocked OR need more meetings/docs to clarify workflow |
+|   5    | Training or multi-person coordination  | Requires R&D/training OR involves more than 3 people to complete                                   |
+|   8    | Collection of tasks                    | Not a unit task; rather a collection of multiple sub-tasks bundled together                        |
+
+### 4.2 Phase Summary
+
+| Phase     | Priority       | Epics  | Sprint Points | Estimated Duration |
+| --------- | -------------- | :----: | :-----------: | :----------------: |
+| Phase 1   | P0 - Must Have |   7    |      105      |    5-6 sprints     |
+| Phase 2   | P1 - High      |   5    |      41       |    2-3 sprints     |
+| Phase 3   | P2 - Medium    |   3    |      25       |    1-2 sprints     |
+| Phase 4   | P3 - Future    |   4    |      42       |    2-3 sprints     |
+| **Total** | —              | **19** |    **213**    | **10-14 sprints**  |
+
+_Based on 2-person team velocity of 18-22 points per 2-week sprint_
+
+### 4.3 Complete Feature Map (19 Epics)
+
+```
+PHASE 1: MVP (Critical) - 7 Epics
+├── Epic 1: User Management System
+├── Epic 2: Product Catalog & Management
+├── Epic 3: Shopping Cart & Checkout
+├── Epic 4: Payment Integration
+├── Epic 5: Order Management
+├── Epic 6: Admin Dashboard
+└── Epic 7: Wishlist & Favorites
+
+PHASE 2: High Priority - 5 Epics
+├── Epic 8: Vendor Trust & Certification
+├── Epic 9: Review & Rating System
+├── Epic 10: Communication & Notifications
+├── Epic 11: Promotional Tools
+└── Epic 12: Vendor Analytics Dashboard
+
+PHASE 3: Differentiating Features - 3 Epics
+├── Epic 13: Construction Calculators
+├── Epic 14: Price Comparison Engine
+└── Epic 15: Bulk Order & RFQ System
+
+PHASE 4: Advanced Features - 4 Epics
+├── Epic 16: Professional Services Marketplace
+├── Epic 17: Equipment Rental System
+├── Epic 18: Rewards & Loyalty Program
+└── Epic 19: Vendor Subscription System
+```
+
+---
+
+## 5. Phase 1: MVP (Critical)
+
+**Total Sprint Points: 105**
+
+---
+
+### Epic 1: User Management System
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic establishes the authentication and authorization foundation for the entire platform. It encompasses buyer registration, login, and profile management, as well as vendor authentication and dashboard setup. The system implements role-based access control (Buyer, Vendor, Admin) and ensures secure session management. This is the critical first step that enables all other platform functionality—without user management, no other features can operate. The epic includes OAuth integration for social logins, password recovery flows, and the vendor onboarding process with document verification workflow. |
+| **Business Value** | Foundation for all platform interactions; enables user tracking, personalization, and security                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Dependencies**   | None (foundational epic)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Total Points**   | **21**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+
+#### User Stories
+
+**US-1.1: Buyer Authentication** `5 points`
+
+| Attribute | Details                                                       |
+| --------- | ------------------------------------------------------------- |
+| As a      | Buyer                                                         |
+| I want to | Register and login to the platform                            |
+| So that   | I can create an account, access my orders, and start shopping |
+
+**Acceptance Criteria:**
+
+- User can register with email address
+- Password validation (minimum 8 characters, complexity requirements)
+- Terms acceptance required before registration
+- Login with email and password
+- Social login integration (Google OAuth)
+- "Remember me" functionality for persistent sessions
+- Forgot password flow with email reset link
+- Basic session management with secure token handling
+- Redirect to homepage on successful authentication
+
+---
+
+**US-1.2: Vendor Authentication** `5 points`
+
+| Attribute | Details                                          |
+| --------- | ------------------------------------------------ |
+| As a      | Vendor                                           |
+| I want to | Register and authenticate my business account    |
+| So that   | I can access the vendor portal and start selling |
+
+**Acceptance Criteria:**
+
+- Vendor registration with email
+- use google auth for social login
+- Basic business information capture (business name, contact)
+- Secure login with email and password
+- Session management for vendor accounts
+- Role-based redirection to vendor dashboard
+- Password recovery flow for vendors
+
+---
+
+**US-1.3: Buyer Profile Management** `3 points`
+
+| Attribute | Details                                                |
+| --------- | ------------------------------------------------------ |
+| As a      | Buyer                                                  |
+| I want to | Manage my profile information                          |
+| So that   | My details are up to date for orders and communication |
+
+**Acceptance Criteria:**
+
+- Edit name and email address
+- Manage delivery addresses (add, edit, delete, set default)
+- Change password functionality with current password verification
+- View account creation date and last login
+- Profile picture upload (optional)
+
+---
+
+**US-1.4: Vendor Dashboard** `8 points`
+
+| Attribute | Details                                                |
+| --------- | ------------------------------------------------------ |
+| As a      | Vendor                                                 |
+| I want to | Access a comprehensive dashboard for my business       |
+| So that   | I can manage my shop, products, and orders efficiently |
+
+**Acceptance Criteria:**
+
+- Multi-step vendor profile completion: Basic info → Business info → Documents upload
+- Document uploads: Trade license, NID (National ID)
+- Submission workflow for admin approval
+- Pending status displayed until approved
+- Dashboard overview with key metrics (orders, revenue, products)
+- Quick access "Add Product" button prominently displayed
+- Contact information management
+- Customizable banner by vendor
+- Products list view with quick actions
+- Order summary widget
+- Notification center for vendor alerts
+
+---
+
+### Epic 2: Product Catalog and Management
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic delivers the core product management capabilities that power the marketplace. Vendors can create, edit, and manage their product listings with rich details including multiple images, specifications, and pricing. Buyers can browse, search, and filter products using various criteria. The system supports construction-specific attributes like unit types (bag, piece, kg, sqft) and material specifications. This epic also includes the product detail page that showcases all product information and enables purchase decisions. Inventory tracking ensures accurate stock levels and automatic status updates when products go out of stock. |
+| **Business Value** | Core marketplace functionality; enables product discovery and purchase decisions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Dependencies**   | Epic 1 (User Management)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Total Points**   | **16**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+
+#### User Stories
+
+**US-2.1: Product Listing** `5 points`
+
+| Attribute | Details                               |
+| --------- | ------------------------------------- |
+| As a      | Vendor                                |
+| I want to | Add and manage products in my shop    |
+| So that   | Buyers can discover and purchase them |
+
+**Acceptance Criteria:**
+
+- Product name with validation (unique per vendor)
+- Category and subcategory selection
+- Brand information (optional)
+- Rich text description and specifications
+- Multiple image upload (up to 5 images)
+- Price setting with optional sale price
+- Stock quantity management
+- Unit type selection (piece, bag, kg, sqft, cft, etc.)
+- Product status management: Draft, Active, Inactive
+
+---
+
+**US-2.2: Homepage / Landing Page** `3 points`
+
+| Attribute | Details                                                  |
+| --------- | -------------------------------------------------------- |
+| As a      | Buyer                                                    |
+| I want to | See a welcoming homepage with key content                |
+| So that   | I can discover products and navigate the platform easily |
+
+**Acceptance Criteria:**
+
+- Hero banner/carousel for promotions (admin-managed)
+- Category showcase with icons/images for quick navigation
+- Featured/Popular products section
+- New arrivals section
+- Search bar prominently displayed
+- Responsive layout for all devices
+
+---
+
+**US-2.3: Product Search and Filtering** `5 points`
+
+| Attribute | Details                                        |
+| --------- | ---------------------------------------------- |
+| As a      | Buyer                                          |
+| I want to | Search and filter products                     |
+| So that   | I can find what I need quickly and efficiently |
+
+**Acceptance Criteria:**
+
+- Full-text search by product name, brand, description
+- Category-based browsing and filtering
+- Filter by: Category, Price range, Availability, Brand
+- Sort options: Price (low to high, high to low), Newest, Popularity
+- Clear all filters option
+- Search result count display
+- Responsive search with debouncing
+- Recent searches history (logged-in users)
+
+---
+
+**US-2.4: Product Detail Page** `3 points`
+
+| Attribute | Details                                  |
+| --------- | ---------------------------------------- |
+| As a      | Buyer                                    |
+| I want to | View complete product details            |
+| So that   | I can make an informed purchase decision |
+
+**Acceptance Criteria:**
+
+- Image gallery with thumbnail navigation and zoom
+- Product information: name, brand, specifications
+- Price display with sale price indication if applicable
+- Real-time stock status (In Stock, Low Stock, Out of Stock)
+- Quantity selector with stock validation
+- "Add to Cart" and "Buy Now" buttons
+- Vendor information with link to shop
+- Related products section (same category)
+- Breadcrumb navigation
+
+---
+
+**US-2.5: Inventory Management** `3 points`
+
+| Attribute | Details                                                       |
+| --------- | ------------------------------------------------------------- |
+| As a      | Vendor                                                        |
+| I want to | Manage my product inventory                                   |
+| So that   | Stock levels are accurate and buyers see correct availability |
+
+**Acceptance Criteria:**
+
+- View all products with current stock levels
+- Quick edit stock quantity inline
+- Low stock alerts (configurable threshold)
+- Automatic status change to "Out of Stock" when quantity reaches 0
+- Stock history log for audit purposes
+- Bulk stock update capability
+
+---
+
+### Epic 3: Shopping Cart and Checkout
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic implements the complete purchase flow from adding items to cart through order placement. The cart system handles multi-vendor scenarios, persists cart data for logged-in users, and validates stock availability in real-time. The checkout process guides buyers through address selection, payment method choice, and order confirmation. The system handles edge cases like out-of-stock items, price changes, and cart abandonment recovery. This is the critical conversion funnel that transforms browsing into revenue. |
+| **Business Value** | Core conversion funnel; directly impacts revenue generation                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Dependencies**   | Epic 1 (User Management), Epic 2 (Product Catalog)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Total Points**   | **13**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+
+#### User Stories
+
+**US-3.1: Cart Management** `5 points`
+
+| Attribute | Details                                         |
+| --------- | ----------------------------------------------- |
+| As a      | Buyer                                           |
+| I want to | Manage my shopping cart                         |
+| So that   | I can review and modify items before purchasing |
+
+**Acceptance Criteria:**
+
+- Add products to cart from product page or listing
+- Remove products from cart
+- Update quantities with stock validation
+- View cart summary with itemized totals
+- Display vendor information for each item
+- Handle out-of-stock scenarios gracefully (warning, disable checkout)
+- Price change notifications if product price changed since adding
+- Persist cart for logged-in users across sessions
+- Guest cart with session storage
+- Cart item count badge in header
+
+---
+
+**US-3.2: Checkout Flow** `8 points`
+
+| Attribute | Details                       |
+| --------- | ----------------------------- |
+| As a      | Buyer                         |
+| I want to | Complete my purchase smoothly |
+| So that   | I can receive my products     |
+
+**Acceptance Criteria:**
+
+- Select existing delivery address or add new address
+- Address validation with required fields
+- Choose payment method (bKash, COD)
+- Review complete order summary before placement
+- Itemized breakdown: subtotal, delivery fee, taxes, total
+- Apply coupon/promo code (if available)
+- Place order with confirmation
+- Order confirmation page with order ID and summary
+- Prevent double submission
+- Handle payment failures gracefully with retry option
+- Email confirmation trigger on successful order
+
+---
+
+### Epic 4: Payment Integration
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic enables secure payment processing on the platform. The primary integration is with bKash, Bangladesh's leading mobile financial service, allowing digital payments. Cash on Delivery (COD) serves as a fallback and trust-building option for first-time buyers. The system generates professional invoices for all transactions and maintains complete payment records for accounting and dispute resolution. Payment status is tracked and synchronized with order status throughout the fulfillment process. |
+| **Business Value** | Revenue enablement; enables digital transactions and financial tracking                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Dependencies**   | Epic 3 (Shopping Cart & Checkout)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Total Points**   | **13**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+
+#### User Stories
+
+**US-4.1: bKash Payment Integration** `8 points`
+
+| Attribute | Details                              |
+| --------- | ------------------------------------ |
+| As a      | Buyer                                |
+| I want to | Pay using bKash                      |
+| So that   | I can complete my purchase digitally |
+
+**Acceptance Criteria:**
+
+- bKash payment gateway integration (sandbox and production)
+- Redirect to bKash payment page
+- Payment confirmation callback handling
+- Handle payment failures gracefully with clear error messages
+- Transaction record stored with reference ID
+- Payment status synchronization with order status
+- Refund capability for cancelled orders (manual process initially)
+
+---
+
+**US-4.2: Cash on Delivery** `2 points`
+
+| Attribute | Details                                      |
+| --------- | -------------------------------------------- |
+| As a      | Buyer                                        |
+| I want to | Pay on delivery                              |
+| So that   | I can pay when I receive and verify products |
+
+**Acceptance Criteria:**
+
+- COD option available at checkout
+- Order marked as "Payment Pending" status
+- COD availability rules (optional: order value limits, area restrictions)
+- Mark as paid upon delivery confirmation
+- COD fee display if applicable
+
+---
+
+**US-4.3: Invoice Generation** `3 points`
+
+| Attribute | Details                                             |
+| --------- | --------------------------------------------------- |
+| As a      | Buyer                                               |
+| I want to | Receive an invoice for my purchase                  |
+| So that   | I have a record for my records and potential claims |
+
+**Acceptance Criteria:**
+
+- Auto-generate invoice on order completion
+- PDF download option from order details
+- Invoice includes: Order ID, date, items, quantities, prices, taxes, totals
+- Seller information on invoice
+- Buyer information and delivery address
+- Invoice numbering system
+
+---
+
+### Epic 5: Order Management
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic provides comprehensive order tracking and management capabilities for all user types. Buyers can view their order history, track status updates, and request cancellations. Vendors receive and process orders through their dashboard, updating status as orders move through fulfillment stages. The system maintains a complete audit trail of all order state changes. Cancellation and refund workflows handle the complex scenarios of returning products and processing refunds. Category management (admin function) is included here to support order organization and reporting. |
+| **Business Value** | Operational foundation; enables order fulfillment and customer satisfaction                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Dependencies**   | Epic 3 (Checkout), Epic 4 (Payment)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Total Points**   | **18**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+
+#### User Stories
+
+**US-5.1: Order Placement and Confirmation** `3 points`
+
+| Attribute | Details                                 |
+| --------- | --------------------------------------- |
+| As a      | Buyer                                   |
+| I want to | Receive clear order confirmation        |
+| So that   | I know my order was placed successfully |
+
+**Acceptance Criteria:**
+
+- Order confirmation page with all details
+- Unique order ID generated
+- Email confirmation sent immediately
+- Order summary: items, quantities, prices, delivery address
+- Expected delivery timeframe indication
+- Link to track order
+
+---
+
+**US-5.2: Buyer Order History** `3 points`
+
+| Attribute | Details                                    |
+| --------- | ------------------------------------------ |
+| As a      | Buyer                                      |
+| I want to | View my order history                      |
+| So that   | I can track my purchases and reorder items |
+
+**Acceptance Criteria:**
+
+- List of all orders with status indicators
+- Filter by status (All, Pending, Shipped, Delivered, Cancelled)
+- Order details view with complete information
+- Basic order tracking (status timeline)
+- Reorder functionality (add same items to cart)
+
+---
+
+**US-5.3: Vendor Order Management** `5 points`
+
+| Attribute | Details                        |
+| --------- | ------------------------------ |
+| As a      | Vendor                         |
+| I want to | Manage incoming orders         |
+| So that   | I can fulfill them efficiently |
+
+**Acceptance Criteria:**
+
+- View incoming orders with priority indicators
+- Order list with filters (status, date range)
+- Update order status: Confirmed → Processing → Shipped → Delivered
+- View complete order details
+- Customer contact information for delivery coordination
+- Print packing slip / shipping label
+- Order notes for internal tracking
+
+---
+
+**US-5.4: Order Cancellation and Refund** `5 points`
+
+| Attribute | Details                              |
+| --------- | ------------------------------------ |
+| As a      | Buyer                                |
+| I want to | Cancel my order if needed            |
+| So that   | I can change my mind before shipping |
+
+**Acceptance Criteria:**
+
+- Cancel option available before shipping status
+- Cancellation reason selection (required)
+- Automatic refund initiation for paid orders
+- Cancellation confirmation email
+- Order status updated to "Cancelled"
+- Vendor notification of cancellation
+- Refund status tracking
+
+---
+
+**US-5.5: Category Structure** `2 points`
+
+| Attribute | Details                                     |
+| --------- | ------------------------------------------- |
+| As an     | Admin                                       |
+| I want to | Manage product categories                   |
+| So that   | Products are organized logically for buyers |
+
+**Acceptance Criteria:**
+
+- Create, edit, delete categories and subcategories (2 levels deep)
+- Category image and icon management
+- Category status (active/inactive)
+- Reorder categories for display priority
+- Category assignment validation for products
+
+**Initial Categories:**
+
+- Cement & Binding Materials
+- Steel & Reinforcement
+- Bricks & Blocks
+- Sand & Aggregate
+- Paints & Finishes
+- Tiles & Flooring
+- Plumbing Materials
+- Electrical Materials
+
+---
+
+### Epic 6: Admin Dashboard
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Description**    | This epic provides platform administrators with comprehensive tools to monitor, manage, and control all aspects of the marketplace. The dashboard offers real-time visibility into platform health metrics including user counts, order volumes, and revenue. Admins can manage users and vendors, approve or reject vendor applications, and handle disputes. Content management capabilities allow updating promotional banners and site settings. This is the command center for platform operations and ensures quality control across all vendors and transactions. |
+| **Business Value** | Operational control; enables platform governance and quality assurance                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Dependencies**   | Epic 1 (User Management), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Total Points**   | **16**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+
+#### User Stories
+
+**US-6.1: Platform Overview** `5 points`
+
+| Attribute | Details                               |
+| --------- | ------------------------------------- |
+| As an     | Admin                                 |
+| I want to | See platform metrics at a glance      |
+| So that   | I can monitor overall platform health |
+
+**Acceptance Criteria:**
+
+- Total registered users count (buyers and vendors separately)
+- Total orders with status breakdown
+- Revenue overview (daily, weekly, monthly)
+- Recent activity feed (new orders, registrations, issues)
+- Key performance indicators (KPIs) widgets
+- Date range selection for metrics
+
+---
+
+**US-6.2: User and Vendor Management** `5 points`
+
+| Attribute | Details                                           |
+| --------- | ------------------------------------------------- |
+| As an     | Admin                                             |
+| I want to | Manage users and vendors                          |
+| So that   | I can maintain platform quality and handle issues |
+
+**Acceptance Criteria:**
+
+- View all users with search and filters
+- View all vendors with verification status
+- Approve or reject vendor applications with feedback
+- Suspend or activate user/vendor accounts
+- View user activity history
+- Edit user details if needed
+- Export user data for reporting
+
+---
+
+**US-6.3: Order Oversight** `3 points`
+
+| Attribute | Details                                      |
+| --------- | -------------------------------------------- |
+| As an     | Admin                                        |
+| I want to | View and manage all orders                   |
+| So that   | I can handle disputes and operational issues |
+
+**Acceptance Criteria:**
+
+- View all orders with comprehensive filters
+- Order detail view with complete history
+- Ability to update order status in exceptional cases
+- Dispute resolution tools
+- Order export for accounting
+
+---
+
+**US-6.4: Category and Content Management** `3 points`
+
+| Attribute | Details                                   |
+| --------- | ----------------------------------------- |
+| As an     | Admin                                     |
+| I want to | Manage categories and site content        |
+| So that   | The platform stays organized and engaging |
+
+**Acceptance Criteria:**
+
+- Manage product categories (link to US-5.5)
+- Update homepage banners and promotional content
+- Site settings configuration (contact info, policies)
+- Featured products management
+- Announcement banner control
+
+---
+
+### Epic 7: Wishlist and Favorites
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic enables buyers to save products they're interested in for future purchase. The wishlist feature increases engagement by allowing users to curate products without commitment, encouraging return visits. Users can easily move wishlist items to their cart when ready to purchase. Price drop notifications for wishlist items create urgency and drive conversions. This feature provides valuable data about user interests that can inform marketing and inventory decisions. |
+| **Business Value** | Increases engagement and return visits; improves conversion through saved intent                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Dependencies**   | Epic 1 (User Management), Epic 2 (Product Catalog)                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Total Points**   | **3**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+
+#### User Stories
+
+**US-7.1: Wishlist Management** `3 points`
+
+| Attribute | Details                              |
+| --------- | ------------------------------------ |
+| As a      | Buyer                                |
+| I want to | Save products to my wishlist         |
+| So that   | I can purchase them later when ready |
+
+**Acceptance Criteria:**
+
+- Add products to wishlist from product page or listing (heart icon)
+- Remove products from wishlist
+- View dedicated wishlist page with all saved items
+- "Move to Cart" action for wishlist items
+- Wishlist item count in header
+- Out-of-stock indication for wishlist items
+- Price change notifications for wishlist items
+- Share wishlist option (optional)
+
+---
+
+## 6. Phase 2: High Priority
+
+**Total Sprint Points: 41**
+
+---
+
+### Epic 8: Vendor Trust and Certification
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Description**    | This epic builds trust between buyers and vendors through a comprehensive verification and certification system. Vendors submit business documents (trade license, NID) which admins verify to confirm legitimacy. Verified vendors receive trust badges displayed on their profile and products. Additional badges like "Top Seller" reward high-performing vendors. The vendor shop setup process is integrated here, allowing verified vendors to customize their storefront with branding elements. This system differentiates legitimate businesses from potential fraudsters and increases buyer confidence. |
+| **Business Value** | Increases buyer confidence and platform credibility; reduces fraud risk                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Dependencies**   | Epic 1 (User Management), Epic 6 (Admin Dashboard)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **Total Points**   | **10**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+
+#### User Stories
+
+**US-8.1: Vendor Verification Workflow** `5 points`
+
+| Attribute | Details                                          |
+| --------- | ------------------------------------------------ |
+| As an     | Admin                                            |
+| I want to | Verify vendor documents and credentials          |
+| So that   | Only legitimate vendors can sell on the platform |
+
+**Acceptance Criteria:**
+
+- Document verification workflow with review queue
+- Verification status tracking: Pending, Under Review, Verified, Rejected
+- Rejection with feedback for resubmission
+- Verification badge automatically displayed upon approval
+- Verification expiry and renewal workflow (annual)
+- Audit trail of verification decisions
+
+---
+
+**US-8.2: Trust Badges Display** `2 points`
+
+| Attribute | Details                           |
+| --------- | --------------------------------- |
+| As a      | Buyer                             |
+| I want to | See trust badges on vendors       |
+| So that   | I know which vendors are reliable |
+
+**Acceptance Criteria:**
+
+- Display "Verified" badge for document-verified vendors
+- Display "Top Seller" badge based on performance criteria
+- Badge visibility on product cards, product pages, and vendor profile
+- Badge tooltip explaining what each badge means
+- Badge criteria transparency
+
+---
+
+**US-8.3: Vendor Shop Setup** `3 points`
+
+| Attribute | Details                                               |
+| --------- | ----------------------------------------------------- |
+| As an     | Approved vendor                                       |
+| I want to | Set up and customize my shop profile                  |
+| So that   | Buyers can learn about my business and trust my brand |
+
+**Acceptance Criteria:**
+
+- Shop name (unique across platform)
+- Logo upload with size guidelines
+- Banner image upload with customization options
+- Shop description with rich text
+- Shop settings configuration (shop name, logo, banner, description)
+- Contact information display
+- Business hours (optional)
+- Shop location/service area
+- Product showcase on shop page
+- Shop URL/slug customization
+
+---
+
+### Epic 9: Review and Rating System
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic implements social proof mechanisms through product reviews and vendor ratings. Only verified purchasers can leave reviews, ensuring authenticity. Reviews include star ratings, written feedback, and optional photos. Vendor ratings aggregate from individual order experiences, providing an overall service quality score. Vendors can respond to reviews, enabling dialogue and issue resolution. The review system helps buyers make informed decisions and motivates vendors to maintain high service standards. |
+| **Business Value** | Social proof and quality assurance; helps buyers make decisions and vendors improve                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Dependencies**   | Epic 2 (Product Catalog), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+
+#### User Stories
+
+**US-9.1: Product Reviews** `5 points`
+
+| Attribute | Details                                         |
+| --------- | ----------------------------------------------- |
+| As a      | Buyer                                           |
+| I want to | Review products I purchased                     |
+| So that   | I can share my experience and help other buyers |
+
+**Acceptance Criteria:**
+
+- Star rating (1-5 stars) required
+- Written review (optional but encouraged)
+- Photo upload option (up to 3 images)
+- Only verified purchasers can review (order must be delivered)
+- Edit review within 30 days
+- Review moderation queue for inappropriate content
+- Review display on product page with pagination
+
+---
+
+**US-9.2: Vendor Ratings** `3 points`
+
+| Attribute | Details                                   |
+| --------- | ----------------------------------------- |
+| As a      | Buyer                                     |
+| I want to | Rate vendors based on my order experience |
+| So that   | Others know about their service quality   |
+
+**Acceptance Criteria:**
+
+- Overall vendor rating calculated from order experiences
+- Rating criteria: Product quality, Delivery speed, Communication
+- Display aggregate rating on vendor profile
+- Rating breakdown visualization
+- Seller response option to reviews
+- Rating trends over time (for vendor dashboard)
+
+---
+
+### Epic 10: Communication and Notifications
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic ensures users stay informed about important events and updates through multiple communication channels. Email notifications cover critical events like order confirmations, status updates, and password resets. In-app notifications provide real-time alerts within the platform interface. The notification system is configurable, allowing users to manage their preferences. Proper communication builds trust and reduces support inquiries by keeping users proactively informed about their orders and account activities. |
+| **Business Value** | User engagement and trust; reduces support burden through proactive communication                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Dependencies**   | Epic 1 (User Management), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+
+#### User Stories
+
+**US-10.1: Email Notifications** `5 points`
+
+| Attribute | Details                                 |
+| --------- | --------------------------------------- |
+| As a      | User                                    |
+| I want to | Receive email notifications             |
+| So that   | I stay informed about important updates |
+
+**Acceptance Criteria:**
+
+- Order confirmation email with details
+- Order status update emails (shipped, delivered)
+- Vendor approval/rejection notification
+- Password reset email
+- Welcome email on registration
+- Email templates with consistent branding
+- Unsubscribe option for marketing emails
+- Email delivery tracking and retry logic
+
+---
+
+**US-10.2: In-App Notifications** `3 points`
+
+| Attribute | Details                                       |
+| --------- | --------------------------------------------- |
+| As a      | User                                          |
+| I want to | See notifications within the app              |
+| So that   | I don't miss important updates while browsing |
+
+**Acceptance Criteria:**
+
+- Notification bell icon in header with unread count badge
+- Dropdown list of recent notifications
+- Mark individual or all as read
+- Click notification to navigate to relevant page
+- Notification types: Order updates, Reviews, Promotions, System alerts
+- Notification preferences management
+
+---
+
+### Epic 11: Promotional Tools
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic provides marketing and promotional capabilities to drive sales and customer acquisition. Admins can create platform-wide coupon codes with various discount types and usage restrictions. Vendors can set sale prices on their products to compete for buyers. The promotional system supports percentage and fixed-amount discounts, validity periods, and usage limits. Promotional badges on products highlight deals to buyers, and the checkout process automatically applies valid promotions. |
+| **Business Value** | Drives sales and customer acquisition; enables marketing campaigns                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Dependencies**   | Epic 2 (Product Catalog), Epic 3 (Shopping Cart)                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+
+#### User Stories
+
+**US-11.1: Coupon System** `5 points`
+
+| Attribute | Details                          |
+| --------- | -------------------------------- |
+| As an     | Admin                            |
+| I want to | Create and manage coupon codes   |
+| So that   | We can run promotional campaigns |
+
+**Acceptance Criteria:**
+
+- Create coupon codes (auto-generate or custom)
+- Discount type: Percentage or Fixed amount
+- Minimum order value requirement
+- Set validity period (start and end date)
+- Usage limits: Total uses and per-user limit
+- Category or product restrictions (optional)
+- Coupon performance tracking (uses, revenue impact)
+- Deactivate coupon manually
+
+---
+
+**US-11.2: Vendor Discounts** `3 points`
+
+| Attribute | Details                               |
+| --------- | ------------------------------------- |
+| As a      | Vendor                                |
+| I want to | Set discounts on my products          |
+| So that   | I can attract more buyers and compete |
+
+**Acceptance Criteria:**
+
+- Set sale price with original price display
+- Discount validity period (start and end date)
+- Display discount percentage badge on product
+- Strikethrough original price on product page
+- Bulk discount application to multiple products
+- Discount scheduling for planned promotions
+
+---
+
+### Epic 12: Vendor Analytics Dashboard
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic provides vendors with business intelligence tools to understand their performance and make data-driven decisions. Sales analytics show revenue trends, order volumes, and top-selling products. Performance metrics track fulfillment rates, customer satisfaction, and response times. Visualizations make complex data accessible, and export capabilities support external analysis. This empowers vendors to optimize their operations and grow their business on the platform. |
+| **Business Value** | Vendor enablement and retention; helps vendors succeed and stay on platform                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Dependencies**   | Epic 1 (User Management - Vendor Dashboard), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+
+#### User Stories
+
+**US-12.1: Sales Analytics** `5 points`
+
+| Attribute | Details                                  |
+| --------- | ---------------------------------------- |
+| As a      | Vendor                                   |
+| I want to | See my sales data and trends             |
+| So that   | I can understand my business performance |
+
+**Acceptance Criteria:**
+
+- Revenue over time (daily, weekly, monthly charts)
+- Orders count and trends visualization
+- Best selling products ranking
+- Sales by category breakdown
+- Customer insights (repeat vs new)
+- Date range selection for all metrics
+- Comparison with previous period
+- Export data to CSV
+
+---
+
+**US-12.2: Performance Metrics** `3 points`
+
+| Attribute | Details                          |
+| --------- | -------------------------------- |
+| As a      | Vendor                           |
+| I want to | See my performance metrics       |
+| So that   | I can improve my service quality |
+
+**Acceptance Criteria:**
+
+- Order fulfillment rate percentage
+- Average customer rating
+- Return/cancellation rate
+- Average order processing time
+- Response time metrics (if messaging implemented)
+- Performance benchmarks vs platform average
+- Improvement recommendations
+
+---
+
+## 7. Phase 3: Differentiating Features
+
+**Total Sprint Points: 25**
+
+---
+
+### Epic 13: Construction Calculators
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Description**    | This epic delivers construction-specific tools that differentiate GhorBazar from generic marketplaces. Material calculators help buyers estimate quantities needed for their projects, reducing waste and ensuring adequate supply. Each calculator uses industry-standard formulas and supports local units common in Bangladesh construction. The calculators integrate with the shopping experience by allowing users to add calculated quantities directly to their cart. This value-added feature positions GhorBazar as a knowledgeable partner in construction projects, not just a vendor directory. |
+| **Business Value** | Unique value-add; increases engagement and conversions through utility                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **Dependencies**   | Epic 2 (Product Catalog), Epic 3 (Shopping Cart)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Total Points**   | **7**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+
+#### User Stories
+
+**US-13.1: Cement Calculator** `3 points`
+
+| Attribute | Details                                      |
+| --------- | -------------------------------------------- |
+| As a      | Buyer                                        |
+| I want to | Calculate cement requirements for my project |
+| So that   | I can order the right quantity without waste |
+
+**Acceptance Criteria:**
+
+- Input fields: Area (sqft), thickness, mix ratio selection
+- Output: Cement bags, sand quantity, aggregate quantity
+- Support for different work types (plastering, flooring, masonry)
+- Unit conversion support
+- "Add to Cart" option for calculated cement products
+- Save calculation for reference
+
+---
+
+**US-13.2: Paint Calculator** `2 points`
+
+| Attribute | Details                                |
+| --------- | -------------------------------------- |
+| As a      | Buyer                                  |
+| I want to | Calculate paint requirements           |
+| So that   | I know exactly how much paint to order |
+
+**Acceptance Criteria:**
+
+- Input fields: Wall area (or dimensions), number of coats
+- Account for doors/windows deduction
+- Output: Paint quantity in liters
+- Coverage rate assumptions displayed
+- "Add to Cart" option linking to paint products
+
+---
+
+**US-13.3: Brick Calculator** `2 points`
+
+| Attribute | Details                                |
+| --------- | -------------------------------------- |
+| As a      | Buyer                                  |
+| I want to | Calculate brick requirements           |
+| So that   | I order the correct amount for my wall |
+
+**Acceptance Criteria:**
+
+- Input fields: Wall dimensions (length, height, thickness)
+- Brick size selection (standard sizes)
+- Mortar allowance calculation
+- Output: Number of bricks needed (with wastage factor)
+- "Add to Cart" option linking to brick products
+
+---
+
+### Epic 14: Price Comparison Engine
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic implements intelligent price comparison across vendors selling similar products. The system groups identical or equivalent products from different vendors, enabling side-by-side comparison. Buyers can see prices, ratings, and delivery options in a comparison view, making it easy to find the best deal. This transparency drives competitive pricing among vendors and builds buyer trust. The comparison engine uses product matching algorithms based on brand, specifications, and category. |
+| **Business Value** | Drives competitive pricing and buyer trust; key differentiator for platform                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Dependencies**   | Epic 2 (Product Catalog), Epic 9 (Review & Rating)                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+
+#### User Stories
+
+**US-14.1: Compare Products Across Vendors** `8 points`
+
+| Attribute | Details                                         |
+| --------- | ----------------------------------------------- |
+| As a      | Buyer                                           |
+| I want to | Compare the same product from different vendors |
+| So that   | I can get the best deal                         |
+
+**Acceptance Criteria:**
+
+- Group same/similar products based on matching criteria
+- Price comparison table view
+- Show vendor ratings alongside price
+- Delivery time/cost comparison
+- Sort by price, rating, or delivery speed
+- "Compare" checkbox on product listings
+- Side-by-side specification comparison
+- Direct "Add to Cart" from comparison view
+
+---
+
+### Epic 15: Bulk Order and RFQ System
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic captures the B2B segment by enabling bulk order requests and quote negotiations. Contractors and large buyers can submit Request for Quote (RFQ) to multiple vendors simultaneously, specifying quantities and requirements. Vendors receive and respond to these requests with competitive quotes. The buyer can compare quotes and accept the best offer. This system enables larger transaction values and serves the professional construction market that requires negotiated pricing for volume purchases. |
+| **Business Value** | Captures B2B segment; enables higher order values and contractor relationships                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Dependencies**   | Epic 1 (User Management), Epic 2 (Product Catalog)                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Total Points**   | **10**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+
+#### User Stories
+
+**US-15.1: Bulk Order Request** `5 points`
+
+| Attribute | Details                                 |
+| --------- | --------------------------------------- |
+| As a      | Contractor                              |
+| I want to | Request bulk pricing from vendors       |
+| So that   | I can get better rates for large orders |
+
+**Acceptance Criteria:**
+
+- Bulk order request form with product selection
+- Specify quantities and delivery requirements
+- Delivery timeline specification
+- Submit request to multiple relevant vendors
+- Track request status
+- Receive and view quotes from vendors
+- Quote comparison view
+
+---
+
+**US-15.2: RFQ Management (Vendor)** `5 points`
+
+| Attribute | Details                        |
+| --------- | ------------------------------ |
+| As a      | Vendor                         |
+| I want to | Respond to bulk order requests |
+| So that   | I can win large orders         |
+
+**Acceptance Criteria:**
+
+- View incoming RFQ notifications
+- RFQ details with buyer requirements
+- Submit quote with pricing and terms
+- Quote validity period setting
+- Negotiate through counter-offers
+- Track quote status (pending, accepted, rejected)
+- Win rate analytics
+
+---
+
+## 8. Phase 4: Advanced Features
+
+**Total Sprint Points: 42**
+
+---
+
+### Epic 16: Professional Services Marketplace
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic expands the platform to include professional construction services alongside materials. Engineers, architects, contractors, and other professionals can register and offer their services. Buyers can search for and book professionals based on their project needs. The system handles professional profiles with qualifications, portfolios, and service areas. This creates a complete construction ecosystem where buyers can source both materials and expertise, increasing platform stickiness and revenue opportunities. |
+| **Business Value** | Complete solution offering; new revenue stream; increases platform value                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Dependencies**   | Epic 1 (User Management), Epic 9 (Review & Rating)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Total Points**   | **13**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+
+#### User Stories
+
+**US-16.1: Professional Registration** `5 points`
+
+| Attribute | Details                                        |
+| --------- | ---------------------------------------------- |
+| As a      | Professional (engineer, architect, contractor) |
+| I want to | Register and list my services                  |
+| So that   | I can find clients for my expertise            |
+
+**Acceptance Criteria:**
+
+- Professional profile creation with service type
+- Qualification and certification uploads
+- Experience details and specializations
+- Portfolio upload (project photos, descriptions)
+- Service area specification (locations served)
+- Rate card (hourly/project-based)
+- Admin verification workflow
+- Profile visibility controls
+
+---
+
+**US-16.2: Professional Search and Booking** `8 points`
+
+| Attribute | Details                                  |
+| --------- | ---------------------------------------- |
+| As a      | Buyer                                    |
+| I want to | Find and hire construction professionals |
+| So that   | I can get expert help for my project     |
+
+**Acceptance Criteria:**
+
+- Search by profession type (engineer, architect, plumber, etc.)
+- Filter by location, experience, rating, availability
+- View detailed profiles with portfolios
+- Review and ratings display
+- Booking request submission with project details
+- Professional accepts/declines/negotiates
+- Booking confirmation and scheduling
+- In-platform messaging for coordination
+
+---
+
+### Epic 17: Equipment Rental System
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic adds equipment rental capabilities to serve construction projects that need temporary access to tools and machinery. Equipment owners can list items with rental rates and availability calendars. Renters can search, check availability, and book equipment for specified periods. The system handles security deposits, rental periods, and return processing. This serves both individual homeowners and contractors who need equipment without purchase commitment. |
+| **Business Value** | Complete solution offering; additional revenue stream; serves project-based needs                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Dependencies**   | Epic 1 (User Management), Epic 4 (Payment Integration)                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Total Points**   | **13**                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+
+#### User Stories
+
+**US-17.1: Equipment Listing** `5 points`
+
+| Attribute | Details                        |
+| --------- | ------------------------------ |
+| As an     | Equipment owner                |
+| I want to | List my equipment for rent     |
+| So that   | I can earn from idle equipment |
+
+**Acceptance Criteria:**
+
+- Equipment registration with details and photos
+- Rental rates configuration (daily, weekly, monthly)
+- Availability calendar management
+- Delivery options and charges
+- Security deposit specification
+- Equipment condition documentation
+- Rental terms and conditions
+
+---
+
+**US-17.2: Equipment Rental Booking** `8 points`
+
+| Attribute | Details                                    |
+| --------- | ------------------------------------------ |
+| As a      | Buyer                                      |
+| I want to | Rent construction equipment                |
+| So that   | I can use it for my project without buying |
+
+**Acceptance Criteria:**
+
+- Search and filter equipment by type, location
+- Availability calendar check
+- Book for specified rental period
+- Security deposit payment processing
+- Rental agreement generation
+- Pickup/delivery coordination
+- Return processing and condition check
+- Deposit refund handling
+
+---
+
+### Epic 18: Rewards and Loyalty Program
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic implements a customer retention program through points and tiered benefits. Buyers earn points on purchases that can be redeemed for discounts on future orders. Tier levels (Bronze, Silver, Gold) unlock progressive benefits as customers increase their lifetime value. The program encourages repeat purchases, increases customer lifetime value, and creates switching costs. Analytics track program effectiveness and member engagement. |
+| **Business Value** | Increases retention and lifetime value; creates competitive moat                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Dependencies**   | Epic 1 (User Management), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+
+#### User Stories
+
+**US-18.1: Points System** `5 points`
+
+| Attribute | Details                         |
+| --------- | ------------------------------- |
+| As a      | Buyer                           |
+| I want to | Earn points on my purchases     |
+| So that   | I can get rewards and discounts |
+
+**Acceptance Criteria:**
+
+- Earn points per order (configurable rate, e.g., 1 point per ৳100)
+- View current points balance on profile
+- Points history with transaction details
+- Redeem points for discounts at checkout
+- Points expiry policy (e.g., 12 months)
+- Bonus points promotions support
+
+---
+
+**US-18.2: Loyalty Tiers** `3 points`
+
+| Attribute | Details                        |
+| --------- | ------------------------------ |
+| As a      | Buyer                          |
+| I want to | Unlock benefits as I shop more |
+| So that   | I'm rewarded for my loyalty    |
+
+**Acceptance Criteria:**
+
+- Tier levels: Bronze (default), Silver, Gold
+- Tier qualification criteria (points or spend thresholds)
+- Tier benefits: Extra discounts, priority support, exclusive access
+- Progress tracking toward next tier
+- Tier status display on profile
+- Tier downgrade policy and notifications
+
+---
+
+### Epic 19: Vendor Subscription System
+
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic implements a subscription model for vendors, creating predictable revenue and incentivizing vendor investment in the platform. Subscription tiers offer different feature sets, from a free tier with basic listings to premium tiers with advanced analytics, more listings, and promotional tools. The system handles billing, upgrades, downgrades, and cancellations. This aligns vendor success with platform success and provides resources to improve platform capabilities. |
+| **Business Value** | Predictable revenue stream; vendor commitment and investment                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Dependencies**   | Epic 1 (User Management - Vendor), Epic 4 (Payment Integration)                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+
+#### User Stories
+
+**US-19.1: Subscription Plans** `5 points`
+
+| Attribute | Details                                           |
+| --------- | ------------------------------------------------- |
+| As a      | Vendor                                            |
+| I want to | Choose a subscription plan                        |
+| So that   | I can access features appropriate for my business |
+
+**Acceptance Criteria:**
+
+- Plan tiers: Free, Silver, Gold (or Basic, Professional, Enterprise)
+- Feature matrix clearly displayed per tier
+- Product listing limits per tier
+- Analytics access levels per tier
+- Promotional tool access per tier
+- Commission rate differences (if applicable)
+- Plan comparison page
+
+---
+
+**US-19.2: Subscription Management** `3 points`
+
+| Attribute | Details                                       |
+| --------- | --------------------------------------------- |
+| As a      | Vendor                                        |
+| I want to | Manage my subscription                        |
+| So that   | I can upgrade, downgrade, or cancel as needed |
+
+**Acceptance Criteria:**
+
+- View current plan details and benefits
+- Upgrade option with prorated billing
+- Downgrade option (effective next billing cycle)
+- Billing history and invoices
+- Cancel subscription with feedback
+- Grace period for payment failures
+- Renewal notifications
+
+---
+
+## 9. Non-Functional Requirements
+
+### 9.1 Performance Requirements
+
+| Category      | Requirement        | Target                       |
+| ------------- | ------------------ | ---------------------------- |
+| Response Time | Page load time     | < 5 seconds on 3G connection |
+| Response Time | Search results     | < 3 seconds                  |
+| Capacity      | Concurrent users   | 100 initially                |
+| Capacity      | Product catalog    | Up to 10,000 products        |
+| Capacity      | Order processing   | Up to 50 orders per day      |
+| Availability  | Uptime             | 99% during business hours    |
+| Maintenance   | Scheduled downtime | Off-peak hours only          |
+
+### 9.2 Security Requirements
+
+| Area            | Requirements                                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Authentication  | Password hashing with secure algorithm; session management with reasonable expiry; rate limiting on login attempts |
+| Data Protection | HTTPS for all traffic; secure storage of sensitive information; input validation and sanitization                  |
+| Authorization   | Role-based access control (Buyer, Vendor, Admin); API authentication for protected endpoints                       |
+
+### 9.3 Compatibility Requirements
+
+| Category         | Supported Platforms                                                  |
+| ---------------- | -------------------------------------------------------------------- |
+| Desktop Browsers | Chrome, Firefox, Safari, Edge (latest versions)                      |
+| Mobile Browsers  | Chrome for Android, Safari for iOS                                   |
+| Device Support   | Responsive design for mobile, tablet, desktop (minimum width: 320px) |
+
+### 9.4 Localization
+
+| Attribute | Specification                                     |
+| --------- | ------------------------------------------------- |
+| Language  | English (Primary)                                 |
+| Currency  | Bangladesh Taka (BDT / ৳)                         |
+| Units     | Local units supported (cft, bag, piece, kg, sqft) |
+
+---
+
+## 10. Success Metrics
+
+### 10.1 Project Success Metrics (Learning Goals)
+
+| Metric             | Target                | Measurement Method                   |
+| ------------------ | --------------------- | ------------------------------------ |
+| Feature Completion | 100% of MVP features  | All Phase 1 user stories completed   |
+| Code Quality       | Maintainable codebase | Consistent patterns, documented code |
+| Documentation      | Comprehensive docs    | README, API docs, deployment guide   |
+| Testing Coverage   | Critical paths tested | Core flows have automated tests      |
+| Deployment         | Successfully deployed | Live, accessible URL                 |
+
+### 10.2 Portfolio Value Metrics
+
+| Metric                     | Target              | Significance                            |
+| -------------------------- | ------------------- | --------------------------------------- |
+| Multi-vendor functionality | Fully working       | Demonstrates complex data relationships |
+| Payment integration        | At least 1 gateway  | Shows third-party API integration       |
+| Role-based access          | 3 user roles        | Demonstrates authorization patterns     |
+| Dashboard analytics        | Charts and stats    | Shows data visualization ability        |
+| Responsive design          | All screen sizes    | Frontend competency                     |
+| Calculator tools           | Working calculators | Domain-specific features                |
+
+### 10.3 Product Success Metrics (If Launched)
+
+| Category    | Metric               | Target               |
+| ----------- | -------------------- | -------------------- |
+| User        | Registered buyers    | 100 in first month   |
+| User        | Registered vendors   | 10 in first month    |
+| User        | Monthly active users | 50                   |
+| Transaction | Orders placed        | 20/month             |
+| Transaction | Conversion rate      | 2% of visitors       |
+| Transaction | Average order value  | BDT 5,000            |
+| Quality     | Error rate           | < 5% of transactions |
+| Quality     | Page load time       | < 5 seconds          |
+| Quality     | User satisfaction    | Positive feedback    |
+
+---
+
+## 11. Risk Assessment
+
+### 11.1 Risk Matrix
+
+| Risk                       | Probability | Impact | Mitigation Strategy                                               |
+| -------------------------- | :---------: | :----: | ----------------------------------------------------------------- |
+| Scope Creep                |    High     |  High  | Strict phase-wise development; defer Phase 2-4 until MVP complete |
+| Time Constraints           |   Medium    |  High  | Prioritize ruthlessly; use timeboxing                             |
+| Payment Integration Issues |   Medium    |  High  | Start early; have COD as fallback                                 |
+| Team Coordination          |   Medium    | Medium | Regular syncs; clear task ownership                               |
+| Learning Curve             |   Medium    | Medium | Allocate time for learning; use familiar tools                    |
+| Feature Complexity         |   Medium    | Medium | Keep MVP simple; add complexity in later phases                   |
+| Deployment Challenges      |     Low     | Medium | Plan deployment early; use managed services                       |
+
+### 11.2 Risk Details and Contingencies
+
+**Scope Creep**
+
+- Risk: Adding Phase 2-4 features before MVP completion
+- Mitigation: Document all additional ideas; enforce strict phase gates
+- Contingency: Cut features if timeline slips
+
+**Payment Integration**
+
+- Risk: bKash API integration may be complex or have approval delays
+- Mitigation: Research requirements early; ensure COD always works
+- Contingency: Launch with COD only; add bKash post-launch
+
+**Team Coordination**
+
+- Risk: Parallel development causes merge conflicts or duplicated work
+- Mitigation: Clear epic ownership; daily standups; feature branches
+- Contingency: Pair programming for complex integrations
+
+**Feature Complexity**
+
+- Risk: Later phase features (RFQ, Professional Services) may be more complex than estimated
+- Mitigation: Detailed planning before starting each phase; MVP version of each feature
+- Contingency: Simplify feature scope; defer to next iteration
+
+---
+
+## 12. Dependencies and Assumptions
+
+### 12.1 External Dependencies
+
+| Dependency          | Purpose                                | Criticality |
+| ------------------- | -------------------------------------- | ----------- |
+| bKash API           | Payment gateway integration            | High        |
+| Email Service       | Notifications and transactional emails | High        |
+| Cloud Hosting       | Application deployment                 | High        |
+| Domain Registration | Public access                          | Medium      |
+
+### 12.2 Assumptions
+
+| Assumption                                               | Impact if Invalid         |
+| -------------------------------------------------------- | ------------------------- |
+| Team members can dedicate consistent time to the project | Timeline delays           |
+| Basic infrastructure costs are acceptable                | Budget constraints        |
+| Bengali language support is not required for MVP         | Limited market reach      |
+| Mobile app is not needed (responsive web is sufficient)  | User experience trade-off |
+| Phase 2-4 features will be developed after MVP is stable | Delayed feature delivery  |
+
+---
+
+## 13. Glossary
+
+| Term          | Definition                                                               |
+| ------------- | ------------------------------------------------------------------------ |
+| MVP           | Minimum Viable Product - Phase 1 core features                           |
+| COD           | Cash on Delivery                                                         |
+| SKU           | Stock Keeping Unit - unique product identifier                           |
+| OTP           | One-Time Password                                                        |
+| RFQ           | Request for Quote - bulk order inquiry                                   |
+| Epic          | Large feature composed of multiple user stories                          |
+| User Story    | Feature description from user perspective                                |
+| Sprint        | Fixed time period for development (typically 2 weeks)                    |
+| Sprint Points | Relative measure of complexity based on clarity, dependencies, and scope |
+
+---
+
+_Document End_
