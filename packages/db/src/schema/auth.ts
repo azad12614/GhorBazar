@@ -1,7 +1,10 @@
 // @ts-ignore - drizzle-orm type resolution issue
 import { relations } from "drizzle-orm";
 // @ts-ignore - drizzle-orm type resolution issue
-import { pgTable, text, timestamp, boolean, index } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, index, pgEnum } from "drizzle-orm/pg-core";
+
+// User role enum
+export const userRoleEnum = pgEnum("user_role", ["buyer", "vendor"]);
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -9,6 +12,7 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
+  role: userRoleEnum("role").default("buyer").notNull(),
   termsAcceptedAt: timestamp("terms_accepted_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
@@ -78,10 +82,38 @@ export const verification = pgTable(
   ],
 );
 
+// Vendor profile table
+export const vendorProfile = pgTable(
+  "vendor_profile",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .unique()
+      .references(() => user.id, { onDelete: "cascade" }),
+    businessName: text("business_name").notNull(),
+    contactPhone: text("contact_phone").notNull(),
+    contactAddress: text("contact_address"),
+    verificationStatus: text("verification_status").default("pending").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table: typeof vendorProfile) => [
+    index("vendor_profile_userId_idx").on(table.userId),
+  ],
+);
+
 // @ts-ignore - drizzle-orm type resolution issue
-export const userRelations = relations(user, ({ many }: any) => ({
+export const userRelations = relations(user, ({ many, one }: any) => ({
   sessions: many(session),
   accounts: many(account),
+  vendorProfile: one(vendorProfile, {
+    fields: [user.id],
+    references: [vendorProfile.userId],
+  }),
 }));
 
 // @ts-ignore - drizzle-orm type resolution issue
@@ -96,6 +128,14 @@ export const sessionRelations = relations(session, ({ one }: any) => ({
 export const accountRelations = relations(account, ({ one }: any) => ({
   user: one(user, {
     fields: [account.userId],
+    references: [user.id],
+  }),
+}));
+
+// @ts-ignore - drizzle-orm type resolution issue
+export const vendorProfileRelations = relations(vendorProfile, ({ one }: any) => ({
+  user: one(user, {
+    fields: [vendorProfile.userId],
     references: [user.id],
   }),
 }));

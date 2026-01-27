@@ -1,8 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { getUser } from "@/functions/get-user";
-import { orpc } from "@/utils/orpc";
 
 export const Route = createFileRoute("/dashboard")({
   component: RouteComponent,
@@ -10,9 +8,9 @@ export const Route = createFileRoute("/dashboard")({
     const session = await getUser();
     return { session };
   },
-  loader: async ({ context }) => {
+  loader: ({ context }) => {
     if (!context.session) {
-      throw redirect({
+      redirect({
         to: "/login",
       });
     }
@@ -22,13 +20,35 @@ export const Route = createFileRoute("/dashboard")({
 function RouteComponent() {
   const { session } = Route.useRouteContext();
 
-  const privateData = useQuery(orpc.privateData.queryOptions());
-
   return (
-    <div>
-      <h1>Dashboard</h1>
-      <p>Welcome {session?.user.name}</p>
-      <p>API: {privateData.data?.message}</p>
+    <div className="container mx-auto p-6 max-w-2xl">
+      <div className="rounded-lg border bg-card p-8">
+        <h1 className="text-3xl font-bold text-foreground mb-4">
+          Buyer Dashboard
+        </h1>
+        <div className="space-y-4">
+          <div>
+            <p className="text-sm font-medium text-muted-foreground mb-1">
+              Name
+            </p>
+            <p className="text-lg text-foreground">{session?.user.name}</p>
+          </div>
+          <div>
+            <p className="text-sm font-medium text-muted-foreground mb-1">
+              Email
+            </p>
+            <p className="text-lg text-foreground">{session?.user.email}</p>
+          </div>
+          <div>
+            <p className="text-sm font-medium text-muted-foreground mb-1">
+              Role
+            </p>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary">
+              {session?.user.role ?? "buyer"}
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

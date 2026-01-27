@@ -18,25 +18,32 @@ function ResetPasswordPage() {
 
   const form = useForm({
     defaultValues: { password: "", confirmPassword: "" },
-    onSubmit: async ({ value }) => {
+    onSubmit: ({ value }) => {
       if (!token) {
         toast.error("Invalid reset token");
         return;
       }
 
-      await authClient.resetPassword(
+      void authClient.resetPassword(
         { newPassword: value.password, token },
         {
           onSuccess: () => {
             toast.success(
               "Password reset successful! You can now sign in with your new password.",
             );
-            navigate({ to: "/login" });
+            void navigate({ to: "/login" });
           },
-          onError: (error: any) => {
+          onError: (error: unknown) => {
             const errorMessage =
-              error.error?.message ||
-              "Failed to reset password. Token may be expired.";
+              error &&
+              typeof error === "object" &&
+              "error" in error &&
+              error.error &&
+              typeof error.error === "object" &&
+              "message" in error.error &&
+              typeof error.error.message === "string"
+                ? error.error.message
+                : "Failed to reset password. Token may be expired.";
             toast.error(errorMessage);
           },
         },
@@ -98,7 +105,7 @@ function ResetPasswordPage() {
           </p>
           <Button
             className="w-full"
-            onClick={() => navigate({ to: "/forgot-password" })}
+            onClick={() => void navigate({ to: "/forgot-password" })}
           >
             Request New Link
           </Button>
@@ -122,7 +129,7 @@ function ResetPasswordPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            form.handleSubmit();
+            void form.handleSubmit();
           }}
           className="space-y-6"
         >
@@ -143,9 +150,21 @@ function ResetPasswordPage() {
                   Must be 8+ characters with uppercase, lowercase, number, and
                   special character
                 </p>
-                {field.state.meta.errors.map((error: any) => (
-                  <p key={error?.message} className="text-sm text-destructive">
-                    {error?.message}
+                {field.state.meta.errors.map((error: unknown) => (
+                  <p
+                    key={
+                      error &&
+                      typeof error === "object" &&
+                      "message" in error &&
+                      typeof error.message === "string"
+                        ? error.message
+                        : String(error)
+                    }
+                    className="text-sm text-destructive"
+                  >
+                    {error && typeof error === "object" && "message" in error
+                      ? String(error.message)
+                      : String(error)}
                   </p>
                 ))}
               </div>
@@ -165,9 +184,21 @@ function ResetPasswordPage() {
                   onChange={(e) => field.handleChange(e.target.value)}
                   className="h-10"
                 />
-                {field.state.meta.errors.map((error: any) => (
-                  <p key={error?.message} className="text-sm text-destructive">
-                    {error?.message}
+                {field.state.meta.errors.map((error: unknown) => (
+                  <p
+                    key={
+                      error &&
+                      typeof error === "object" &&
+                      "message" in error &&
+                      typeof error.message === "string"
+                        ? error.message
+                        : String(error)
+                    }
+                    className="text-sm text-destructive"
+                  >
+                    {error && typeof error === "object" && "message" in error
+                      ? String(error.message)
+                      : String(error)}
                   </p>
                 ))}
               </div>
@@ -192,7 +223,7 @@ function ResetPasswordPage() {
         <div className="mt-6 text-center">
           <Button
             variant="link"
-            onClick={() => navigate({ to: "/login" })}
+            onClick={() => void navigate({ to: "/login" })}
             className="text-link hover:text-link-hover"
           >
             Back to Login

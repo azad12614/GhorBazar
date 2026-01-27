@@ -14,6 +14,7 @@ export const queryClient = new QueryClient({
       toast.error(`Error: ${error.message}`, {
         action: {
           label: "retry",
+          // eslint-disable-next-line @typescript-eslint/unbound-method
           onClick: query.invalidate,
         },
       });
@@ -22,8 +23,9 @@ export const queryClient = new QueryClient({
 });
 
 const link = new RPCLink({
-  url: `${env.VITE_SERVER_URL}/rpc`,
-  fetch(url, options) {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+  url: `${String(env.VITE_SERVER_URL)}/rpc`,
+  fetch: (url, options) => {
     return fetch(url, {
       ...options,
       credentials: "include",
@@ -32,7 +34,7 @@ const link = new RPCLink({
 });
 
 const getORPCClient = () => {
-  return createORPCClient(link) as RouterClient<AppRouter>;
+  return createORPCClient(link);
 };
 
 export const client: RouterClient<AppRouter> = getORPCClient();

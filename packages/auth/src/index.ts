@@ -14,9 +14,19 @@ export const auth = betterAuth({
     schema: schema,
   }),
   trustedOrigins: [env.CORS_ORIGIN],
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "buyer",
+        input: false, // Don't allow setting via signup
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    requireEmailVerification: false,
     sendVerificationOnSignUp: true,
   },
   socialProviders: {

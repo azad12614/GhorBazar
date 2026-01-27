@@ -33,19 +33,26 @@ function VerifyEmailPage() {
         setStatus("success");
         toast.success("Email verified successfully!");
         setTimeout(() => {
-          navigate({ to: "/" });
+          void navigate({ to: "/" });
         }, 2000);
-      } catch (error: any) {
+      } catch (error: unknown) {
         setStatus("error");
         setErrorMessage(
-          error.error?.message ||
-            "Failed to verify email. The link may have expired.",
+          error &&
+            typeof error === "object" &&
+            "error" in error &&
+            error.error &&
+            typeof error.error === "object" &&
+            "message" in error.error &&
+            typeof error.error.message === "string"
+            ? error.error.message
+            : "Failed to verify email. The link may have expired.",
         );
         toast.error("Email verification failed");
       }
     };
 
-    verifyEmail();
+    void verifyEmail();
   }, [navigate]);
 
   if (status === "verifying") {
@@ -89,10 +96,10 @@ function VerifyEmailPage() {
             Email Verified!
           </h1>
           <p className="text-muted-foreground mb-6">
-            Your email has been successfully verified. You'll be redirected to
-            the homepage shortly.
+            Your email has been successfully verified. You&apos;ll be redirected
+            to the homepage shortly.
           </p>
-          <Button className="w-full" onClick={() => navigate({ to: "/" })}>
+          <Button className="w-full" onClick={() => void navigate({ to: "/" })}>
             Go to Homepage
           </Button>
         </div>
@@ -123,13 +130,16 @@ function VerifyEmailPage() {
         </h1>
         <p className="text-muted-foreground mb-6">{errorMessage}</p>
         <div className="space-y-3">
-          <Button className="w-full" onClick={() => navigate({ to: "/login" })}>
+          <Button
+            className="w-full"
+            onClick={() => void navigate({ to: "/login" })}
+          >
             Back to Login
           </Button>
           <Button
             variant="outline"
             className="w-full"
-            onClick={() => navigate({ to: "/" })}
+            onClick={() => void navigate({ to: "/" })}
           >
             Go to Homepage
           </Button>

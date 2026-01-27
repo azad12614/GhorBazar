@@ -1,10 +1,25 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/utils/orpc";
 
 export const Route = createFileRoute("/")({
   component: HomeComponent,
+  beforeLoad: async () => {
+    // Check if user is authenticated
+    const { data: session } = await authClient.getSession();
+
+    if (session?.user) {
+      // Redirect based on role
+      const userRole = session.user.role;
+      if (userRole === "vendor") {
+        redirect({ to: "/vendor/dashboard" });
+      } else {
+        redirect({ to: "/dashboard" });
+      }
+    }
+  },
 });
 
 const TITLE_TEXT = `

@@ -49,10 +49,20 @@ function Button({
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(
+        buttonVariants({
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+          variant: variant ?? "default",
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+          size: size ?? "default",
+          className,
+        }),
+      )}
       {...props}
     />
   );
 }
 
-export { Button, buttonVariants };
+// Export buttonVariants separately for external use
+const BUTTON_VARIANTS = buttonVariants;
+export { Button, BUTTON_VARIANTS as buttonVariants };

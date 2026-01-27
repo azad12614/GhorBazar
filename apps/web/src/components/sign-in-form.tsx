@@ -1,7 +1,8 @@
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import z from "zod";
+
+import { env } from "@GhorBazar/env/web";
 
 import { authClient } from "@/lib/auth-client";
 
@@ -9,6 +10,13 @@ import Loader from "./loader";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
+
+interface AuthError {
+  error?: {
+    message?: string;
+    statusText?: string;
+  };
+}
 
 export default function SignInForm({
   onSwitchToSignUp,
@@ -34,16 +42,22 @@ export default function SignInForm({
           rememberMe: value.rememberMe,
         },
         {
-          onSuccess: () => {
-            navigate({
-              to: "/",
-            });
-            toast.success("Sign in successful");
+          onSuccess: async () => {
+            // Fetch session to get user role
+            const { data: session } = await authClient.getSession();
+
+            // Role-based redirect
+            const userRole = session?.user?.role;
+            const redirectTo =
+              userRole === "vendor" ? "/vendor/dashboard" : "/dashboard";
+
+            void navigate({ to: redirectTo });
+            toast.success("Welcome back!");
           },
-          onError: (error: any) => {
+          onError: (error: AuthError) => {
             const errorMessage =
-              error.error?.message ||
-              error.error?.statusText ||
+              error.error?.message ??
+              error.error?.statusText ??
               "Sign in failed. Please check your credentials.";
             toast.error(errorMessage);
           },
@@ -51,10 +65,15 @@ export default function SignInForm({
       );
     },
     validators: {
-      onSubmit: z.object({
-        email: z.email("Invalid email address"),
-        password: z.string().min(8, "Password must be at least 8 characters"),
-      }),
+      onSubmit: ({ value }) => {
+        if (!value.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) {
+          return "Invalid email address";
+        }
+        if (!value.password || value.password.length < 8) {
+          return "Password must be at least 8 characters";
+        }
+        return undefined;
+      },
     },
   });
 
@@ -77,7 +96,7 @@ export default function SignInForm({
         onSubmit={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          form.handleSubmit();
+          void form.handleSubmit();
         }}
         className="space-y-4"
       >
@@ -96,9 +115,9 @@ export default function SignInForm({
                   onChange={(e) => field.handleChange(e.target.value)}
                   className="h-10"
                 />
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-sm text-destructive">
-                    {error?.message}
+                {field.state.meta.errors.map((error, index) => (
+                  <p key={index} className="text-sm text-destructive">
+                    {typeof error === "string" ? error : String(error)}
                   </p>
                 ))}
               </div>
@@ -121,9 +140,9 @@ export default function SignInForm({
                   onChange={(e) => field.handleChange(e.target.value)}
                   className="h-10"
                 />
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-sm text-destructive">
-                    {error?.message}
+                {field.state.meta.errors.map((error, index) => (
+                  <p key={index} className="text-sm text-destructive">
+                    {typeof error === "string" ? error : String(error)}
                   </p>
                 ))}
               </div>
@@ -140,7 +159,7 @@ export default function SignInForm({
                   type="checkbox"
                   checked={field.state.value}
                   onChange={(e) => field.handleChange(e.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300"
+                  className="h-4 w-4 rounded border-input"
                 />
                 <label htmlFor={field.name} className="text-sm">
                   Remember me for 30 days
@@ -183,9 +202,10 @@ export default function SignInForm({
           variant="outline"
           className="w-full mt-4 h-10"
           onClick={() => {
-            authClient.signIn.social({
+            void authClient.signIn.social({
               provider: "google",
-              callbackURL: "/",
+              // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+              callbackURL: String(env.VITE_WEB_URL),
             });
           }}
         >

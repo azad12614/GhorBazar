@@ -18,8 +18,9 @@ function ForgotPasswordPage() {
 
   const form = useForm({
     defaultValues: { email: "" },
-    onSubmit: async ({ value }) => {
-      await authClient.forgetPassword(
+    onSubmit: ({ value }) => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+      void authClient.forgetPassword(
         {
           email: value.email,
           redirectTo: window.location.origin + "/reset-password",
@@ -29,10 +30,17 @@ function ForgotPasswordPage() {
             setEmailSent(true);
             toast.success("Password reset email sent! Check your inbox.");
           },
-          onError: (error: any) => {
+          onError: (error: unknown) => {
             const errorMessage =
-              error.error?.message ||
-              "Failed to send reset email. Please try again.";
+              error &&
+              typeof error === "object" &&
+              "error" in error &&
+              error.error &&
+              typeof error.error === "object" &&
+              "message" in error.error &&
+              typeof error.error.message === "string"
+                ? error.error.message
+                : "Failed to send reset email. Please try again.";
             toast.error(errorMessage);
           },
         },
@@ -68,19 +76,19 @@ function ForgotPasswordPage() {
             Check Your Email
           </h1>
           <p className="text-muted-foreground mb-6">
-            We've sent a password reset link to your email address. Please check
-            your inbox and follow the instructions.
+            We&apos;ve sent a password reset link to your email address. Please
+            check your inbox and follow the instructions.
           </p>
           <div className="bg-muted p-4 rounded-lg mb-6">
             <p className="text-sm text-muted-foreground">
-              Didn't receive the email? Check your spam folder or try again in a
-              few minutes.
+              Didn&apos;t receive the email? Check your spam folder or try again
+              in a few minutes.
             </p>
           </div>
           <Button
             variant="outline"
             className="w-full"
-            onClick={() => navigate({ to: "/login" })}
+            onClick={() => void navigate({ to: "/login" })}
           >
             Back to Login
           </Button>
@@ -97,15 +105,15 @@ function ForgotPasswordPage() {
             Forgot Password?
           </h1>
           <p className="text-muted-foreground">
-            Enter your email address and we'll send you a link to reset your
-            password.
+            Enter your email address and we&apos;ll send you a link to reset
+            your password.
           </p>
         </div>
 
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            form.handleSubmit();
+            void form.handleSubmit();
           }}
           className="space-y-6"
         >
@@ -123,9 +131,21 @@ function ForgotPasswordPage() {
                   onChange={(e) => field.handleChange(e.target.value)}
                   className="h-10"
                 />
-                {field.state.meta.errors.map((error: any) => (
-                  <p key={error?.message} className="text-sm text-destructive">
-                    {error?.message}
+                {field.state.meta.errors.map((error: unknown) => (
+                  <p
+                    key={
+                      error &&
+                      typeof error === "object" &&
+                      "message" in error &&
+                      typeof error.message === "string"
+                        ? error.message
+                        : String(error)
+                    }
+                    className="text-sm text-destructive"
+                  >
+                    {error && typeof error === "object" && "message" in error
+                      ? String(error.message)
+                      : String(error)}
                   </p>
                 ))}
               </div>
@@ -148,7 +168,7 @@ function ForgotPasswordPage() {
         <div className="mt-6 text-center">
           <Button
             variant="link"
-            onClick={() => navigate({ to: "/login" })}
+            onClick={() => void navigate({ to: "/login" })}
             className="text-link hover:text-link-hover"
           >
             Back to Login

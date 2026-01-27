@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import z from "zod";
+
+import { env } from "@GhorBazar/env/web";
 
 import { authClient } from "@/lib/auth-client";
+import { client } from "@/utils/orpc";
 
 import Loader from "./loader";
 import { Button } from "./ui/button";
@@ -19,6 +22,7 @@ export default function SignUpForm({
     from: "/",
   });
   const { isPending } = authClient.useSession();
+  const [role, setRole] = useState<"buyer" | "vendor">("buyer");
 
   const form = useForm({
     defaultValues: {
@@ -26,51 +30,121 @@ export default function SignUpForm({
       password: "",
       name: "",
       acceptTerms: false,
+      businessName: "",
+      contactPhone: "",
+      contactAddress: "",
     },
     onSubmit: async ({ value }) => {
-      await authClient.signUp.email(
-        {
-          email: value.email,
-          password: value.password,
-          name: value.name,
-        },
-        {
-          onSuccess: () => {
-            navigate({
-              to: "/",
-            });
-            toast.success(
-              "Welcome to GhorBazar! Your account has been created successfully.",
-            );
+      if (role === "vendor") {
+        // Vendor registration flow
+        try {
+          await client.vendor.registerVendor({
+            email: value.email,
+            password: value.password,
+            name: value.name,
+            businessName: value.businessName,
+            contactPhone: value.contactPhone,
+            contactAddress: value.contactAddress,
+          });
+
+          void navigate({
+            to: "/",
+          });
+          toast.success(
+            "Welcome to GhorBazar! Please verify your email to start selling.",
+          );
+        } catch (error: unknown) {
+          const errorMessage =
+            error instanceof Error
+              ? error.message
+              : "Vendor registration failed. Please try again.";
+          toast.error(errorMessage);
+        }
+      } else {
+        // Buyer registration flow (existing)
+        void authClient.signUp.email(
+          {
+            email: value.email,
+            password: value.password,
+            name: value.name,
           },
-          onError: (error: any) => {
-            const errorMessage =
-              error.error?.message ||
-              error.error?.statusText ||
-              "Sign up failed. Please try again.";
-            toast.error(errorMessage);
+          {
+            onSuccess: () => {
+              void navigate({
+                to: "/",
+              });
+              toast.success(
+                "Welcome to GhorBazar! Your account has been created successfully.",
+              );
+            },
+            onError: (error: unknown) => {
+              const errorMessage =
+                error &&
+                typeof error === "object" &&
+                "error" in error &&
+                error.error &&
+                typeof error.error === "object" &&
+                "message" in error.error &&
+                typeof error.error.message === "string"
+                  ? error.error.message
+                  : error &&
+                      typeof error === "object" &&
+                      "error" in error &&
+                      error.error &&
+                      typeof error.error === "object" &&
+                      "statusText" in error.error &&
+                      typeof error.error.statusText === "string"
+                    ? error.error.statusText
+                    : "Sign up failed. Please try again.";
+              toast.error(errorMessage);
+            },
           },
-        },
-      );
+        );
+      }
     },
     validators: {
-      onSubmit: z.object({
-        name: z.string().min(2, "Name must be at least 2 characters"),
-        email: z.email("Invalid email address"),
-        password: z
-          .string()
-          .min(8, "Password must be at least 8 characters")
-          .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-          .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-          .regex(/[0-9]/, "Password must contain at least one number")
-          .regex(
-            /[^A-Za-z0-9]/,
-            "Password must contain at least one special character",
-          ),
-        acceptTerms: z.boolean().refine((val) => val === true, {
-          message: "You must accept the terms and conditions",
-        }),
-      }),
+      onSubmit: ({ value }) => {
+        // Base validation for all users
+        if (!value.name || value.name.length < 2) {
+          return "Name must be at least 2 characters";
+        }
+        if (!value.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) {
+          return "Invalid email address";
+        }
+        if (!value.password || value.password.length < 8) {
+          return "Password must be at least 8 characters";
+        }
+        if (!/[A-Z]/.test(value.password)) {
+          return "Password must contain at least one uppercase letter";
+        }
+        if (!/[a-z]/.test(value.password)) {
+          return "Password must contain at least one lowercase letter";
+        }
+        if (!/[0-9]/.test(value.password)) {
+          return "Password must contain at least one number";
+        }
+        if (!/[^A-Za-z0-9]/.test(value.password)) {
+          return "Password must contain at least one special character";
+        }
+        if (!value.acceptTerms) {
+          return "You must accept the terms and conditions";
+        }
+
+        // Additional validation for vendors
+        if (role === "vendor") {
+          if (!value.businessName || value.businessName.length < 2) {
+            return "Business name must be at least 2 characters";
+          }
+          if (
+            !value.contactPhone ||
+            !/^\+?[\d\s\-()]+$/.test(value.contactPhone)
+          ) {
+            return "Invalid phone number format";
+          }
+        }
+
+        return undefined;
+      },
     },
   });
 
@@ -85,15 +159,41 @@ export default function SignUpForm({
           Create Account
         </h1>
         <p className="text-muted-foreground">
-          Join GhorBazar and start shopping
+          Join GhorBazar and start {role === "vendor" ? "selling" : "shopping"}
         </p>
+      </div>
+
+      {/* Role Toggle */}
+      <div className="flex gap-2 p-1 bg-muted rounded-lg mb-6">
+        <button
+          type="button"
+          onClick={() => setRole("buyer")}
+          className={`flex-1 py-2 px-4 rounded-md transition-colors ${
+            role === "buyer"
+              ? "bg-primary text-primary-foreground font-medium"
+              : "bg-transparent text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          I&apos;m a Buyer
+        </button>
+        <button
+          type="button"
+          onClick={() => setRole("vendor")}
+          className={`flex-1 py-2 px-4 rounded-md transition-colors ${
+            role === "vendor"
+              ? "bg-primary text-primary-foreground font-medium"
+              : "bg-transparent text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          I&apos;m a Vendor
+        </button>
       </div>
 
       <form
         onSubmit={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          form.handleSubmit();
+          void form.handleSubmit();
         }}
         className="space-y-4"
       >
@@ -111,9 +211,9 @@ export default function SignUpForm({
                   onChange={(e) => field.handleChange(e.target.value)}
                   className="h-10"
                 />
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-sm text-destructive">
-                    {error?.message}
+                {field.state.meta.errors.map((error, index) => (
+                  <p key={index} className="text-sm text-destructive">
+                    {typeof error === "string" ? error : String(error)}
                   </p>
                 ))}
               </div>
@@ -136,15 +236,90 @@ export default function SignUpForm({
                   onChange={(e) => field.handleChange(e.target.value)}
                   className="h-10"
                 />
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-sm text-destructive">
-                    {error?.message}
+                {field.state.meta.errors.map((error, index) => (
+                  <p key={index} className="text-sm text-destructive">
+                    {typeof error === "string" ? error : String(error)}
                   </p>
                 ))}
               </div>
             )}
           </form.Field>
         </div>
+
+        {/* Conditional Vendor Fields */}
+        {role === "vendor" && (
+          <>
+            <div>
+              <form.Field name="businessName">
+                {(field) => (
+                  <div className="space-y-2">
+                    <Label htmlFor={field.name}>Business Name *</Label>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      placeholder="Your business name"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      className="h-10"
+                    />
+                    {field.state.meta.errors.map((error, index) => (
+                      <p key={index} className="text-sm text-destructive">
+                        {typeof error === "string" ? error : String(error)}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </form.Field>
+            </div>
+
+            <div>
+              <form.Field name="contactPhone">
+                {(field) => (
+                  <div className="space-y-2">
+                    <Label htmlFor={field.name}>Contact Phone *</Label>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="tel"
+                      placeholder="+880 1XXX-XXXXXX"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      className="h-10"
+                    />
+                    {field.state.meta.errors.map((error, index) => (
+                      <p key={index} className="text-sm text-destructive">
+                        {typeof error === "string" ? error : String(error)}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </form.Field>
+            </div>
+
+            <div>
+              <form.Field name="contactAddress">
+                {(field) => (
+                  <div className="space-y-2">
+                    <Label htmlFor={field.name}>
+                      Contact Address (Optional)
+                    </Label>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      placeholder="Shop/office address"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      className="h-10"
+                    />
+                  </div>
+                )}
+              </form.Field>
+            </div>
+          </>
+        )}
 
         <div>
           <form.Field name="password">
@@ -165,9 +340,9 @@ export default function SignUpForm({
                   Must be 8+ characters with uppercase, lowercase, number, and
                   special character
                 </p>
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-sm text-destructive">
-                    {error?.message}
+                {field.state.meta.errors.map((error, index) => (
+                  <p key={index} className="text-sm text-destructive">
+                    {typeof error === "string" ? error : String(error)}
                   </p>
                 ))}
               </div>
@@ -185,7 +360,7 @@ export default function SignUpForm({
                     type="checkbox"
                     checked={field.state.value}
                     onChange={(e) => field.handleChange(e.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300"
+                    className="h-4 w-4 rounded border-input"
                   />
                   <label htmlFor={field.name} className="text-sm">
                     I accept the{" "}
@@ -198,9 +373,9 @@ export default function SignUpForm({
                     </a>
                   </label>
                 </div>
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-red-500 text-sm">
-                    {error?.message}
+                {field.state.meta.errors.map((error, index) => (
+                  <p key={index} className="text-sm text-destructive">
+                    {typeof error === "string" ? error : String(error)}
                   </p>
                 ))}
               </div>
@@ -235,9 +410,17 @@ export default function SignUpForm({
           variant="outline"
           className="w-full mt-4 h-10"
           onClick={() => {
-            authClient.signIn.social({
+            // Store role selection for post-OAuth handling
+            localStorage.setItem("pendingRole", role);
+
+            void authClient.signIn.social({
               provider: "google",
-              callbackURL: "/",
+              callbackURL:
+                role === "vendor"
+                  ? // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+                    `${String(env.VITE_WEB_URL)}/vendor/onboarding`
+                  : // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+                    String(env.VITE_WEB_URL),
             });
           }}
         >
