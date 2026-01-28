@@ -51,9 +51,8 @@ function Button({
       data-slot="button"
       className={cn(
         buttonVariants({
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
           variant: variant ?? "default",
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
           size: size ?? "default",
           className,
         }),

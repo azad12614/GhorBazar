@@ -277,7 +277,7 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Edit name and email address
+- Edit profile information except email address
 - Manage delivery addresses (add, edit, delete, set default)
 - Change password functionality with current password verification
 - View account creation date and last login

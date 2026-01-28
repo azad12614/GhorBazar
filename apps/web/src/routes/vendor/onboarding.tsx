@@ -23,7 +23,6 @@ function VendorOnboarding() {
       const userRole = session?.user?.role;
       if (userRole === "vendor") {
         try {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
           const profile = await client.vendor.getProfile();
           if (profile) {
             // Already has profile, redirect to dashboard

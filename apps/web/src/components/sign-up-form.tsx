@@ -417,10 +417,8 @@ export default function SignUpForm({
               provider: "google",
               callbackURL:
                 role === "vendor"
-                  ? // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-                    `${String(env.VITE_WEB_URL)}/vendor/onboarding`
-                  : // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-                    String(env.VITE_WEB_URL),
+                  ? `${String(env.VITE_WEB_URL)}/vendor/onboarding`
+                  : String(env.VITE_WEB_URL),
             });
           }}
         >

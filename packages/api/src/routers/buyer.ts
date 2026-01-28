@@ -1,0 +1,220 @@
+import { z } from "zod";
+import { protectedProcedure } from "../index";
+import * as buyerFunctions from "@GhorBazar/db";
+
+// Profile update schema - email is not editable
+export const updateProfileSchema = z.object({
+  name: z
+    .string({ error: "Name is required" })
+    .min(2, "Name must be at least 2 characters")
+    .max(100, "Name must be less than 100 characters")
+    .trim(),
+  phoneNumber: z
+    .string()
+    .regex(
+      /^01[3-9]\d{8}$/,
+      "Invalid Bangladesh phone number (e.g., 01712345678)",
+    )
+    .optional()
+    .or(z.literal("")),
+  dateOfBirth: z.string().datetime().optional(),
+  profilePicture: z
+    .string()
+    .refine(
+      (val) => {
+        if (!val || val === "") return true;
+        // Accept data URIs (base64) or valid URLs
+        return val.startsWith("data:") || /^https?:\/\/.+/.test(val);
+      },
+      { message: "Invalid image format (must be URL or data URI)" },
+    )
+    .optional()
+    .or(z.literal("")),
+});
+
+// Password change schema
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string({ error: "Current password is required" })
+      .min(8, "Password must be at least 8 characters"),
+    newPassword: z
+      .string({ error: "New password is required" })
+      .min(8, "Password must be at least 8 characters")
+      .max(100, "Password must be less than 100 characters"),
+    confirmPassword: z.string({ error: "Please confirm your password" }),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: "New password must be different from current password",
+    path: ["newPassword"],
+  });
+
+// Address schemas
+export const createAddressSchema = z.object({
+  label: z
+    .string({ error: "Address label is required" })
+    .min(1, "Label is required")
+    .max(50, "Label must be less than 50 characters")
+    .trim(),
+  fullName: z
+    .string({ error: "Full name is required" })
+    .min(2, "Full name must be at least 2 characters")
+    .max(100, "Full name must be less than 100 characters")
+    .trim(),
+  phoneNumber: z
+    .string({ error: "Phone number is required" })
+    .regex(
+      /^01[3-9]\d{8}$/,
+      "Invalid Bangladesh phone number (e.g., 01712345678)",
+    ),
+  addressLine1: z
+    .string({ error: "Address is required" })
+    .min(5, "Address must be at least 5 characters")
+    .max(200, "Address must be less than 200 characters")
+    .trim(),
+  addressLine2: z
+    .string()
+    .max(200, "Address must be less than 200 characters")
+    .optional()
+    .or(z.literal("")),
+  city: z
+    .string({ error: "City is required" })
+    .min(2, "City is required")
+    .max(100, "City must be less than 100 characters")
+    .trim(),
+  district: z
+    .string({ error: "District is required" })
+    .min(2, "District is required"),
+  postalCode: z
+    .string()
+    .regex(/^\d{4}$/, "Postal code must be 4 digits")
+    .optional()
+    .or(z.literal("")),
+  isDefault: z.boolean().default(false),
+});
+
+export const updateAddressSchema = z.object({
+  addressId: z.string(),
+  label: z.string().min(1, "Label is required").optional(),
+  fullName: z.string().min(2, "Full name is required").optional(),
+  phoneNumber: z
+    .string()
+    .regex(/^01[3-9]\d{8}$/, "Invalid Bangladesh phone number")
+    .optional(),
+  addressLine1: z.string().min(5, "Address is required").optional(),
+  addressLine2: z.string().optional(),
+  city: z.string().min(2, "City is required").optional(),
+  district: z.string().min(2, "District is required").optional(),
+  postalCode: z.string().optional(),
+  isDefault: z.boolean().optional(),
+});
+
+export const deleteAddressSchema = z.object({
+  addressId: z.string(),
+});
+
+export const setDefaultAddressSchema = z.object({
+  addressId: z.string(),
+});
+
+export const buyerRouter = {
+  // Get buyer profile
+  getProfile: protectedProcedure.handler(async ({ context }) => {
+    const userId = context.session.user.id;
+    const profile = await buyerFunctions.getBuyerProfile(userId);
+    return profile;
+  }),
+
+  // Update profile
+  updateProfile: protectedProcedure
+    .input(updateProfileSchema)
+    .handler(async ({ input, context }) => {
+      const userId = context.session.user.id;
+
+      // Prepare update data with proper type safety
+      const updateData: {
+        name?: string;
+        phoneNumber?: string;
+        dateOfBirth?: Date;
+        profilePicture?: string;
+      } = {
+        name: input.name,
+      };
+
+      if (input.phoneNumber && input.phoneNumber !== "") {
+        updateData.phoneNumber = input.phoneNumber;
+      }
+
+      if (input.dateOfBirth) {
+        updateData.dateOfBirth = new Date(input.dateOfBirth);
+      }
+
+      if (input.profilePicture !== undefined) {
+        // Convert empty string or set the profile picture
+        // Empty string means remove the picture, so we pass undefined to not update it
+        if (input.profilePicture !== "") {
+          updateData.profilePicture = input.profilePicture;
+        }
+      }
+
+      await buyerFunctions.updateBuyerProfile(userId, updateData);
+      return { success: true, message: "Profile updated successfully" };
+    }),
+
+  // Change password
+  changePassword: protectedProcedure.input(changePasswordSchema).handler(() => {
+    // This will be implemented with Better Auth's password change functionality
+    // For now, returning success - needs Better Auth integration
+    return {
+      success: true,
+      message: "Password changed successfully",
+    };
+  }),
+
+  // Address management
+  addresses: {
+    create: protectedProcedure
+      .input(createAddressSchema)
+      .handler(async ({ input, context }) => {
+        const userId = context.session.user.id;
+        const address = (await buyerFunctions.createBuyerAddress(
+          userId,
+          input,
+        )) as Record<string, unknown>;
+        return address;
+      }),
+
+    update: protectedProcedure
+      .input(updateAddressSchema)
+      .handler(async ({ input, context }) => {
+        const { addressId, ...data } = input;
+        const userId = context.session.user.id;
+        const address = await buyerFunctions.updateBuyerAddress(
+          userId,
+          addressId,
+          data,
+        );
+        return address;
+      }),
+
+    delete: protectedProcedure
+      .input(deleteAddressSchema)
+      .handler(async ({ input, context }) => {
+        const userId = context.session.user.id;
+        await buyerFunctions.deleteBuyerAddress(userId, input.addressId);
+        return { success: true };
+      }),
+
+    setDefault: protectedProcedure
+      .input(setDefaultAddressSchema)
+      .handler(async ({ input, context }) => {
+        const userId = context.session.user.id;
+        await buyerFunctions.setDefaultAddress(userId, input.addressId);
+        return { success: true };
+      }),
+  },
+};

@@ -12,11 +12,9 @@ export const Route = createFileRoute("/vendor/dashboard")({
 });
 
 function VendorDashboard() {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const { data: vendorProfile, isLoading } = useQuery({
     queryKey: ["vendor", "profile"],
     queryFn: async () => {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return await client.vendor.getProfile();
     },
   });
@@ -32,13 +30,13 @@ function VendorDashboard() {
           Vendor Dashboard
         </h1>
         <p className="text-muted-foreground">
-          {/* eslint-disable-next-line @typescript-eslint/no-unsafe-member-access */}
+          {}
           Welcome back, {vendorProfile?.businessName}!
         </p>
       </div>
 
       {/* Verification Status Banner */}
-      {/* eslint-disable-next-line @typescript-eslint/no-unsafe-member-access */}
+      {}
       {vendorProfile?.verificationStatus === "pending" && (
         <div className="mb-6 rounded-lg border border-warning bg-warning/10 p-4">
           <div className="flex items-start gap-3">
@@ -80,7 +78,7 @@ function VendorDashboard() {
                 Business Name
               </dt>
               <dd className="text-base text-foreground">
-                {/* eslint-disable-next-line @typescript-eslint/no-unsafe-member-access */}
+                {}
                 {vendorProfile?.businessName}
               </dd>
             </div>
@@ -108,18 +106,18 @@ function VendorDashboard() {
                 Contact Phone
               </dt>
               <dd className="text-base text-foreground">
-                {/* eslint-disable-next-line @typescript-eslint/no-unsafe-member-access */}
+                {}
                 {vendorProfile?.contactPhone}
               </dd>
             </div>
-            {/* eslint-disable-next-line @typescript-eslint/no-unsafe-member-access */}
+            {}
             {vendorProfile?.contactAddress && (
               <div>
                 <dt className="text-sm font-medium text-muted-foreground mb-1">
                   Contact Address
                 </dt>
                 <dd className="text-base text-foreground">
-                  {/* eslint-disable-next-line @typescript-eslint/no-unsafe-member-access */}
+                  {}
                   {vendorProfile.contactAddress}
                 </dd>
               </div>
@@ -131,13 +129,12 @@ function VendorDashboard() {
               <dd>
                 <span
                   className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                    /* eslint-disable-next-line @typescript-eslint/no-unsafe-member-access */
                     vendorProfile?.verificationStatus === "verified"
                       ? "bg-success/10 text-success"
                       : "bg-warning/10 text-warning"
                   }`}
                 >
-                  {/* eslint-disable-next-line @typescript-eslint/no-unsafe-member-access */}
+                  {}
                   {vendorProfile?.verificationStatus === "verified"
                     ? "Verified"
                     : "Pending Verification"}

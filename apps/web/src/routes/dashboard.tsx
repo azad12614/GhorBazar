@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 
 import { getUser } from "@/functions/get-user";
 
@@ -22,10 +22,18 @@ function RouteComponent() {
 
   return (
     <div className="container mx-auto p-6 max-w-2xl">
-      <div className="rounded-lg border bg-card p-8">
-        <h1 className="text-3xl font-bold text-foreground mb-4">
-          Buyer Dashboard
-        </h1>
+      <div className="rounded-lg border border-border bg-card p-8 shadow">
+        <div className="flex justify-between items-start mb-4">
+          <h1 className="text-3xl font-bold text-foreground">
+            Buyer Dashboard
+          </h1>
+          <Link
+            to="/settings"
+            className="h-8 px-4 text-sm font-semibold bg-secondary text-secondary-foreground rounded hover:bg-secondary/80 transition-opacity flex items-center"
+          >
+            Settings
+          </Link>
+        </div>
         <div className="space-y-4">
           <div>
             <p className="text-sm font-medium text-muted-foreground mb-1">

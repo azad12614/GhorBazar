@@ -116,6 +116,6 @@ export const vendorRouter = {
     }
 
     const userData = await getUserWithVendorProfile(context.session.user.id);
-    return userData?.vendorProfile || null;
+    return userData?.vendorProfile ?? null;
   }),
 };

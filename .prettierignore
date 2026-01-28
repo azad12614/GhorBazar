@@ -44,3 +44,4 @@ Thumbs.db
 
 # Generated files
 **/*.generated.*
+**/routeTree.gen.ts

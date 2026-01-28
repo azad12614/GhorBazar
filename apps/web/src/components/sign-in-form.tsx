@@ -204,7 +204,7 @@ export default function SignInForm({
           onClick={() => {
             void authClient.signIn.social({
               provider: "google",
-              // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+
               callbackURL: String(env.VITE_WEB_URL),
             });
           }}

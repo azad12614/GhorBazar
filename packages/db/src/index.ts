@@ -7,3 +7,6 @@ export const db = drizzle(env.DATABASE_URL, { schema });
 
 // Export vendor helper functions
 export * from "./functions/vendor";
+
+// Export buyer helper functions
+export * from "./functions/buyer";

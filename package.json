@@ -58,11 +58,11 @@
   },
   "lint-staged": {
     "**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}": [
-      "eslint --fix",
-      "prettier --write"
+      "bunx eslint --fix",
+      "bunx prettier --write"
     ],
     "**/*.{json,md,yml,yaml}": [
-      "prettier --write"
+      "bunx prettier --write"
     ]
   },
   "packageManager": "bun@1.3.6"

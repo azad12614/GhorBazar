@@ -1,25 +1,34 @@
-// @ts-ignore - drizzle-orm type resolution issue
 import { relations } from "drizzle-orm";
-// @ts-ignore - drizzle-orm type resolution issue
-import { pgTable, text, timestamp, boolean, index, pgEnum } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  boolean,
+  index,
+  pgEnum,
+} from "drizzle-orm/pg-core";
 
 // User role enum
 export const userRoleEnum = pgEnum("user_role", ["buyer", "vendor"]);
 
-export const user = pgTable("user", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").default(false).notNull(),
-  image: text("image"),
-  role: userRoleEnum("role").default("buyer").notNull(),
-  termsAcceptedAt: timestamp("terms_accepted_at"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
-    .defaultNow()
-    .$onUpdate(() => /* @__PURE__ */ new Date())
-    .notNull(),
-});
+export const user = pgTable(
+  "user",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    emailVerified: boolean("email_verified").default(false).notNull(),
+    image: text("image"),
+    role: userRoleEnum("role").default("buyer").notNull(),
+    termsAcceptedAt: timestamp("terms_accepted_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  () => [],
+).enableRLS();
 
 export const session = pgTable(
   "session",
@@ -37,8 +46,8 @@ export const session = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
   },
-  (table: typeof session) => [index("session_userId_idx").on(table.userId)],
-);
+  (table) => [index("session_userId_idx").on(table.userId)],
+).enableRLS();
 
 export const account = pgTable(
   "account",
@@ -61,8 +70,8 @@ export const account = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table: typeof account) => [index("account_userId_idx").on(table.userId)],
-);
+  (table) => [index("account_userId_idx").on(table.userId)],
+).enableRLS();
 
 export const verification = pgTable(
   "verification",
@@ -77,10 +86,8 @@ export const verification = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table: typeof verification) => [
-    index("verification_identifier_idx").on(table.identifier),
-  ],
-);
+  (table) => [index("verification_identifier_idx").on(table.identifier)],
+).enableRLS();
 
 // Vendor profile table
 export const vendorProfile = pgTable(
@@ -94,19 +101,72 @@ export const vendorProfile = pgTable(
     businessName: text("business_name").notNull(),
     contactPhone: text("contact_phone").notNull(),
     contactAddress: text("contact_address"),
-    verificationStatus: text("verification_status").default("pending").notNull(),
+    verificationStatus: text("verification_status")
+      .default("pending")
+      .notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table: typeof vendorProfile) => [
-    index("vendor_profile_userId_idx").on(table.userId),
-  ],
-);
+  (table) => [index("vendor_profile_userId_idx").on(table.userId)],
+).enableRLS();
 
-// @ts-ignore - drizzle-orm type resolution issue
+// Buyer profile table
+export const buyerProfile = pgTable(
+  "buyer_profile",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .unique()
+      .references(() => user.id, { onDelete: "cascade" }),
+    phoneNumber: text("phone_number"),
+    dateOfBirth: timestamp("date_of_birth"),
+    profilePicture: text("profile_picture"),
+    lastLoginAt: timestamp("last_login_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [index("buyer_profile_userId_idx").on(table.userId)],
+).enableRLS();
+
+// Buyer address table
+export const buyerAddress = pgTable(
+  "buyer_address",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    fullName: text("full_name").notNull(),
+    phoneNumber: text("phone_number").notNull(),
+    addressLine1: text("address_line_1").notNull(),
+    addressLine2: text("address_line_2"),
+    city: text("city").notNull(),
+    district: text("district").notNull(),
+    postalCode: text("postal_code"),
+    isDefault: boolean("is_default").default(false).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("buyer_address_userId_idx").on(table.userId),
+    index("buyer_address_isDefault_idx").on(table.isDefault),
+  ],
+).enableRLS();
+
+// Relations using drizzle-orm's type system
+// We need to use 'any' here as drizzle-orm's relations helper types are not fully compatible with TypeScript strict mode
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call */
 export const userRelations = relations(user, ({ many, one }: any) => ({
   sessions: many(session),
   accounts: many(account),
@@ -114,9 +174,13 @@ export const userRelations = relations(user, ({ many, one }: any) => ({
     fields: [user.id],
     references: [vendorProfile.userId],
   }),
+  buyerProfile: one(buyerProfile, {
+    fields: [user.id],
+    references: [buyerProfile.userId],
+  }),
+  addresses: many(buyerAddress),
 }));
 
-// @ts-ignore - drizzle-orm type resolution issue
 export const sessionRelations = relations(session, ({ one }: any) => ({
   user: one(user, {
     fields: [session.userId],
@@ -124,7 +188,6 @@ export const sessionRelations = relations(session, ({ one }: any) => ({
   }),
 }));
 
-// @ts-ignore - drizzle-orm type resolution issue
 export const accountRelations = relations(account, ({ one }: any) => ({
   user: one(user, {
     fields: [account.userId],
@@ -132,10 +195,33 @@ export const accountRelations = relations(account, ({ one }: any) => ({
   }),
 }));
 
-// @ts-ignore - drizzle-orm type resolution issue
-export const vendorProfileRelations = relations(vendorProfile, ({ one }: any) => ({
-  user: one(user, {
-    fields: [vendorProfile.userId],
-    references: [user.id],
+export const vendorProfileRelations = relations(
+  vendorProfile,
+  ({ one }: any) => ({
+    user: one(user, {
+      fields: [vendorProfile.userId],
+      references: [user.id],
+    }),
   }),
-}));
+);
+
+export const buyerProfileRelations = relations(
+  buyerProfile,
+  ({ one }: any) => ({
+    user: one(user, {
+      fields: [buyerProfile.userId],
+      references: [user.id],
+    }),
+  }),
+);
+
+export const buyerAddressRelations = relations(
+  buyerAddress,
+  ({ one }: any) => ({
+    user: one(user, {
+      fields: [buyerAddress.userId],
+      references: [user.id],
+    }),
+  }),
+);
+/* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call */

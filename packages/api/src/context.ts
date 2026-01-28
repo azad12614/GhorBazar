@@ -3,9 +3,9 @@ import type { Context as HonoContext } from "hono";
 import { auth } from "@GhorBazar/auth";
 import { getUserWithVendorProfile } from "@GhorBazar/db";
 
-export type CreateContextOptions = {
+export interface CreateContextOptions {
   context: HonoContext;
-};
+}
 
 export async function createContext({ context }: CreateContextOptions) {
   const session = await auth.api.getSession({
@@ -27,7 +27,7 @@ export async function createContext({ context }: CreateContextOptions) {
         user: {
           ...session.user,
           role: userData.role,
-        } as any,
+        } as typeof session.user & { role: string },
       };
 
       // Set vendor profile if user is a vendor
