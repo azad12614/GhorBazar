@@ -12,6 +12,7 @@ import Loader from "./loader";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
+import { PasswordInput } from "./ui/password-input";
 
 export default function SignUpForm({
   onSwitchToSignIn,
@@ -47,11 +48,13 @@ export default function SignUpForm({
             contactAddress: value.contactAddress,
           });
 
+          // Redirect to email verification page
           void navigate({
-            to: "/",
+            to: "/verify-email",
+            search: { email: value.email },
           });
           toast.success(
-            "Welcome to GhorBazar! Please verify your email to start selling.",
+            "Account created! Please check your email and verify to start selling.",
           );
         } catch (error: unknown) {
           const errorMessage =
@@ -198,7 +201,17 @@ export default function SignUpForm({
         className="space-y-4"
       >
         <div>
-          <form.Field name="name">
+          <form.Field
+            name="name"
+            validators={{
+              onChange: ({ value }) => {
+                if (!value || value.length < 2) {
+                  return "Name must be at least 2 characters";
+                }
+                return undefined;
+              },
+            }}
+          >
             {(field) => (
               <div className="space-y-2">
                 <Label htmlFor={field.name}>Name</Label>
@@ -222,7 +235,17 @@ export default function SignUpForm({
         </div>
 
         <div>
-          <form.Field name="email">
+          <form.Field
+            name="email"
+            validators={{
+              onChange: ({ value }) => {
+                if (!value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                  return "Invalid email address";
+                }
+                return undefined;
+              },
+            }}
+          >
             {(field) => (
               <div className="space-y-2">
                 <Label htmlFor={field.name}>Email</Label>
@@ -250,7 +273,17 @@ export default function SignUpForm({
         {role === "vendor" && (
           <>
             <div>
-              <form.Field name="businessName">
+              <form.Field
+                name="businessName"
+                validators={{
+                  onChange: ({ value }) => {
+                    if (role === "vendor" && (!value || value.length < 2)) {
+                      return "Business name must be at least 2 characters";
+                    }
+                    return undefined;
+                  },
+                }}
+              >
                 {(field) => (
                   <div className="space-y-2">
                     <Label htmlFor={field.name}>Business Name *</Label>
@@ -274,7 +307,20 @@ export default function SignUpForm({
             </div>
 
             <div>
-              <form.Field name="contactPhone">
+              <form.Field
+                name="contactPhone"
+                validators={{
+                  onChange: ({ value }) => {
+                    if (
+                      role === "vendor" &&
+                      (!value || !/^\+?[\d\s\-()]+$/.test(value))
+                    ) {
+                      return "Invalid phone number format";
+                    }
+                    return undefined;
+                  },
+                }}
+              >
                 {(field) => (
                   <div className="space-y-2">
                     <Label htmlFor={field.name}>Contact Phone *</Label>
@@ -322,14 +368,35 @@ export default function SignUpForm({
         )}
 
         <div>
-          <form.Field name="password">
+          <form.Field
+            name="password"
+            validators={{
+              onChange: ({ value }) => {
+                if (!value || value.length < 8) {
+                  return "Password must be at least 8 characters";
+                }
+                if (!/[A-Z]/.test(value)) {
+                  return "Password must contain at least one uppercase letter";
+                }
+                if (!/[a-z]/.test(value)) {
+                  return "Password must contain at least one lowercase letter";
+                }
+                if (!/[0-9]/.test(value)) {
+                  return "Password must contain at least one number";
+                }
+                if (!/[^A-Za-z0-9]/.test(value)) {
+                  return "Password must contain at least one special character";
+                }
+                return undefined;
+              },
+            }}
+          >
             {(field) => (
               <div className="space-y-2">
                 <Label htmlFor={field.name}>Password</Label>
-                <Input
+                <PasswordInput
                   id={field.name}
                   name={field.name}
-                  type="password"
                   placeholder="Create a strong password"
                   value={field.state.value}
                   onBlur={field.handleBlur}
@@ -351,7 +418,17 @@ export default function SignUpForm({
         </div>
 
         <div>
-          <form.Field name="acceptTerms">
+          <form.Field
+            name="acceptTerms"
+            validators={{
+              onChange: ({ value }) => {
+                if (!value) {
+                  return "You must accept the terms and conditions";
+                }
+                return undefined;
+              },
+            }}
+          >
             {(field) => (
               <div className="space-y-2">
                 <div className="flex items-center space-x-2">

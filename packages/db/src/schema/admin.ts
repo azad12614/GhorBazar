@@ -1,0 +1,149 @@
+import { relations } from "drizzle-orm";
+import {
+  pgTable,
+  text,
+  timestamp,
+  index,
+  pgEnum,
+} from "drizzle-orm/pg-core";
+import { user, vendorProfile } from "./auth";
+
+// Admin action type enum
+export const adminActionTypeEnum = pgEnum("admin_action_type", [
+  "user_suspend",
+  "user_activate",
+  "vendor_approve",
+  "vendor_reject",
+  "vendor_suspend",
+  "product_approve",
+  "product_reject",
+  "order_update",
+  "other",
+]);
+
+// Vendor verification status enum (also used in vendorProfile)
+export const verificationStatusEnum = pgEnum("verification_status", [
+  "pending",
+  "approved",
+  "rejected",
+  "suspended",
+]);
+
+// Admin activity log table
+export const adminActivityLog = pgTable(
+  "admin_activity_log",
+  {
+    id: text("id").primaryKey(),
+    adminId: text("admin_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    actionType: adminActionTypeEnum("action_type").notNull(),
+    targetUserId: text("target_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    targetResourceId: text("target_resource_id"), // Can be product ID, order ID, etc.
+    description: text("description").notNull(),
+    metadata: text("metadata"), // JSON string for additional data
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("admin_activity_log_adminId_idx").on(table.adminId),
+    index("admin_activity_log_targetUserId_idx").on(table.targetUserId),
+    index("admin_activity_log_actionType_idx").on(table.actionType),
+    index("admin_activity_log_createdAt_idx").on(table.createdAt),
+  ],
+).enableRLS();
+
+// Vendor verification documents table
+export const vendorDocument = pgTable(
+  "vendor_document",
+  {
+    id: text("id").primaryKey(),
+    vendorProfileId: text("vendor_profile_id")
+      .notNull()
+      .references(() => vendorProfile.id, { onDelete: "cascade" }),
+    documentType: text("document_type").notNull(), // "trade_license", "nid", "tax_certificate", etc.
+    documentUrl: text("document_url").notNull(),
+    documentNumber: text("document_number"),
+    verificationStatus: verificationStatusEnum("verification_status")
+      .default("pending")
+      .notNull(),
+    rejectionReason: text("rejection_reason"),
+    verifiedBy: text("verified_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    verifiedAt: timestamp("verified_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("vendor_document_vendorProfileId_idx").on(table.vendorProfileId),
+    index("vendor_document_verificationStatus_idx").on(
+      table.verificationStatus,
+    ),
+  ],
+).enableRLS();
+
+// Platform settings table (for admin to configure platform-wide settings)
+export const platformSetting = pgTable(
+  "platform_setting",
+  {
+    id: text("id").primaryKey(),
+    key: text("key").notNull().unique(),
+    value: text("value").notNull(),
+    description: text("description"),
+    updatedBy: text("updated_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("platform_setting_key_idx").on(table.key)],
+).enableRLS();
+
+// Relations
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call */
+export const adminActivityLogRelations = relations(
+  adminActivityLog,
+  ({ one }: any) => ({
+    admin: one(user, {
+      fields: [adminActivityLog.adminId],
+      references: [user.id],
+    }),
+    targetUser: one(user, {
+      fields: [adminActivityLog.targetUserId],
+      references: [user.id],
+    }),
+  }),
+);
+
+export const vendorDocumentRelations = relations(
+  vendorDocument,
+  ({ one }: any) => ({
+    vendorProfile: one(vendorProfile, {
+      fields: [vendorDocument.vendorProfileId],
+      references: [vendorProfile.id],
+    }),
+    verifier: one(user, {
+      fields: [vendorDocument.verifiedBy],
+      references: [user.id],
+    }),
+  }),
+);
+
+export const platformSettingRelations = relations(
+  platformSetting,
+  ({ one }: any) => ({
+    updater: one(user, {
+      fields: [platformSetting.updatedBy],
+      references: [user.id],
+    }),
+  }),
+);
+/* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call */

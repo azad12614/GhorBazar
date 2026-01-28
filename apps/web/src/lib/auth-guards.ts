@@ -45,3 +45,21 @@ export async function requireAuth() {
 
   return session;
 }
+
+export async function redirectIfAuthenticated() {
+  const { data: session } = await authClient.getSession();
+
+  if (session?.user) {
+    const userRole = session.user.role;
+    if (userRole === "vendor") {
+      redirect({ to: "/vendor/dashboard" });
+    } else if (userRole === "admin") {
+      redirect({ to: "/" }); // Admin dashboard route needs to be created
+    } else {
+      redirect({ to: "/dashboard" });
+    }
+    return null;
+  }
+
+  return null;
+}

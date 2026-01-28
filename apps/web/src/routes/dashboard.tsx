@@ -1,19 +1,12 @@
-import { createFileRoute, redirect, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { getUser } from "@/functions/get-user";
+import { requireBuyer } from "@/lib/auth-guards";
 
 export const Route = createFileRoute("/dashboard")({
   component: RouteComponent,
   beforeLoad: async () => {
-    const session = await getUser();
+    const session = await requireBuyer();
     return { session };
-  },
-  loader: ({ context }) => {
-    if (!context.session) {
-      redirect({
-        to: "/login",
-      });
-    }
   },
 });
 

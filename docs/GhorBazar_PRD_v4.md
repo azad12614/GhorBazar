@@ -236,7 +236,7 @@ PHASE 4: Advanced Features - 4 Epics
 **Acceptance Criteria:**
 
 - User can register with email address
-- Password validation (minimum 8 characters, complexity requirements)
+- Password validation (minimum 8 characters, zod validation)
 - Terms acceptance required before registration
 - Login with email and password
 - Social login integration (Google OAuth)
@@ -302,10 +302,9 @@ PHASE 4: Advanced Features - 4 Epics
 - Dashboard overview with key metrics (orders, revenue, products)
 - Quick access "Add Product" button prominently displayed
 - Contact information management
-- Customizable banner by vendor
 - Products list view with quick actions
 - Order summary widget
-- Notification center for vendor alerts
+- In App push notifications
 
 ---
 

@@ -22,6 +22,27 @@
       "when": 1769536200357,
       "tag": "0002_glossy_thunderbolt_ross",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1738107600000,
+      "tag": "0003_add_rls_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1769598266789,
+      "tag": "0004_bright_blur",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1769603164143,
+      "tag": "0005_polite_ego",
+      "breakpoints": true
     }
   ]
 }

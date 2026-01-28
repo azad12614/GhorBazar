@@ -10,6 +10,7 @@ import Loader from "./loader";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
+import { PasswordInput } from "./ui/password-input";
 
 interface AuthError {
   error?: {
@@ -101,7 +102,17 @@ export default function SignInForm({
         className="space-y-4"
       >
         <div>
-          <form.Field name="email">
+          <form.Field
+            name="email"
+            validators={{
+              onBlur: ({ value }) => {
+                if (!value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                  return "Invalid email address";
+                }
+                return undefined;
+              },
+            }}
+          >
             {(field) => (
               <div className="space-y-2">
                 <Label htmlFor={field.name}>Email</Label>
@@ -126,14 +137,23 @@ export default function SignInForm({
         </div>
 
         <div>
-          <form.Field name="password">
+          <form.Field
+            name="password"
+            validators={{
+              onBlur: ({ value }) => {
+                if (!value || value.length < 8) {
+                  return "Password must be at least 8 characters";
+                }
+                return undefined;
+              },
+            }}
+          >
             {(field) => (
               <div className="space-y-2">
                 <Label htmlFor={field.name}>Password</Label>
-                <Input
+                <PasswordInput
                   id={field.name}
                   name={field.name}
-                  type="password"
                   placeholder="Enter your password"
                   value={field.state.value}
                   onBlur={field.handleBlur}

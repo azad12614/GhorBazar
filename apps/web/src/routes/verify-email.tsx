@@ -1,79 +1,96 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useForm } from "@tanstack/react-form";
+import z from "zod";
+import { client } from "@/utils/orpc";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { OTPInput } from "@/components/ui/otp-input";
 
 export const Route = createFileRoute("/verify-email")({
   component: VerifyEmailPage,
+  validateSearch: z.object({
+    email: z.string().email().optional(),
+  }),
 });
 
 function VerifyEmailPage() {
   const navigate = useNavigate();
-  const [status, setStatus] = useState<"verifying" | "success" | "error">(
-    "verifying",
-  );
-  const [errorMessage, setErrorMessage] = useState("");
+  const { email: emailFromSearch } = Route.useSearch();
+  const [resendCountdown, setResendCountdown] = useState(60);
+  const [isResending, setIsResending] = useState(false);
+  const [verificationStatus, setVerificationStatus] = useState<
+    "input" | "success"
+  >("input");
 
+  // Countdown timer for resend
   useEffect(() => {
-    const verifyEmail = async () => {
-      const searchParams = new URLSearchParams(window.location.search);
-      const token = searchParams.get("token");
+    if (resendCountdown > 0) {
+      const timer = setTimeout(() => {
+        setResendCountdown(resendCountdown - 1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [resendCountdown]);
 
-      if (!token) {
-        setStatus("error");
-        setErrorMessage("Invalid or missing verification token");
-        return;
-      }
+  const handleResendOTP = async () => {
+    if (resendCountdown > 0 || !form.state.values.email) return;
 
+    setIsResending(true);
+    try {
+      await client.authOtp.sendVerificationOTP({
+        email: form.state.values.email,
+      });
+      toast.success("OTP resent successfully!");
+      setResendCountdown(60); // Reset countdown
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Failed to resend OTP. Please try again.";
+      toast.error(errorMessage);
+    } finally {
+      setIsResending(false);
+    }
+  };
+
+  const form = useForm({
+    defaultValues: { email: emailFromSearch || "", otp: "" },
+    onSubmit: async ({ value }) => {
       try {
-        await authClient.verifyEmail({
-          query: { token },
+        await client.authOtp.verifyEmail({
+          email: value.email,
+          otp: value.otp,
         });
-        setStatus("success");
+
+        setVerificationStatus("success");
         toast.success("Email verified successfully!");
+
+        // Refresh the session to get updated emailVerified status
+        await authClient.getSession();
+
         setTimeout(() => {
           void navigate({ to: "/" });
         }, 2000);
       } catch (error: unknown) {
-        setStatus("error");
-        setErrorMessage(
-          error &&
-            typeof error === "object" &&
-            "error" in error &&
-            error.error &&
-            typeof error.error === "object" &&
-            "message" in error.error &&
-            typeof error.error.message === "string"
-            ? error.error.message
-            : "Failed to verify email. The link may have expired.",
-        );
-        toast.error("Email verification failed");
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : "Failed to verify email. OTP may be invalid or expired.";
+        toast.error(errorMessage);
       }
-    };
+    },
+    validators: {
+      onSubmit: z.object({
+        email: z.string().email("Invalid email address"),
+        otp: z.string().length(6, "OTP must be 6 digits"),
+      }),
+    },
+  });
 
-    void verifyEmail();
-  }, [navigate]);
-
-  if (status === "verifying") {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-surface p-6">
-        <div className="w-full max-w-md bg-card border border-border rounded-lg p-8 shadow-md text-center">
-          <div className="mb-6 inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10">
-            <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
-          </div>
-          <h1 className="text-2xl font-bold text-foreground mb-3">
-            Verifying Your Email
-          </h1>
-          <p className="text-muted-foreground">
-            Please wait while we verify your email address...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (status === "success") {
+  if (verificationStatus === "success") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-surface p-6">
         <div className="w-full max-w-md bg-card border border-border rounded-lg p-8 shadow-md text-center">
@@ -109,39 +126,126 @@ function VerifyEmailPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-surface p-6">
-      <div className="w-full max-w-md bg-card border border-border rounded-lg p-8 shadow-md text-center">
-        <div className="mb-6 inline-flex items-center justify-center w-16 h-16 rounded-full bg-destructive/10">
-          <svg
-            className="w-8 h-8 text-destructive"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
+      <div className="w-full max-w-md bg-card border border-border rounded-lg p-8 shadow-md">
+        <div className="mb-8 text-center">
+          <h1 className="text-3xl font-bold text-foreground mb-2">
+            Verify Your Email
+          </h1>
+          <p className="text-muted-foreground">
+            Enter the OTP sent to your email address
+          </p>
         </div>
-        <h1 className="text-2xl font-bold text-destructive mb-3">
-          Verification Failed
-        </h1>
-        <p className="text-muted-foreground mb-6">{errorMessage}</p>
-        <div className="space-y-3">
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void form.handleSubmit();
+          }}
+          className="space-y-6"
+        >
+          {!emailFromSearch && (
+            <form.Field name="email">
+              {(field) => (
+                <div className="space-y-2">
+                  <Label htmlFor={field.name}>Email Address</Label>
+                  <input
+                    id={field.name}
+                    type="email"
+                    placeholder="you@example.com"
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    className="h-10 w-full rounded border border-input bg-transparent px-2.5 py-1 text-xs transition-colors focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 outline-none"
+                  />
+                  {field.state.meta.errors.map((error: unknown) => (
+                    <p
+                      key={
+                        error &&
+                        typeof error === "object" &&
+                        "message" in error &&
+                        typeof error.message === "string"
+                          ? error.message
+                          : String(error)
+                      }
+                      className="text-sm text-destructive"
+                    >
+                      {error && typeof error === "object" && "message" in error
+                        ? String(error.message)
+                        : String(error)}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </form.Field>
+          )}
+
+          <form.Field name="otp">
+            {(field) => (
+              <div className="space-y-3">
+                <Label htmlFor={field.name}>Verification OTP</Label>
+                <OTPInput
+                  value={field.state.value}
+                  onChange={(value) => field.handleChange(value)}
+                  length={6}
+                />
+                {field.state.meta.errors.map((error: unknown) => (
+                  <p
+                    key={
+                      error &&
+                      typeof error === "object" &&
+                      "message" in error &&
+                      typeof error.message === "string"
+                        ? error.message
+                        : String(error)
+                    }
+                    className="text-sm text-destructive text-center"
+                  >
+                    {error && typeof error === "object" && "message" in error
+                      ? String(error.message)
+                      : String(error)}
+                  </p>
+                ))}
+                <div className="text-center text-sm">
+                  {resendCountdown > 0 ? (
+                    <p className="text-muted-foreground">
+                      Resend OTP in {resendCountdown}s
+                    </p>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="link"
+                      onClick={handleResendOTP}
+                      disabled={isResending}
+                      className="text-link hover:text-link-hover p-0 h-auto"
+                    >
+                      {isResending ? "Resending..." : "Resend OTP"}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+          </form.Field>
+
+          <form.Subscribe>
+            {(state) => (
+              <Button
+                type="submit"
+                className="w-full h-10"
+                disabled={!state.canSubmit || state.isSubmitting}
+              >
+                {state.isSubmitting ? "Verifying..." : "Verify Email"}
+              </Button>
+            )}
+          </form.Subscribe>
+        </form>
+
+        <div className="mt-6 text-center">
           <Button
-            className="w-full"
-            onClick={() => void navigate({ to: "/login" })}
-          >
-            Back to Login
-          </Button>
-          <Button
-            variant="outline"
-            className="w-full"
+            variant="link"
             onClick={() => void navigate({ to: "/" })}
+            className="text-link hover:text-link-hover"
           >
-            Go to Homepage
+            Back to Homepage
           </Button>
         </div>
       </div>

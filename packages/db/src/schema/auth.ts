@@ -9,7 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 // User role enum
-export const userRoleEnum = pgEnum("user_role", ["buyer", "vendor"]);
+export const userRoleEnum = pgEnum("user_role", ["buyer", "vendor", "admin"]);
 
 export const user = pgTable(
   "user",
@@ -73,6 +73,12 @@ export const account = pgTable(
   (table) => [index("account_userId_idx").on(table.userId)],
 ).enableRLS();
 
+// OTP type enum
+export const otpTypeEnum = pgEnum("otp_type", [
+  "email_verification",
+  "password_reset",
+]);
+
 export const verification = pgTable(
   "verification",
   {
@@ -80,6 +86,7 @@ export const verification = pgTable(
     identifier: text("identifier").notNull(),
     value: text("value").notNull(),
     expiresAt: timestamp("expires_at").notNull(),
+    type: otpTypeEnum("type"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

@@ -3,8 +3,15 @@ import { z } from "zod";
 import {
   createVendorWithProfile,
   getUserWithVendorProfile,
+  getUserByEmail,
 } from "@GhorBazar/db";
 import { auth } from "@GhorBazar/auth";
+import {
+  generateOTP,
+  sendVerificationOTP,
+} from "@GhorBazar/auth/email-service";
+import { db } from "@GhorBazar/db";
+import { verification } from "@GhorBazar/db/schema/auth";
 
 import { protectedProcedure, publicProcedure } from "../index";
 
@@ -24,6 +31,15 @@ export const vendorRouter = {
     .handler(async ({ input }) => {
       try {
         console.log("Vendor registration started for email:", input.email);
+
+        // Check if email already exists
+        const existingUser = await getUserByEmail(input.email);
+
+        if (existingUser) {
+          throw new Error(
+            `An account with email ${input.email} already exists. Each email can only be registered once. Please use a different email or sign in with your existing account.`,
+          );
+        }
 
         // 1. Create user account via Better Auth's internal API
         const result = await auth.api.signUpEmail({
@@ -51,6 +67,30 @@ export const vendorRouter = {
         });
 
         console.log("Vendor profile created successfully");
+
+        // 3. Send verification OTP email
+        try {
+          const otp = generateOTP();
+          const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+          // Store OTP in verification table
+          await db.insert(verification).values({
+            id: crypto.randomUUID(),
+            identifier: input.email,
+            value: otp,
+            expiresAt,
+            type: "email_verification",
+          });
+
+          // Send OTP email
+          await sendVerificationOTP(input.email, otp);
+          console.log("✅ Verification OTP sent to:", input.email);
+        } catch (emailError) {
+          // Log error but don't fail registration
+          console.error("⚠️ Failed to send verification email:", emailError);
+          // Vendor account is created, they can verify later
+        }
+
         return { success: true, userId };
       } catch (error) {
         console.error("Vendor registration error:", error);

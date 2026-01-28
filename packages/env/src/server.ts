@@ -51,7 +51,9 @@ export const env = createEnv({
     NODE_ENV: z
       .enum(["development", "production", "test"])
       .default("development"),
-    POSTMARK_API_KEY: z.string().min(1),
+    // Gmail SMTP Configuration
+    GMAIL_USER: z.string().email(),
+    GMAIL_APP_PASSWORD: z.string().min(1),
     EMAIL_FROM: z.string().email(),
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),

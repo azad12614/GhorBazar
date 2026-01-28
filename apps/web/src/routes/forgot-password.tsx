@@ -2,7 +2,7 @@ import { useForm } from "@tanstack/react-form";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import z from "zod";
-import { authClient } from "@/lib/auth-client";
+import { client } from "@/utils/orpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,33 +18,26 @@ function ForgotPasswordPage() {
 
   const form = useForm({
     defaultValues: { email: "" },
-    onSubmit: ({ value }) => {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-      void authClient.forgetPassword(
-        {
+    onSubmit: async ({ value }) => {
+      try {
+        await client.authOtp.sendPasswordResetOTP({
           email: value.email,
-          redirectTo: window.location.origin + "/reset-password",
-        },
-        {
-          onSuccess: () => {
-            setEmailSent(true);
-            toast.success("Password reset email sent! Check your inbox.");
-          },
-          onError: (error: unknown) => {
-            const errorMessage =
-              error &&
-              typeof error === "object" &&
-              "error" in error &&
-              error.error &&
-              typeof error.error === "object" &&
-              "message" in error.error &&
-              typeof error.error.message === "string"
-                ? error.error.message
-                : "Failed to send reset email. Please try again.";
-            toast.error(errorMessage);
-          },
-        },
-      );
+        });
+
+        setEmailSent(true);
+        // Navigate to reset password page with email in state
+        void navigate({
+          to: "/reset-password",
+          search: { email: value.email },
+        });
+        toast.success("Password reset OTP sent! Check your inbox.");
+      } catch (error: unknown) {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : "Failed to send reset OTP. Please try again.";
+        toast.error(errorMessage);
+      }
     },
     validators: {
       onSubmit: z.object({

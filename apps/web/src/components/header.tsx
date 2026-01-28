@@ -1,12 +1,33 @@
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { authClient } from "@/lib/auth-client";
 
 import UserMenu from "./user-menu";
 
 export default function Header() {
+  const { data: session } = useQuery({
+    queryKey: ["session"],
+    queryFn: async () => {
+      return await authClient.getSession();
+    },
+  });
+
+  const userRole = session?.data?.user?.role;
+
+  // Determine dashboard link based on role
+  const dashboardLink =
+    userRole === "vendor"
+      ? "/vendor/dashboard"
+      : userRole === "admin"
+        ? "/" // Admin dashboard route needs to be created
+        : "/dashboard";
+
   const links = [
-    { to: "/", label: "Home" },
-    { to: "/dashboard", label: "Dashboard" },
-  ] as const;
+    { to: "/" as const, label: "Home" },
+    ...(session?.data?.user
+      ? [{ to: dashboardLink, label: "Dashboard" }]
+      : []),
+  ];
 
   return (
     <div>

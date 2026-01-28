@@ -3,9 +3,13 @@ import { useState } from "react";
 
 import SignInForm from "@/components/sign-in-form";
 import SignUpForm from "@/components/sign-up-form";
+import { redirectIfAuthenticated } from "@/lib/auth-guards";
 
 export const Route = createFileRoute("/login")({
   component: RouteComponent,
+  beforeLoad: async () => {
+    await redirectIfAuthenticated();
+  },
 });
 
 function RouteComponent() {
