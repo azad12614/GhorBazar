@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return */
 import { db } from "../index";
 import { user, vendorProfile } from "../schema/auth";
 import { eq } from "drizzle-orm";
@@ -44,6 +45,16 @@ export async function updateVendorProfile(
     .update(vendorProfile)
     .set(data)
     .where(eq(vendorProfile.userId, userId));
+}
+
+export async function updateVendorVerificationStatus(
+  vendorProfileId: string,
+  verificationStatus: "pending" | "approved" | "rejected",
+) {
+  return await db
+    .update(vendorProfile)
+    .set({ verificationStatus })
+    .where(eq(vendorProfile.id, vendorProfileId));
 }
 
 export async function updateUserRole(userId: string, role: "buyer" | "vendor") {

@@ -48,8 +48,8 @@ function ForgotPasswordPage() {
 
   if (emailSent) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface p-6">
-        <div className="w-full max-w-md bg-card border border-border rounded-lg p-8 shadow-md text-center">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-soft p-6">
+        <div className="w-full max-w-md bg-card border border-border rounded-2xl p-8 shadow-lg text-center">
           <div className="mb-6 inline-flex items-center justify-center w-16 h-16 rounded-full bg-success/10">
             <svg
               className="w-8 h-8 text-success"
@@ -65,14 +65,14 @@ function ForgotPasswordPage() {
               />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-foreground mb-3">
+          <h1 className="text-2xl font-bold text-foreground mb-3 tracking-tight">
             Check Your Email
           </h1>
           <p className="text-muted-foreground mb-6">
             We&apos;ve sent a password reset link to your email address. Please
             check your inbox and follow the instructions.
           </p>
-          <div className="bg-muted p-4 rounded-lg mb-6">
+          <div className="bg-muted/50 p-4 rounded-xl mb-6">
             <p className="text-sm text-muted-foreground">
               Didn&apos;t receive the email? Check your spam folder or try again
               in a few minutes.
@@ -80,7 +80,7 @@ function ForgotPasswordPage() {
           </div>
           <Button
             variant="outline"
-            className="w-full"
+            className="w-full h-11 font-medium"
             onClick={() => void navigate({ to: "/login" })}
           >
             Back to Login
@@ -91,14 +91,29 @@ function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface p-6">
-      <div className="w-full max-w-md bg-card border border-border rounded-lg p-8 shadow-md">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-soft p-6">
+      <div className="w-full max-w-md bg-card border border-border rounded-2xl p-8 shadow-lg">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
+          <div className="mb-4 inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10">
+            <svg
+              className="w-7 h-7 text-primary"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"
+              />
+            </svg>
+          </div>
+          <h1 className="text-2xl font-bold text-foreground mb-2 tracking-tight">
             Forgot Password?
           </h1>
-          <p className="text-muted-foreground">
-            Enter your email address and we&apos;ll send you a link to reset
+          <p className="text-muted-foreground text-sm">
+            Enter your email address and we&apos;ll send you a code to reset
             your password.
           </p>
         </div>
@@ -149,10 +164,10 @@ function ForgotPasswordPage() {
             {(state) => (
               <Button
                 type="submit"
-                className="w-full h-10"
+                className="w-full h-11 font-medium bg-gradient-hero hover:opacity-90 transition-opacity"
                 disabled={!state.canSubmit || state.isSubmitting}
               >
-                {state.isSubmitting ? "Sending..." : "Send Reset Link"}
+                {state.isSubmitting ? "Sending..." : "Send Reset Code"}
               </Button>
             )}
           </form.Subscribe>
@@ -162,9 +177,9 @@ function ForgotPasswordPage() {
           <Button
             variant="link"
             onClick={() => void navigate({ to: "/login" })}
-            className="text-link hover:text-link-hover"
+            className="text-muted-foreground hover:text-foreground"
           >
-            Back to Login
+            ← Back to Login
           </Button>
         </div>
       </div>

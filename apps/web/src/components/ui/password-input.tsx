@@ -5,8 +5,10 @@ import { cn } from "@/lib/utils";
 
 import { Input } from "./input";
 
-interface PasswordInputProps
-  extends Omit<React.ComponentProps<"input">, "type"> {
+interface PasswordInputProps extends Omit<
+  React.ComponentProps<"input">,
+  "type"
+> {
   showToggle?: boolean;
 }
 

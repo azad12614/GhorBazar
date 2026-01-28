@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
 import { db, getUserByEmail, eq, and, gt } from "@GhorBazar/db";
 import { user, verification } from "@GhorBazar/db/schema/auth";
 import { z } from "zod";
@@ -18,16 +19,23 @@ interface RateLimitEntry {
 const rateLimitStore = new Map<string, RateLimitEntry>();
 
 // Clean up expired entries every 5 minutes
-setInterval(() => {
-  const now = Date.now();
-  for (const [key, entry] of rateLimitStore.entries()) {
-    if (now > entry.resetTime) {
-      rateLimitStore.delete(key);
+setInterval(
+  () => {
+    const now = Date.now();
+    for (const [key, entry] of rateLimitStore.entries()) {
+      if (now > entry.resetTime) {
+        rateLimitStore.delete(key);
+      }
     }
-  }
-}, 5 * 60 * 1000);
+  },
+  5 * 60 * 1000,
+);
 
-function checkRateLimit(email: string, maxAttempts = 5, windowMs = 15 * 60 * 1000) {
+function checkRateLimit(
+  email: string,
+  maxAttempts = 5,
+  windowMs = 15 * 60 * 1000,
+) {
   const now = Date.now();
   const entry = rateLimitStore.get(email);
 

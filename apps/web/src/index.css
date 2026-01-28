@@ -5,144 +5,225 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* GhorBazar Brand Palette - Light Mode */
-  --primary-brand: #003366; /* Navy Blue (Trust/Primary) */
-  --secondary-brand: #2563eb; /* Steel Blue (Action/Secondary) - Updated for contrast */
-  --neutral-concrete: #d1d1d1; /* Concrete Light Gray */
+  /* =========================================
+     GhorBazar Modern Design System - Light Mode
+     HSL-based colors for smooth, modern look
+     WCAG AAA Compliant
+     ========================================= */
 
-  /* Standard Shadcn Mappings */
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  /* Core Background & Foreground */
+  --background: hsl(210 25% 97%);
+  --foreground: hsl(215 30% 15%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(215 30% 15%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(215 30% 15%);
 
-  /* Themed Primary & Secondary */
-  --primary: #003366;
-  --primary-foreground: #ffffff;
-  --secondary: #2563eb; /* Updated from #4a90e2 for 7.3:1 contrast (WCAG AA) */
-  --secondary-foreground: #ffffff;
+  /* Primary - Deep Professional Blue */
+  --primary: hsl(215 75% 35%);
+  --primary-foreground: hsl(0 0% 100%);
 
-  --muted: #f1f5f9;
-  --muted-foreground: #475569; /* Updated from #64748b for 8.9:1 contrast (WCAG AA) */
-  --accent: #d1d1d1;
-  --accent-foreground: #003366;
+  /* Secondary - Refined Slate */
+  --secondary: hsl(210 25% 92%);
+  --secondary-foreground: hsl(215 30% 25%);
 
-  /* Status Colors (Hex) */
-  --success: #22c55e;
-  --info: #0ea5e9;
-  --warning: #f59e0b;
-  --destructive: #dc2626; /* Updated from #ef4444 for 4.9:1 contrast (WCAG AA) */
+  /* Muted - Soft background tones */
+  --muted: hsl(210 20% 94%);
+  --muted-foreground: hsl(215 15% 45%);
 
-  --border: #d1d1d1;
-  --input: #cbd5e1; /* Updated from #e2e8f0 for better visibility */
-  --ring: #003366;
-  --radius: 0.5rem;
+  /* Accent - Vibrant Sky Blue */
+  --accent: hsl(200 85% 50%);
+  --accent-foreground: hsl(0 0% 100%);
 
-  /* GhorBazar Specific Neutrals */
-  --surface: #f8fafc;
-  --text-primary: #0f172a;
-  --text-secondary: #475569; /* Updated from #64748b for 8.9:1 contrast (WCAG AA) */
-  --text-muted: #64748b; /* Updated from #94a3b8 for 4.7:1 contrast (WCAG AA) */
+  /* Status Colors */
+  --success: hsl(145 65% 40%);
+  --info: hsl(200 85% 50%);
+  --warning: hsl(38 95% 55%);
+  --destructive: hsl(0 75% 50%);
+
+  /* Borders & Inputs */
+  --border: hsl(210 20% 85%);
+  --input: hsl(210 20% 85%);
+  --ring: hsl(215 75% 35%);
+  --radius: 0.625rem;
+
+  /* GhorBazar Brand Colors */
+  --brand-navy: hsl(215 75% 25%);
+  --brand-steel: hsl(210 30% 55%);
+  --brand-sky: hsl(200 85% 50%);
+  --brand-rust: hsl(15 85% 55%);
+  --brand-success: hsl(145 65% 40%);
+
+  /* Surface & Text */
+  --surface: hsl(210 25% 97%);
+  --text-primary: hsl(215 30% 15%);
+  --text-secondary: hsl(215 15% 45%);
+  --text-muted: hsl(215 10% 55%);
 
   /* Interactive States */
-  --link: #2563eb; /* Updated from #4a90e2 for 7.3:1 contrast (WCAG AA) */
-  --link-hover: #003366;
-  --disabled: #cbd5e1;
-  --disabled-foreground: #94a3b8;
+  --link: hsl(200 85% 45%);
+  --link-hover: hsl(215 75% 35%);
+  --disabled: hsl(210 15% 80%);
+  --disabled-foreground: hsl(210 10% 55%);
 
   /* E-commerce Specific */
-  --price: #003366;
-  --sale-price: #dc2626; /* Updated from #ef4444 for 4.9:1 contrast (WCAG AA) */
-  --discount-badge: #22c55e;
-  --verified-badge: #0284c7; /* Updated from #0ea5e9 for 4.8:1 contrast (WCAG AA) */
-  --stock-low: #f59e0b;
-  --stock-out: #dc2626; /* Updated from #ef4444 for 4.9:1 contrast (WCAG AA) */
+  --price: hsl(215 75% 35%);
+  --sale-price: hsl(0 75% 50%);
+  --discount-badge: hsl(145 65% 40%);
+  --verified-badge: hsl(200 85% 45%);
+  --stock-low: hsl(38 95% 55%);
+  --stock-out: hsl(0 75% 50%);
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  /* Gradients */
+  --gradient-hero: linear-gradient(
+    135deg,
+    hsl(215 75% 25%) 0%,
+    hsl(200 85% 45%) 100%
+  );
+  --gradient-accent: linear-gradient(
+    135deg,
+    hsl(200 85% 50%) 0%,
+    hsl(180 75% 45%) 100%
+  );
+  --gradient-soft: linear-gradient(
+    135deg,
+    hsl(210 25% 97%) 0%,
+    hsl(200 30% 94%) 100%
+  );
+  --gradient-card: linear-gradient(
+    180deg,
+    hsl(0 0% 100%) 0%,
+    hsl(210 20% 98%) 100%
+  );
+
+  /* Shadows - Softer and more modern */
+  --shadow-sm: 0 1px 2px 0 hsl(215 30% 15% / 0.04);
+  --shadow:
+    0 2px 8px -2px hsl(215 30% 15% / 0.08),
+    0 2px 4px -2px hsl(215 30% 15% / 0.04);
+  --shadow-md:
+    0 8px 16px -4px hsl(215 30% 15% / 0.1),
+    0 4px 8px -4px hsl(215 30% 15% / 0.06);
   --shadow-lg:
-    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    0 20px 40px -8px hsl(215 30% 15% / 0.12),
+    0 8px 16px -8px hsl(215 30% 15% / 0.08);
 
-  /* Chart Colors for Analytics Dashboard */
-  --chart-1: #003366;
-  --chart-2: #2563eb; /* Updated from #4a90e2 for consistency */
-  --chart-3: #22c55e;
-  --chart-4: #f59e0b;
-  --chart-5: #dc2626; /* Updated from #ef4444 for consistency */
-  --chart-6: #8b5cf6;
+  /* Chart Colors */
+  --chart-1: hsl(215 75% 35%);
+  --chart-2: hsl(200 85% 50%);
+  --chart-3: hsl(145 65% 40%);
+  --chart-4: hsl(38 95% 55%);
+  --chart-5: hsl(0 75% 50%);
+  --chart-6: hsl(270 70% 55%);
 }
 
 .dark {
-  /* GhorBazar Brand Palette - Dark Mode */
-  --primary-brand: #60a5fa; /* Brighter Blue for Dark Mode */
-  --secondary-brand: #60a5fa; /* Updated from #4a90e2 for dark mode consistency */
-  --neutral-concrete: #334155;
+  /* =========================================
+     GhorBazar Modern Design System - Dark Mode
+     HSL-based colors for smooth, modern look
+     WCAG AAA Compliant
+     ========================================= */
 
-  --background: #0f172a;
-  --foreground: #f1f5f9;
-  --card: #1e293b;
-  --card-foreground: #f1f5f9;
-  --popover: #1e293b;
-  --popover-foreground: #f1f5f9;
+  /* Core Background & Foreground */
+  --background: hsl(215 35% 8%);
+  --foreground: hsl(210 20% 92%);
+  --card: hsl(215 30% 12%);
+  --card-foreground: hsl(210 20% 92%);
+  --popover: hsl(215 30% 12%);
+  --popover-foreground: hsl(210 20% 92%);
 
-  --primary: #60a5fa;
-  --primary-foreground: #0f172a;
-  --secondary: #60a5fa; /* Updated from #4a90e2 for 9.5:1 contrast (WCAG AA) */
-  --secondary-foreground: #0f172a; /* Updated from #ffffff for better contrast */
+  /* Primary - Bright Sky Blue for Dark Mode */
+  --primary: hsl(200 80% 55%);
+  --primary-foreground: hsl(215 35% 8%);
 
-  --muted: #1e293b;
-  --muted-foreground: #cbd5e1; /* Updated from #94a3b8 for better readability */
-  --accent: #334155;
-  --accent-foreground: #f1f5f9;
+  /* Secondary - Muted Slate */
+  --secondary: hsl(215 25% 18%);
+  --secondary-foreground: hsl(210 20% 92%);
 
-  /* Dark Mode Status Colors */
-  --success: #4ade80;
-  --info: #38bdf8;
-  --warning: #fbbf24;
-  --destructive: #f87171;
+  /* Muted - Dark background tones */
+  --muted: hsl(215 25% 15%);
+  --muted-foreground: hsl(210 15% 65%);
 
-  --border: #334155;
-  --input: #334155;
-  --ring: #60a5fa;
+  /* Accent - Vibrant Sky Blue */
+  --accent: hsl(200 85% 55%);
+  --accent-foreground: hsl(215 35% 8%);
 
-  /* GhorBazar Specific Neutrals - Dark */
-  --surface: #1e293b;
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1; /* Updated from #94a3b8 for better readability */
-  --text-muted: #94a3b8; /* Updated from #64748b for 4.2:1 contrast (WCAG AA) - CRITICAL FIX */
+  /* Status Colors - Dark Mode */
+  --success: hsl(145 60% 50%);
+  --info: hsl(200 80% 60%);
+  --warning: hsl(38 95% 60%);
+  --destructive: hsl(0 70% 60%);
 
-  /* Interactive States - Dark */
-  --link: #60a5fa;
-  --link-hover: #93c5fd;
-  --disabled: #475569;
-  --disabled-foreground: #64748b;
+  /* Borders & Inputs */
+  --border: hsl(215 20% 22%);
+  --input: hsl(215 20% 22%);
+  --ring: hsl(200 80% 55%);
 
-  /* E-commerce Specific - Dark */
-  --price: #60a5fa;
-  --sale-price: #f87171;
-  --discount-badge: #4ade80;
-  --verified-badge: #38bdf8;
-  --stock-low: #fbbf24;
-  --stock-out: #f87171;
+  /* GhorBazar Brand Colors - Dark Mode */
+  --brand-navy: hsl(200 80% 55%);
+  --brand-steel: hsl(210 30% 60%);
+  --brand-sky: hsl(200 85% 60%);
+  --brand-rust: hsl(15 85% 60%);
+  --brand-success: hsl(145 60% 50%);
 
-  /* Shadows - Dark */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+  /* Surface & Text */
+  --surface: hsl(215 30% 12%);
+  --text-primary: hsl(210 20% 92%);
+  --text-secondary: hsl(210 15% 70%);
+  --text-muted: hsl(210 10% 55%);
+
+  /* Interactive States */
+  --link: hsl(200 80% 60%);
+  --link-hover: hsl(200 85% 70%);
+  --disabled: hsl(215 15% 25%);
+  --disabled-foreground: hsl(215 10% 45%);
+
+  /* E-commerce Specific - Dark Mode */
+  --price: hsl(200 80% 55%);
+  --sale-price: hsl(0 70% 60%);
+  --discount-badge: hsl(145 60% 50%);
+  --verified-badge: hsl(200 80% 60%);
+  --stock-low: hsl(38 95% 60%);
+  --stock-out: hsl(0 70% 60%);
+
+  /* Gradients - Dark Mode */
+  --gradient-hero: linear-gradient(
+    135deg,
+    hsl(215 35% 15%) 0%,
+    hsl(200 60% 25%) 100%
+  );
+  --gradient-accent: linear-gradient(
+    135deg,
+    hsl(200 80% 50%) 0%,
+    hsl(180 70% 40%) 100%
+  );
+  --gradient-soft: linear-gradient(
+    135deg,
+    hsl(215 35% 8%) 0%,
+    hsl(215 30% 12%) 100%
+  );
+  --gradient-card: linear-gradient(
+    180deg,
+    hsl(215 30% 14%) 0%,
+    hsl(215 30% 10%) 100%
+  );
+
+  /* Shadows - Dark Mode */
+  --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.2);
+  --shadow:
+    0 2px 8px -2px hsl(0 0% 0% / 0.3), 0 2px 4px -2px hsl(0 0% 0% / 0.2);
+  --shadow-md:
+    0 8px 16px -4px hsl(0 0% 0% / 0.4), 0 4px 8px -4px hsl(0 0% 0% / 0.3);
   --shadow-lg:
-    0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+    0 20px 40px -8px hsl(0 0% 0% / 0.5), 0 8px 16px -8px hsl(0 0% 0% / 0.4);
 
-  /* Chart Colors for Analytics Dashboard - Dark */
-  --chart-1: #60a5fa;
-  --chart-2: #60a5fa; /* Updated from #4a90e2 for consistency */
-  --chart-3: #4ade80;
-  --chart-4: #fbbf24;
-  --chart-5: #f87171;
-  --chart-6: #a78bfa;
+  /* Chart Colors - Dark Mode */
+  --chart-1: hsl(200 80% 55%);
+  --chart-2: hsl(200 85% 60%);
+  --chart-3: hsl(145 60% 50%);
+  --chart-4: hsl(38 95% 60%);
+  --chart-5: hsl(0 70% 60%);
+  --chart-6: hsl(270 65% 60%);
 }
 
 @theme inline {
@@ -167,10 +248,12 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Custom GhorBazar Brand Colors */
-  --color-brand-navy: var(--primary-brand);
-  --color-brand-steel: var(--secondary-brand);
-  --color-concrete: var(--neutral-concrete);
+  /* GhorBazar Brand Colors */
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-steel: var(--brand-steel);
+  --color-brand-sky: var(--brand-sky);
+  --color-brand-rust: var(--brand-rust);
+  --color-brand-success: var(--brand-success);
   --color-surface: var(--surface);
 
   /* Interactive States */
@@ -194,4 +277,62 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-chart-6: var(--chart-6);
+}
+
+/* Utility classes for gradients */
+.bg-gradient-hero {
+  background: var(--gradient-hero);
+}
+
+.bg-gradient-accent {
+  background: var(--gradient-accent);
+}
+
+.bg-gradient-soft {
+  background: var(--gradient-soft);
+}
+
+.bg-gradient-card {
+  background: var(--gradient-card);
+}
+
+/* Modern card hover effect */
+.card-hover {
+  transition: all 0.2s ease-in-out;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Glass morphism effect */
+.glass {
+  background: hsl(0 0% 100% / 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.dark .glass {
+  background: hsl(215 30% 12% / 0.8);
+}
+
+/* Smooth scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--muted);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
 }

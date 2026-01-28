@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/prefer-nullish-coalescing, @typescript-eslint/no-misused-promises */
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -54,7 +55,12 @@ function ResetPasswordPage() {
   };
 
   const form = useForm({
-    defaultValues: { email: email || "", otp: "", password: "", confirmPassword: "" },
+    defaultValues: {
+      email: email || "",
+      otp: "",
+      password: "",
+      confirmPassword: "",
+    },
     onSubmit: async ({ value }) => {
       try {
         await client.authOtp.resetPassword({
@@ -106,14 +112,29 @@ function ResetPasswordPage() {
   });
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface p-6">
-      <div className="w-full max-w-md bg-card border border-border rounded-lg p-8 shadow-md">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-soft p-6">
+      <div className="w-full max-w-md bg-card border border-border rounded-2xl p-8 shadow-lg">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
+          <div className="mb-4 inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10">
+            <svg
+              className="w-7 h-7 text-primary"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+              />
+            </svg>
+          </div>
+          <h1 className="text-2xl font-bold text-foreground mb-2 tracking-tight">
             Reset Your Password
           </h1>
-          <p className="text-muted-foreground">
-            Enter the OTP sent to your email and choose a new password
+          <p className="text-muted-foreground text-sm">
+            Enter the code sent to your email and choose a new password
           </p>
         </div>
 
@@ -281,7 +302,7 @@ function ResetPasswordPage() {
             {(state) => (
               <Button
                 type="submit"
-                className="w-full h-10"
+                className="w-full h-11 font-medium bg-gradient-hero hover:opacity-90 transition-opacity"
                 disabled={!state.canSubmit || state.isSubmitting}
               >
                 {state.isSubmitting
@@ -296,9 +317,9 @@ function ResetPasswordPage() {
           <Button
             variant="link"
             onClick={() => void navigate({ to: "/login" })}
-            className="text-link hover:text-link-hover"
+            className="text-muted-foreground hover:text-foreground"
           >
-            Back to Login
+            ← Back to Login
           </Button>
         </div>
       </div>

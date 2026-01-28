@@ -17,66 +17,88 @@ function RouteComponent() {
 
   return (
     <div className="min-h-screen flex">
-      {/* Left Side - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-primary relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-secondary opacity-90" />
-        <div className="relative z-10 flex flex-col justify-center px-12 text-primary-foreground">
-          <div className="mb-8">
-            <h1 className="text-5xl font-bold mb-4">GhorBazar</h1>
-            <div className="h-1 w-24 bg-secondary" />
+      {/* Left Side - Branding with Hero Gradient */}
+      <div className="hidden lg:flex lg:w-1/2 bg-gradient-hero relative overflow-hidden">
+        {/* Decorative shapes */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-white/5" />
+          <div className="absolute top-1/2 -left-20 w-60 h-60 rounded-full bg-white/5" />
+          <div className="absolute -bottom-20 right-1/4 w-40 h-40 rounded-full bg-white/10" />
+        </div>
+
+        <div className="relative z-10 flex flex-col justify-center px-12 text-white">
+          <div className="mb-10">
+            <h1 className="text-5xl font-bold mb-4 tracking-tight">
+              GhorBazar
+            </h1>
+            <div className="h-1 w-24 bg-white/30 rounded-full" />
           </div>
-          <h2 className="text-3xl font-semibold mb-6">
-            Your Trusted Construction Materials Marketplace
+          <h2 className="text-3xl font-semibold mb-8 leading-tight">
+            Your Trusted Construction
+            <br />
+            Materials Marketplace
           </h2>
-          <ul className="space-y-4 text-lg">
-            <li className="flex items-start gap-3">
-              <svg
-                className="w-6 h-6 mt-1 flex-shrink-0"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              <span>Verified vendors you can trust</span>
+          <ul className="space-y-5 text-lg">
+            <li className="flex items-start gap-4">
+              <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg
+                  className="w-4 h-4"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </div>
+              <span className="text-white/90">
+                Verified vendors you can trust
+              </span>
             </li>
-            <li className="flex items-start gap-3">
-              <svg
-                className="w-6 h-6 mt-1 flex-shrink-0"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              <span>Compare prices across multiple sellers</span>
+            <li className="flex items-start gap-4">
+              <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg
+                  className="w-4 h-4"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </div>
+              <span className="text-white/90">
+                Compare prices across multiple sellers
+              </span>
             </li>
-            <li className="flex items-start gap-3">
-              <svg
-                className="w-6 h-6 mt-1 flex-shrink-0"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              <span>Construction calculators for accurate estimates</span>
+            <li className="flex items-start gap-4">
+              <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg
+                  className="w-4 h-4"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </div>
+              <span className="text-white/90">
+                Construction calculators for accurate estimates
+              </span>
             </li>
           </ul>
         </div>
       </div>
 
       {/* Right Side - Auth Forms */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center bg-surface p-6">
+      <div className="w-full lg:w-1/2 flex items-center justify-center bg-gradient-soft p-6">
         <div className="w-full max-w-md">
           {showSignIn ? (
             <SignInForm onSwitchToSignUp={() => setShowSignIn(false)} />

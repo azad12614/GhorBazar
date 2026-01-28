@@ -42,6 +42,7 @@ if (!envLoaded) {
   console.log(`📍 Project root: ${projectRoot}`);
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 export const env = createEnv({
   server: {
     DATABASE_URL: z.string().min(1),
@@ -57,6 +58,9 @@ export const env = createEnv({
     EMAIL_FROM: z.string().email(),
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+    // Supabase Storage Configuration
+    SUPABASE_URL: z.string().url(),
+    SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/prefer-nullish-coalescing, @typescript-eslint/no-misused-promises */
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -92,8 +93,8 @@ function VerifyEmailPage() {
 
   if (verificationStatus === "success") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface p-6">
-        <div className="w-full max-w-md bg-card border border-border rounded-lg p-8 shadow-md text-center">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-soft p-6">
+        <div className="w-full max-w-md bg-card border border-border rounded-2xl p-8 shadow-lg text-center">
           <div className="mb-6 inline-flex items-center justify-center w-16 h-16 rounded-full bg-success/10">
             <svg
               className="w-8 h-8 text-success"
@@ -109,14 +110,17 @@ function VerifyEmailPage() {
               />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-foreground mb-3">
+          <h1 className="text-2xl font-bold text-foreground mb-3 tracking-tight">
             Email Verified!
           </h1>
           <p className="text-muted-foreground mb-6">
             Your email has been successfully verified. You&apos;ll be redirected
             to the homepage shortly.
           </p>
-          <Button className="w-full" onClick={() => void navigate({ to: "/" })}>
+          <Button
+            className="w-full h-11 font-medium bg-gradient-hero hover:opacity-90 transition-opacity"
+            onClick={() => void navigate({ to: "/" })}
+          >
             Go to Homepage
           </Button>
         </div>
@@ -125,14 +129,29 @@ function VerifyEmailPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface p-6">
-      <div className="w-full max-w-md bg-card border border-border rounded-lg p-8 shadow-md">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-soft p-6">
+      <div className="w-full max-w-md bg-card border border-border rounded-2xl p-8 shadow-lg">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
+          <div className="mb-4 inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10">
+            <svg
+              className="w-7 h-7 text-primary"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              />
+            </svg>
+          </div>
+          <h1 className="text-2xl font-bold text-foreground mb-2 tracking-tight">
             Verify Your Email
           </h1>
-          <p className="text-muted-foreground">
-            Enter the OTP sent to your email address
+          <p className="text-muted-foreground text-sm">
+            Enter the 6-digit code sent to your email address
           </p>
         </div>
 
@@ -230,7 +249,7 @@ function VerifyEmailPage() {
             {(state) => (
               <Button
                 type="submit"
-                className="w-full h-10"
+                className="w-full h-11 font-medium bg-gradient-hero hover:opacity-90 transition-opacity"
                 disabled={!state.canSubmit || state.isSubmitting}
               >
                 {state.isSubmitting ? "Verifying..." : "Verify Email"}
@@ -243,9 +262,9 @@ function VerifyEmailPage() {
           <Button
             variant="link"
             onClick={() => void navigate({ to: "/" })}
-            className="text-link hover:text-link-hover"
+            className="text-muted-foreground hover:text-foreground"
           >
-            Back to Homepage
+            ← Back to Homepage
           </Button>
         </div>
       </div>

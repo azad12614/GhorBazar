@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -85,7 +86,7 @@ export default function SignInForm({
   return (
     <div className="mx-auto w-full max-w-md">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground mb-2">
+        <h1 className="text-3xl font-bold text-foreground mb-2 tracking-tight">
           Welcome Back
         </h1>
         <p className="text-muted-foreground">
@@ -199,7 +200,7 @@ export default function SignInForm({
           {(state) => (
             <Button
               type="submit"
-              className="w-full h-10"
+              className="w-full h-11 font-medium bg-gradient-hero hover:opacity-90 transition-opacity"
               disabled={!state.canSubmit || state.isSubmitting}
             >
               {state.isSubmitting ? "Signing In..." : "Sign In"}
@@ -208,19 +209,21 @@ export default function SignInForm({
         </form.Subscribe>
       </form>
 
-      <div className="mt-4">
+      <div className="mt-6">
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
+            <span className="w-full border-t border-border" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground">Or</span>
+            <span className="bg-background px-3 text-muted-foreground">
+              Or continue with
+            </span>
           </div>
         </div>
         <Button
           type="button"
           variant="outline"
-          className="w-full mt-4 h-10"
+          className="w-full mt-4 h-11 font-medium hover:bg-secondary/50 transition-colors"
           onClick={() => {
             void authClient.signIn.social({
               provider: "google",
@@ -251,13 +254,14 @@ export default function SignInForm({
         </Button>
       </div>
 
-      <div className="mt-4 text-center">
+      <div className="mt-6 text-center">
+        <span className="text-sm text-muted-foreground">Need an account? </span>
         <Button
           variant="link"
           onClick={onSwitchToSignUp}
-          className="text-link hover:text-link-hover"
+          className="text-link hover:text-link-hover p-0 h-auto font-medium"
         >
-          Need an account? Sign Up
+          Sign Up
         </Button>
       </div>
     </div>

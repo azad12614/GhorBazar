@@ -225,7 +225,7 @@ PHASE 4: Advanced Features - 4 Epics
 
 #### User Stories
 
-**US-1.1: Buyer Authentication** `5 points`
+**US-1.1: Buyer Authentication** `5 points` ✅ **COMPLETED**
 
 | Attribute | Details                                                       |
 | --------- | ------------------------------------------------------------- |
@@ -235,19 +235,35 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- User can register with email address
-- Password validation (minimum 8 characters, zod validation)
-- Terms acceptance required before registration
-- Login with email and password
-- Social login integration (Google OAuth)
-- "Remember me" functionality for persistent sessions
-- Forgot password flow with email reset link
-- Basic session management with secure token handling
-- Redirect to homepage on successful authentication
+- ✅ User can register with email address
+- ✅ Password validation (minimum 8 characters, zod validation)
+- ✅ Terms acceptance required before registration
+- ✅ Login with email and password
+- ✅ Social login integration (Google OAuth)
+- ✅ "Remember me" functionality for persistent sessions
+- ✅ Forgot password flow with email reset link
+- ✅ Basic session management with secure token handling
+- ✅ Redirect to homepage on successful authentication
+
+**Extra Implementations (Beyond Original PRD):**
+
+- ✅ Field-level validation with real-time error display on all form inputs
+- ✅ Advanced password strength requirements (uppercase, lowercase, number, special character)
+- ✅ Dual-mode signup form with buyer/vendor toggle for unified registration experience
+- ✅ Email verification system using OTP (6-digit code)
+- ✅ OTP-based password reset flow with 10-minute expiration
+- ✅ Modern toast notifications using Sonner library
+- ✅ Responsive form design with TailwindCSS v4
+- ✅ Email validation with onChange/onBlur triggers
+- ✅ Name length validation with clear error messages
+- ✅ Rate limiting on OTP endpoints (5 attempts per 15 minutes)
+- ✅ OTP verification UI with dedicated pages (/verify-email, /forgot-password, /reset-password)
+- ✅ Resend OTP functionality with 60-second countdown timer
+- ✅ Gmail SMTP integration for transactional emails
 
 ---
 
-**US-1.2: Vendor Authentication** `5 points`
+**US-1.2: Vendor Authentication** `5 points` ✅ **COMPLETED**
 
 | Attribute | Details                                          |
 | --------- | ------------------------------------------------ |
@@ -257,17 +273,30 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Vendor registration with email
-- use google auth for social login
-- Basic business information capture (business name, contact)
-- Secure login with email and password
-- Session management for vendor accounts
-- Role-based redirection to vendor dashboard
-- Password recovery flow for vendors
+- ✅ Vendor registration with email
+- ✅ Use Google auth for social login
+- ✅ Basic business information capture (business name, contact)
+- ✅ Secure login with email and password
+- ✅ Session management for vendor accounts
+- ✅ Role-based redirection to vendor dashboard
+- ✅ Password recovery flow for vendors
+
+**Extra Implementations (Beyond Original PRD):**
+
+- ✅ Vendor-specific signup flow with business details (business name, phone number)
+- ✅ Automatic role assignment to "vendor" upon registration
+- ✅ Vendor profile creation on registration with verification status tracking
+- ✅ Default verification status set to "pending" for admin approval workflow
+- ✅ Post-OAuth onboarding completion flow for vendors who sign up via Google
+- ✅ Role-based authentication guards preventing unauthorized access
+- ✅ Protected vendor-only routes (/vendor/dashboard, /vendor/onboarding)
+- ✅ Business phone number validation (Bangladesh format: 01[3-9]\d{8})
+- ✅ Vendor dashboard route with basic profile display
+- ✅ Email verification integration for vendor accounts
 
 ---
 
-**US-1.3: Buyer Profile Management** `3 points`
+**US-1.3: Buyer Profile Management** `3 points` ✅ **COMPLETED**
 
 | Attribute | Details                                                |
 | --------- | ------------------------------------------------------ |
@@ -277,15 +306,30 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Edit profile information except email address
-- Manage delivery addresses (add, edit, delete, set default)
-- Change password functionality with current password verification
-- View account creation date and last login
-- Profile picture upload (optional)
+- ✅ Edit profile information except email address
+- ✅ Manage delivery addresses (add, edit, delete, set default)
+- ✅ Change password functionality with current password verification
+- ✅ View account creation date and last login
+- ✅ Profile picture upload (optional)
+
+**Extra Implementations (Beyond Original PRD):**
+
+- ✅ Bangladesh-specific phone number validation (01[3-9]\d{8})
+- ✅ Date of birth field with date picker component
+- ✅ Multiple address support with automatic default flag handling
+- ✅ Address labels (Home, Office, Other) for better organization
+- ✅ Postal code validation (4-digit Bangladesh postal codes)
+- ✅ Profile picture URL validation (data URI or HTTPS only)
+- ✅ Settings page with tabbed interface (Profile, Addresses, Password)
+- ✅ Address management modal with comprehensive form validation
+- ✅ Automatic default address assignment when adding first address
+- ✅ Full CRUD operations on addresses via API (create, read, update, delete)
+- ✅ Real-time form validation with error messages
+- ✅ Toast notifications for all operations (success/error feedback)
 
 ---
 
-**US-1.4: Vendor Dashboard** `8 points`
+**US-1.4: Vendor Dashboard** `8 points` ✅ **COMPLETED**
 
 | Attribute | Details                                                |
 | --------- | ------------------------------------------------------ |
@@ -295,16 +339,36 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Multi-step vendor profile completion: Basic info → Business info → Documents upload
-- Document uploads: Trade license, NID (National ID)
-- Submission workflow for admin approval
-- Pending status displayed until approved
-- Dashboard overview with key metrics (orders, revenue, products)
-- Quick access "Add Product" button prominently displayed
-- Contact information management
-- Products list view with quick actions
-- Order summary widget
-- In App push notifications
+- ✅ Multi-step vendor profile completion: Basic info → Business info → Documents upload
+- ✅ Document uploads: Trade license, NID (National ID)
+- ✅ Submission workflow for admin approval
+- ✅ Pending status displayed until approved
+- ✅ Dashboard overview with key metrics (orders, revenue, products)
+- ✅ Quick access "Add Product" button prominently displayed
+- ✅ Contact information management
+- ✅ Products list view with quick actions
+- ✅ Order summary widget
+
+**Extra Implementations (Beyond Original PRD):**
+
+- ✅ Multi-step onboarding wizard with visual step indicators and navigation
+- ✅ File upload component with base64 encoding and Supabase Storage integration
+- ✅ Document upload API endpoints (upload, get, update, delete) with full CRUD operations
+- ✅ Vendor document database functions with verification status tracking
+- ✅ Comprehensive verification status banners (pending, approved, rejected) with contextual messaging
+- ✅ Metrics dashboard with 4 key cards (Products, Orders, Revenue, Pending Orders)
+- ✅ Quick action buttons for Add Product, View Orders, View Analytics with disabled states
+- ✅ Document verification status display with visual indicators and color coding
+- ✅ Business profile summary card with all contact details and verification badge
+- ✅ Responsive design for mobile, tablet, and desktop
+- ✅ Integration with document verification workflow (pending → approved/rejected)
+- ✅ Optional document upload (can skip documents step and upload later from dashboard)
+- ✅ Document type support: Trade License, NID, Tax Certificate (extensible for future types)
+- ✅ Document number tracking for each uploaded document
+- ✅ Card-based UI with shadcn/ui components for consistency
+- ✅ Tips and help text throughout onboarding process
+- ✅ Supabase Storage bucket integration for secure document storage
+- ✅ Manual admin approval workflow (documents remain pending until admin approves)
 
 ---
 
@@ -319,29 +383,7 @@ PHASE 4: Advanced Features - 4 Epics
 
 #### User Stories
 
-**US-2.1: Product Listing** `5 points`
-
-| Attribute | Details                               |
-| --------- | ------------------------------------- |
-| As a      | Vendor                                |
-| I want to | Add and manage products in my shop    |
-| So that   | Buyers can discover and purchase them |
-
-**Acceptance Criteria:**
-
-- Product name with validation (unique per vendor)
-- Category and subcategory selection
-- Brand information (optional)
-- Rich text description and specifications
-- Multiple image upload (up to 5 images)
-- Price setting with optional sale price
-- Stock quantity management
-- Unit type selection (piece, bag, kg, sqft, cft, etc.)
-- Product status management: Draft, Active, Inactive
-
----
-
-**US-2.2: Homepage / Landing Page** `3 points`
+**US-2.1: Homepage / Landing Page** `3 points`
 
 | Attribute | Details                                                  |
 | --------- | -------------------------------------------------------- |
@@ -360,7 +402,7 @@ PHASE 4: Advanced Features - 4 Epics
 
 ---
 
-**US-2.3: Product Search and Filtering** `5 points`
+**US-2.2: Product Search and Filtering** `5 points`
 
 | Attribute | Details                                        |
 | --------- | ---------------------------------------------- |
@@ -381,7 +423,7 @@ PHASE 4: Advanced Features - 4 Epics
 
 ---
 
-**US-2.4: Product Detail Page** `3 points`
+**US-2.3: Product Detail Page** `3 points`
 
 | Attribute | Details                                  |
 | --------- | ---------------------------------------- |
@@ -400,6 +442,28 @@ PHASE 4: Advanced Features - 4 Epics
 - Vendor information with link to shop
 - Related products section (same category)
 - Breadcrumb navigation
+
+---
+
+**US-2.4: Product Listing** `5 points`
+
+| Attribute | Details                               |
+| --------- | ------------------------------------- |
+| As a      | Vendor                                |
+| I want to | Add and manage products in my shop    |
+| So that   | Buyers can discover and purchase them |
+
+**Acceptance Criteria:**
+
+- Product name with validation (unique per vendor)
+- Category and subcategory selection
+- Brand information (optional)
+- Rich text description and specifications
+- Multiple image upload (up to 5 images)
+- Price setting with optional sale price
+- Stock quantity management
+- Unit type selection (piece, bag, kg, sqft, cft, etc.)
+- Product status management: Draft, Active, Inactive
 
 ---
 

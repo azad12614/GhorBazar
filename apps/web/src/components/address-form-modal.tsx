@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access, react-hooks/set-state-in-effect */
 import { useState, useEffect } from "react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { client } from "@/utils/orpc";
@@ -110,7 +111,8 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
     }
 
     if (!formData.phoneNumber || !/^01[3-9]\d{8}$/.test(formData.phoneNumber)) {
-      newErrors.phoneNumber = "Please update your phone number in profile settings";
+      newErrors.phoneNumber =
+        "Please update your phone number in profile settings";
     }
 
     if (formData.addressLine1.length < 5) {
@@ -200,14 +202,20 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
           </div>
 
           {/* Recipient Info (from Profile) */}
-          <div className={`bg-muted/50 border rounded-lg p-3 space-y-2 ${
-            (errors.fullName || errors.phoneNumber) ? "border-destructive" : "border-border"
-          }`}>
+          <div
+            className={`bg-muted/50 border rounded-lg p-3 space-y-2 ${
+              errors.fullName || errors.phoneNumber
+                ? "border-destructive"
+                : "border-border"
+            }`}
+          >
             <p className="text-xs text-muted-foreground mb-2">
               Recipient information from your profile:
             </p>
-            {(sessionLoading || profileLoading) ? (
-              <p className="text-sm text-muted-foreground">Loading profile data...</p>
+            {sessionLoading || profileLoading ? (
+              <p className="text-sm text-muted-foreground">
+                Loading profile data...
+              </p>
             ) : (
               <>
                 <div>

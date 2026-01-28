@@ -24,9 +24,7 @@ export default function Header() {
 
   const links = [
     { to: "/" as const, label: "Home" },
-    ...(session?.data?.user
-      ? [{ to: dashboardLink, label: "Dashboard" }]
-      : []),
+    ...(session?.data?.user ? [{ to: dashboardLink, label: "Dashboard" }] : []),
   ];
 
   return (

@@ -39,6 +39,7 @@
   },
   "dependencies": {
     "@GhorBazar/env": "workspace:*",
+    "@supabase/supabase-js": "^2.93.2",
     "bcryptjs": "^3.0.3",
     "dotenv": "catalog:",
     "nodemailer": "^7.0.13",

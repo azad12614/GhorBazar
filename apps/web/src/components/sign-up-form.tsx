@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
@@ -158,7 +159,7 @@ export default function SignUpForm({
   return (
     <div className="mx-auto w-full max-w-md">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground mb-2">
+        <h1 className="text-3xl font-bold text-foreground mb-2 tracking-tight">
           Create Account
         </h1>
         <p className="text-muted-foreground">
@@ -167,13 +168,13 @@ export default function SignUpForm({
       </div>
 
       {/* Role Toggle */}
-      <div className="flex gap-2 p-1 bg-muted rounded-lg mb-6">
+      <div className="flex gap-2 p-1.5 bg-muted rounded-xl mb-6">
         <button
           type="button"
           onClick={() => setRole("buyer")}
-          className={`flex-1 py-2 px-4 rounded-md transition-colors ${
+          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-200 ${
             role === "buyer"
-              ? "bg-primary text-primary-foreground font-medium"
+              ? "bg-white dark:bg-card text-foreground shadow-sm"
               : "bg-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -182,9 +183,9 @@ export default function SignUpForm({
         <button
           type="button"
           onClick={() => setRole("vendor")}
-          className={`flex-1 py-2 px-4 rounded-md transition-colors ${
+          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-200 ${
             role === "vendor"
-              ? "bg-primary text-primary-foreground font-medium"
+              ? "bg-white dark:bg-card text-foreground shadow-sm"
               : "bg-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -464,7 +465,7 @@ export default function SignUpForm({
           {(state) => (
             <Button
               type="submit"
-              className="w-full h-10"
+              className="w-full h-11 font-medium bg-gradient-hero hover:opacity-90 transition-opacity"
               disabled={!state.canSubmit || state.isSubmitting}
             >
               {state.isSubmitting ? "Creating Account..." : "Create Account"}
@@ -473,19 +474,21 @@ export default function SignUpForm({
         </form.Subscribe>
       </form>
 
-      <div className="mt-4">
+      <div className="mt-6">
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
+            <span className="w-full border-t border-border" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground">Or</span>
+            <span className="bg-background px-3 text-muted-foreground">
+              Or continue with
+            </span>
           </div>
         </div>
         <Button
           type="button"
           variant="outline"
-          className="w-full mt-4 h-10"
+          className="w-full mt-4 h-11 font-medium hover:bg-secondary/50 transition-colors"
           onClick={() => {
             // Store role selection for post-OAuth handling
             localStorage.setItem("pendingRole", role);
@@ -521,13 +524,16 @@ export default function SignUpForm({
         </Button>
       </div>
 
-      <div className="mt-4 text-center">
+      <div className="mt-6 text-center">
+        <span className="text-sm text-muted-foreground">
+          Already have an account?{" "}
+        </span>
         <Button
           variant="link"
           onClick={onSwitchToSignIn}
-          className="text-link hover:text-link-hover"
+          className="text-link hover:text-link-hover p-0 h-auto font-medium"
         >
-          Already have an account? Sign In
+          Sign In
         </Button>
       </div>
     </div>

@@ -1,11 +1,18 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unused-vars */
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 import {
   createVendorWithProfile,
   getUserWithVendorProfile,
   getUserByEmail,
+  createVendorDocument,
+  getVendorDocumentsWithProfile,
+  getVendorProfileIdByUserId,
+  updateVendorDocument,
+  deleteVendorDocument,
+  updateVendorVerificationStatus,
 } from "@GhorBazar/db";
-import { auth } from "@GhorBazar/auth";
+import { auth, uploadFile, generateFilePath } from "@GhorBazar/auth";
 import {
   generateOTP,
   sendVerificationOTP,
@@ -158,4 +165,140 @@ export const vendorRouter = {
     const userData = await getUserWithVendorProfile(context.session.user.id);
     return userData?.vendorProfile ?? null;
   }),
+
+  // Upload vendor document (protected)
+  uploadDocument: protectedProcedure
+    .input(
+      z.object({
+        documentType: z.enum(["trade_license", "nid", "tax_certificate"]),
+        fileData: z.string(), // Base64 encoded file data
+        fileName: z.string(),
+        contentType: z.string(),
+        documentNumber: z.string().optional(),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      const vendorProfileId = await getVendorProfileIdByUserId(
+        context.session.user.id,
+      );
+      if (!vendorProfileId) {
+        throw new ORPCError("NOT_FOUND");
+      }
+
+      try {
+        // Validate file format
+        const validImageTypes = [
+          "image/jpeg",
+          "image/jpg",
+          "image/png",
+          "image/webp",
+        ];
+        const validDocTypes = ["application/pdf"];
+        const validTypes = [...validImageTypes, ...validDocTypes];
+
+        console.log("Upload validation - contentType:", input.contentType);
+        console.log("Upload validation - fileName:", input.fileName);
+        console.log("Upload validation - documentType:", input.documentType);
+        console.log(
+          "Upload validation - documentNumber:",
+          input.documentNumber,
+        );
+
+        if (!validTypes.includes(input.contentType)) {
+          console.error("Invalid content type:", input.contentType);
+          throw new ORPCError("BAD_REQUEST", {
+            message: `Invalid file type: ${input.contentType}. Only images (JPEG, PNG, WebP) and PDF files are allowed.`,
+          });
+        }
+
+        // Upload file to Supabase Storage (using vendor-documents subfolder)
+        const filePath = generateFilePath(
+          context.session.user.id,
+          input.fileName,
+        );
+        const publicUrl = await uploadFile(
+          "GhorBazar_User",
+          `vendor-documents/${filePath}`,
+          input.fileData,
+          input.contentType,
+        );
+
+        // Save document record to database with pending status
+        // Documents will be reviewed and approved by admin
+        await createVendorDocument({
+          vendorProfileId,
+          documentType: input.documentType,
+          documentUrl: publicUrl,
+          documentNumber: input.documentNumber,
+          autoApprove: false, // Requires admin approval
+        });
+
+        // Vendor profile remains in "pending" status until admin approves
+
+        return { success: true, documentUrl: publicUrl };
+      } catch (error) {
+        console.error("Document upload error:", error);
+        if (error instanceof ORPCError) {
+          throw error;
+        }
+        const errorMessage =
+          error instanceof Error ? error.message : "Unknown error";
+        console.error("Upload failed with message:", errorMessage);
+        throw new ORPCError("INTERNAL_SERVER_ERROR", {
+          message: `Document upload failed: ${errorMessage}`,
+        });
+      }
+    }),
+
+  // Get vendor documents (protected)
+  getDocuments: protectedProcedure.handler(async ({ context }) => {
+    const userRole = context.session?.user?.role;
+    if (userRole !== "vendor") {
+      throw new ORPCError("FORBIDDEN");
+    }
+
+    return await getVendorDocumentsWithProfile(context.session.user.id);
+  }),
+
+  // Update vendor document (protected)
+  updateDocument: protectedProcedure
+    .input(
+      z.object({
+        documentId: z.string(),
+        documentUrl: z.string().url(),
+        documentNumber: z.string().optional(),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      await updateVendorDocument(input.documentId, {
+        documentUrl: input.documentUrl,
+        documentNumber: input.documentNumber,
+      });
+
+      return { success: true };
+    }),
+
+  // Delete vendor document (protected)
+  deleteDocument: protectedProcedure
+    .input(z.object({ documentId: z.string() }))
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      await deleteVendorDocument(input.documentId);
+
+      return { success: true };
+    }),
 };

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return */
 import { relations } from "drizzle-orm";
 import {
   pgTable,
@@ -106,7 +107,9 @@ export const product = pgTable(
     salePrice: decimal("sale_price", { precision: 12, scale: 2 }),
     stockQuantity: integer("stock_quantity").default(0).notNull(),
     unitType: unitTypeEnum("unit_type").default("piece").notNull(),
-    minimumOrderQuantity: integer("minimum_order_quantity").default(1).notNull(),
+    minimumOrderQuantity: integer("minimum_order_quantity")
+      .default(1)
+      .notNull(),
     status: productStatusEnum("status").default("draft").notNull(),
     viewCount: integer("view_count").default(0).notNull(),
     thumbnailUrl: text("thumbnail_url"), // Main product image
@@ -179,10 +182,13 @@ export const productRelations = relations(product, ({ one, many }: any) => ({
   images: many(productImage),
 }));
 
-export const productImageRelations = relations(productImage, ({ one }: any) => ({
-  product: one(product, {
-    fields: [productImage.productId],
-    references: [product.id],
+export const productImageRelations = relations(
+  productImage,
+  ({ one }: any) => ({
+    product: one(product, {
+      fields: [productImage.productId],
+      references: [product.id],
+    }),
   }),
-}));
+);
 /* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call */

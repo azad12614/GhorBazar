@@ -1,0 +1,96 @@
+/* eslint-disable @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access */
+import { createClient } from "@supabase/supabase-js";
+import { env } from "@GhorBazar/env/server";
+
+// Create Supabase client with service role key for backend operations
+const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+
+// Using a single unified bucket for all user-related files
+export type StorageBucket = "GhorBazar_User" | "product-images";
+
+/**
+ * Upload a file to Supabase Storage
+ * @param bucket - Storage bucket name
+ * @param path - File path in the bucket
+ * @param file - File buffer or base64 string
+ * @param contentType - MIME type of the file
+ * @returns Public URL of the uploaded file
+ */
+export async function uploadFile(
+  bucket: StorageBucket,
+  path: string,
+  file: Buffer | string,
+  contentType: string,
+): Promise<string> {
+  // Convert base64 to buffer if necessary
+  let fileBuffer: Buffer;
+  if (typeof file === "string") {
+    // Remove data URL prefix if present (e.g., "data:image/png;base64,")
+    const base64Data = file.replace(/^data:.*?;base64,/, "");
+    fileBuffer = Buffer.from(base64Data, "base64");
+  } else {
+    fileBuffer = file;
+  }
+
+  const { data, error } = await supabase.storage
+    .from(bucket)
+    .upload(path, fileBuffer, {
+      contentType,
+      upsert: true, // Replace if file already exists
+    });
+
+  if (error) {
+    console.error("Supabase Storage upload error:", error);
+    throw new Error(`Failed to upload file: ${error.message}`);
+  }
+
+  // Get public URL
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from(bucket).getPublicUrl(data.path);
+
+  return publicUrl;
+}
+
+/**
+ * Delete a file from Supabase Storage
+ * @param bucket - Storage bucket name
+ * @param path - File path in the bucket
+ */
+export async function deleteFile(
+  bucket: StorageBucket,
+  path: string,
+): Promise<void> {
+  const { error } = await supabase.storage.from(bucket).remove([path]);
+
+  if (error) {
+    console.error("Supabase Storage delete error:", error);
+    throw new Error(`Failed to delete file: ${error.message}`);
+  }
+}
+
+/**
+ * Get a public URL for a file in Supabase Storage
+ * @param bucket - Storage bucket name
+ * @param path - File path in the bucket
+ * @returns Public URL of the file
+ */
+export function getPublicUrl(bucket: StorageBucket, path: string): string {
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from(bucket).getPublicUrl(path);
+
+  return publicUrl;
+}
+
+/**
+ * Generate a unique file path for storage
+ * @param userId - User ID
+ * @param fileName - Original file name
+ * @returns Unique file path
+ */
+export function generateFilePath(userId: string, fileName: string): string {
+  const timestamp = Date.now();
+  const sanitizedFileName = fileName.replace(/[^a-zA-Z0-9.-]/g, "_");
+  return `${userId}/${timestamp}-${sanitizedFileName}`;
+}

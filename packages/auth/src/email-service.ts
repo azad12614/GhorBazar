@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access */
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 import { env } from "@GhorBazar/env/server";
@@ -9,7 +10,10 @@ function getTransporter(): Transporter {
   if (!transporter) {
     console.log("🔧 Initializing email transporter...");
     console.log("📧 GMAIL_USER:", env.GMAIL_USER ? "✓ Set" : "✗ Not set");
-    console.log("🔑 GMAIL_APP_PASSWORD:", env.GMAIL_APP_PASSWORD ? "✓ Set" : "✗ Not set");
+    console.log(
+      "🔑 GMAIL_APP_PASSWORD:",
+      env.GMAIL_APP_PASSWORD ? "✓ Set" : "✗ Not set",
+    );
     console.log("📨 EMAIL_FROM:", env.EMAIL_FROM ? "✓ Set" : "✗ Not set");
 
     transporter = nodemailer.createTransport({
@@ -73,7 +77,9 @@ export async function sendVerificationOTP(email: string, otp: string) {
     console.log("✅ Verification email sent successfully:", info.messageId);
   } catch (error) {
     console.error("❌ Error sending verification email:", error);
-    throw new Error(`Failed to send verification email: ${error instanceof Error ? error.message : "Unknown error"}`);
+    throw new Error(
+      `Failed to send verification email: ${error instanceof Error ? error.message : "Unknown error"}`,
+    );
   }
 }
 
@@ -120,6 +126,8 @@ export async function sendPasswordResetOTP(email: string, otp: string) {
     console.log("✅ Password reset email sent successfully:", info.messageId);
   } catch (error) {
     console.error("❌ Error sending password reset email:", error);
-    throw new Error(`Failed to send password reset email: ${error instanceof Error ? error.message : "Unknown error"}`);
+    throw new Error(
+      `Failed to send password reset email: ${error instanceof Error ? error.message : "Unknown error"}`,
+    );
   }
 }
