@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 
 interface AllProductsProps {
   data?: {
-    products: Array<{
+    products: {
       id: string;
       name: string;
       description: string | null;
@@ -20,7 +20,7 @@ interface AllProductsProps {
       stock: number;
       category: { id: string; name: string };
       subcategory: { id: string; name: string } | null;
-    }>;
+    }[];
     pagination: {
       totalCount: number;
       totalPages: number;

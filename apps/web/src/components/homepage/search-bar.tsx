@@ -1,14 +1,36 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 
 export function SearchBar() {
-  const [query, setQuery] = useState("");
+  const navigate = useNavigate();
+  const routerState = useRouterState();
+  
+  // Get search param from URL
+  const getSearchParam = () => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("search") || "";
+    }
+    return "";
+  };
+  
+  const [query, setQuery] = useState(getSearchParam());
+
+  // Sync with URL changes whenever the router state changes
+  useEffect(() => {
+    const urlSearch = getSearchParam();
+    setQuery(urlSearch);
+  }, [routerState.location.href]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (query.trim()) {
-      window.location.href = `/products?search=${encodeURIComponent(query.trim())}`;
+      void navigate({
+        to: "/products/all",
+        search: { search: query.trim() },
+      });
     }
   };
 

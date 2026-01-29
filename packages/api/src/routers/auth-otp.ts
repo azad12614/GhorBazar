@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
+ 
 import { db, getUserByEmail, eq, and, gt } from "@GhorBazar/db";
 import { user, verification } from "@GhorBazar/db/schema/auth";
 import { z } from "zod";

@@ -44,8 +44,8 @@ export function SortOptions({ sortBy, sortOrder }: SortOptionsProps) {
               to="/products"
               search={(prev) => ({
                 ...prev,
-                sortBy: option.sortBy as "price" | "createdAt" | "popularity",
-                sortOrder: option.sortOrder as "asc" | "desc",
+                sortBy: option.sortBy,
+                sortOrder: option.sortOrder,
                 page: 1,
               })}
               className="flex items-center justify-between w-full cursor-pointer"

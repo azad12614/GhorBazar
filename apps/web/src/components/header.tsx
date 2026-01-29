@@ -36,10 +36,33 @@ export default function Header() {
   const [showCategories, setShowCategories] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  
+  // Get search from URL
+  const getSearchFromUrl = () => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('search') || '';
+    }
+    return '';
+  };
+  
+  const [searchQuery, setSearchQuery] = useState(getSearchFromUrl());
   
   // Cart state - using localStorage for persistence
   const [cartItemCount, setCartItemCount] = useState(0);
+
+  // Sync search query with URL changes
+  useEffect(() => {
+    const handleUrlChange = () => {
+      setSearchQuery(getSearchFromUrl());
+    };
+    
+    // Update on mount and when URL changes
+    handleUrlChange();
+    window.addEventListener('popstate', handleUrlChange);
+    
+    return () => window.removeEventListener('popstate', handleUrlChange);
+  }, []);
 
   // Initialize and listen for cart updates
   useEffect(() => {
@@ -70,7 +93,10 @@ export default function Header() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      window.location.href = `/products?search=${encodeURIComponent(searchQuery)}`;
+      void navigate({
+        to: '/products/all',
+        search: { search: searchQuery.trim() }
+      });
     }
   };
 

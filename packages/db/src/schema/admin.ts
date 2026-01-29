@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return */
+ 
 import { relations } from "drizzle-orm";
 import { pgTable, text, timestamp, index, pgEnum } from "drizzle-orm/pg-core";
 import { user, vendorProfile } from "./auth";
