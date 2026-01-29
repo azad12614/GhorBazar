@@ -1,66 +1,156 @@
-import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+// import { createFileRoute, redirect } from "@tanstack/react-router";
+// import { authClient } from "@/lib/auth-client";
+// import {
+//   FeaturedProducts,
+//   NewArrivals,
+//   Footer,
+//   HeroCarousel,
+//   SideBanners,
+//   CategoryShowcase,
+// } from "@/components/homepage";
 
+// export const Route = createFileRoute("/")({
+//   component: HomeComponent,
+// });
+
+// function HomeComponent() {
+//   return (
+//     <div className="min-h-screen flex flex-col bg-background">
+//       {/* Hero Section */}
+//       <section className="py-3 md:py-4 lg:py-6 xl:py-8">
+//         <div className="container max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6">
+//           {/* Hero Carousel and Side Banners */}
+//           {/* <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4 lg:gap-5"> */}
+//           <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-5">
+//             <div className="md:col-span-2 lg:col-span-3">
+//               <HeroCarousel />
+//             </div>
+//             <div className="md:col-span-1 space-y-2 md:space-y-3 lg:space-y-4">
+//               <SideBanners />
+//             </div>
+//           </div>
+//         </div>
+//       </section>
+
+//       {/* Category Showcase */}
+//       <CategoryShowcase />
+
+//       {/* Main Content */}
+//       <main className="flex-1">
+//         {/* Today's Deals */}
+//         <FeaturedProducts 
+//           type="deal" 
+//           title="Today's Deals" 
+//           showCountdown={true} 
+//         />
+
+//         {/* Featured Products */}
+//         <FeaturedProducts 
+//           type="featured" 
+//           title="Featured Products" 
+//         />
+
+//         {/* New Arrivals */}
+//         <NewArrivals />
+
+//         {/* Popular Products */}
+//         <FeaturedProducts 
+//           type="popular" 
+//           title="Popular Products" 
+//         />
+//       </main>
+
+//       {/* Footer */}
+//       <Footer />
+//     </div>
+//   );
+// }
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { authClient } from "@/lib/auth-client";
-import { orpc } from "@/utils/orpc";
+import {
+  FeaturedProducts,
+  NewArrivals,
+  Footer,
+  HeroCarousel,
+  SideBanners,
+  CategoryShowcase,
+} from "@/components/homepage";
 
 export const Route = createFileRoute("/")({
   component: HomeComponent,
   beforeLoad: async () => {
-    // Check if user is authenticated
-    const { data: session } = await authClient.getSession();
+    // Check if user is authenticated - wrap in try/catch to handle server being down
+    try {
+      const { data: session } = await authClient.getSession();
 
-    if (session?.user) {
-      // Redirect based on role
-      const userRole = session.user.role;
-      if (userRole === "vendor") {
-        redirect({ to: "/vendor/dashboard" });
-      } else {
-        redirect({ to: "/dashboard" });
+      if (session?.user) {
+        // Redirect based on role
+        const userRole = session.user.role;
+        if (userRole === "vendor") {
+          throw redirect({ to: "/vendor/dashboard" });
+        } else if (userRole === "buyer") {
+          throw redirect({ to: "/dashboard" });
+        }
       }
+    } catch (error) {
+      // If it's a redirect, re-throw it
+      if (error instanceof Error && 'to' in error) {
+        throw error;
+      }
+      // Otherwise, just continue to homepage (server might be down)
+      console.warn('Could not check session:', error);
     }
   },
 });
 
-const TITLE_TEXT = `
- ██████╗ ███████╗████████╗████████╗███████╗██████╗
- ██╔══██╗██╔════╝╚══██╔══╝╚══██╔══╝██╔════╝██╔══██╗
- ██████╔╝█████╗     ██║      ██║   █████╗  ██████╔╝
- ██╔══██╗██╔══╝     ██║      ██║   ██╔══╝  ██╔══██╗
- ██████╔╝███████╗   ██║      ██║   ███████╗██║  ██║
- ╚═════╝ ╚══════╝   ╚═╝      ╚═╝   ╚══════╝╚═╝  ╚═╝
-
- ████████╗    ███████╗████████╗ █████╗  ██████╗██╗  ██╗
- ╚══██╔══╝    ██╔════╝╚══██╔══╝██╔══██╗██╔════╝██║ ██╔╝
-    ██║       ███████╗   ██║   ███████║██║     █████╔╝
-    ██║       ╚════██║   ██║   ██╔══██║██║     ██╔═██╗
-    ██║       ███████║   ██║   ██║  ██║╚██████╗██║  ██╗
-    ╚═╝       ╚══════╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝
- `;
-
 function HomeComponent() {
-  const healthCheck = useQuery(orpc.healthCheck.queryOptions());
-
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-2">
-      <pre className="overflow-x-auto font-mono text-sm">{TITLE_TEXT}</pre>
-      <div className="grid gap-6">
-        <section className="rounded-lg border p-4">
-          <h2 className="mb-2 font-medium">API Status</h2>
-          <div className="flex items-center gap-2">
-            <div
-              className={`h-2 w-2 rounded-full ${healthCheck.data ? "bg-green-500" : "bg-red-500"}`}
-            />
-            <span className="text-muted-foreground text-sm">
-              {healthCheck.isLoading
-                ? "Checking..."
-                : healthCheck.data
-                  ? "Connected"
-                  : "Disconnected"}
-            </span>
+    <div className="min-h-screen flex flex-col bg-background">
+      {/* Hero Section */}
+      <section className="py-4 md:py-6 lg:py-8">
+        <div className="container max-w-[1400px] mx-auto px-4 lg:px-6">
+          {/* Hero Carousel and Side Banners */}
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-5">
+            <div className="lg:col-span-3">
+              <HeroCarousel />
+            </div>
+            <div className="lg:col-span-1 space-y-3 md:space-y-4">
+              <SideBanners />
+            </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
+
+      {/* Category Showcase */}
+      <CategoryShowcase />
+
+      {/* Main Content */}
+      <main className="flex-1">
+        {/* Today's Deals */}
+        <FeaturedProducts 
+          type="deal" 
+          title="Today's Deals" 
+          showCountdown={true} 
+        />
+
+        {/* Featured Products */}
+        <FeaturedProducts 
+          type="featured" 
+          title="Featured Products" 
+        />
+
+        {/* New Arrivals */}
+        <NewArrivals />
+
+        {/* Popular Products */}
+        <FeaturedProducts 
+          type="popular" 
+          title="Popular Products" 
+        />
+      </main>
+
+      {/* Footer */}
+      <Footer />
     </div>
   );
 }
