@@ -90,6 +90,16 @@ export const authOtpRouter = {
       const otp = generateOTP();
       const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
+      // Delete any existing OTPs for this email to prevent verification with old OTPs
+      await db
+        .delete(verification)
+        .where(
+          and(
+            eq(verification.identifier, input.email),
+            eq(verification.type, "email_verification"),
+          ),
+        );
+
       // Store OTP in verification table
       await db.insert(verification).values({
         id: crypto.randomUUID(),
@@ -181,6 +191,16 @@ export const authOtpRouter = {
       // Generate OTP
       const otp = generateOTP();
       const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+      // Delete any existing password reset OTPs for this email to prevent reset with old OTPs
+      await db
+        .delete(verification)
+        .where(
+          and(
+            eq(verification.identifier, input.email),
+            eq(verification.type, "password_reset"),
+          ),
+        );
 
       // Store OTP in verification table
       await db.insert(verification).values({
