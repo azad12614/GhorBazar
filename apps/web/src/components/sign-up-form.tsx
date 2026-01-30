@@ -1,4 +1,3 @@
- 
 import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
@@ -48,6 +47,15 @@ export default function SignUpForm({
             contactPhone: value.contactPhone,
             contactAddress: value.contactAddress,
           });
+
+          // Store password temporarily for auto sign-in after verification
+          sessionStorage.setItem(
+            "pendingAuth",
+            JSON.stringify({
+              email: value.email,
+              password: value.password,
+            }),
+          );
 
           // Redirect to email verification page
           void navigate({

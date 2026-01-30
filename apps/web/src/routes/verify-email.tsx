@@ -69,6 +69,27 @@ function VerifyEmailPage() {
         setVerificationStatus("success");
         toast.success("Email verified successfully!");
 
+        // Check if there's pending auth credentials (vendor signup)
+        const pendingAuthStr = sessionStorage.getItem("pendingAuth");
+        if (pendingAuthStr) {
+          try {
+            const { email, password } = JSON.parse(pendingAuthStr) as {
+              email: string;
+              password: string;
+            };
+            // Sign in automatically
+            await authClient.signIn.email({
+              email,
+              password,
+            });
+            // Clear the stored credentials
+            sessionStorage.removeItem("pendingAuth");
+          } catch (signInError) {
+            console.error("Auto sign-in failed:", signInError);
+            // Continue anyway, user can sign in manually
+          }
+        }
+
         // Refresh the session to get updated emailVerified status
         await authClient.getSession();
 
@@ -76,10 +97,23 @@ function VerifyEmailPage() {
           void navigate({ to: "/" });
         }, 2000);
       } catch (error: unknown) {
-        const errorMessage =
-          error instanceof Error
-            ? error.message
-            : "Failed to verify email. OTP may be invalid or expired.";
+        // Extract error message from ORPC error or generic error
+        let errorMessage = "Failed to verify email. Please try again.";
+
+        if (error && typeof error === "object") {
+          // Try to extract message from various error formats
+          if ("message" in error && typeof error.message === "string") {
+            errorMessage = error.message;
+          } else if (
+            "error" in error &&
+            error.error &&
+            typeof error.error === "object" &&
+            "message" in error.error
+          ) {
+            errorMessage = String(error.error.message);
+          }
+        }
+
         toast.error(errorMessage);
       }
     },

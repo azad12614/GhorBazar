@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/only-throw-error */
 // import { createFileRoute, redirect } from "@tanstack/react-router";
 // import { authClient } from "@/lib/auth-client";
 // import {
@@ -38,25 +39,25 @@
 //       {/* Main Content */}
 //       <main className="flex-1">
 //         {/* Today's Deals */}
-//         <FeaturedProducts 
-//           type="deal" 
-//           title="Today's Deals" 
-//           showCountdown={true} 
+//         <FeaturedProducts
+//           type="deal"
+//           title="Today's Deals"
+//           showCountdown={true}
 //         />
 
 //         {/* Featured Products */}
-//         <FeaturedProducts 
-//           type="featured" 
-//           title="Featured Products" 
+//         <FeaturedProducts
+//           type="featured"
+//           title="Featured Products"
 //         />
 
 //         {/* New Arrivals */}
 //         <NewArrivals />
 
 //         {/* Popular Products */}
-//         <FeaturedProducts 
-//           type="popular" 
-//           title="Popular Products" 
+//         <FeaturedProducts
+//           type="popular"
+//           title="Popular Products"
 //         />
 //       </main>
 
@@ -74,6 +75,7 @@ import {
   HeroCarousel,
   SideBanners,
   CategoryShowcase,
+  VendorCTABanner,
 } from "@/components/homepage";
 
 export const Route = createFileRoute("/")({
@@ -92,13 +94,13 @@ export const Route = createFileRoute("/")({
           throw redirect({ to: "/dashboard" });
         }
       }
-    } catch (error) {
+    } catch (error: unknown) {
       // If it's a redirect, re-throw it
-      if (error instanceof Error && 'to' in error) {
+      if (error && typeof error === "object" && "to" in error) {
         throw error;
       }
       // Otherwise, just continue to homepage (server might be down)
-      console.warn('Could not check session:', error);
+      console.warn("Could not check session:", error);
     }
   },
 });
@@ -127,27 +129,24 @@ function HomeComponent() {
       {/* Main Content */}
       <main className="flex-1">
         {/* Today's Deals */}
-        <FeaturedProducts 
-          type="deal" 
-          title="Today's Deals" 
-          showCountdown={true} 
+        <FeaturedProducts
+          type="deal"
+          title="Today's Deals"
+          showCountdown={true}
         />
 
         {/* Featured Products */}
-        <FeaturedProducts 
-          type="featured" 
-          title="Featured Products" 
-        />
+        <FeaturedProducts type="featured" title="Featured Products" />
 
         {/* New Arrivals */}
         <NewArrivals />
 
         {/* Popular Products */}
-        <FeaturedProducts 
-          type="popular" 
-          title="Popular Products" 
-        />
+        <FeaturedProducts type="popular" title="Popular Products" />
       </main>
+
+      {/* Vendor CTA Banner */}
+      <VendorCTABanner />
 
       {/* Footer */}
       <Footer />

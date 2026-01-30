@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/no-misused-promises */
 import { Link, useNavigate } from "@tanstack/react-router";
-
+import { useQueryClient } from "@tanstack/react-query";
+import { User, Settings, LayoutDashboard, LogOut, Store } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,53 +12,99 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
-
 import { Button } from "./ui/button";
-import { Skeleton } from "./ui/skeleton";
+import { toast } from "sonner";
 
-export default function UserMenu() {
+interface UserMenuProps {
+  session: { user: { name: string; email: string; role?: string } };
+}
+
+export default function UserMenu({ session }: UserMenuProps) {
   const navigate = useNavigate();
-  const { data: session, isPending } = authClient.useSession();
+  const queryClient = useQueryClient();
 
-  if (isPending) {
-    return <Skeleton className="h-9 w-24" />;
-  }
-
-  if (!session) {
-    return (
-      <Link to="/login">
-        <Button variant="outline">Sign In</Button>
-      </Link>
-    );
-  }
+  const isVendor = session.user.role === "vendor";
+  const dashboardLink = isVendor ? "/vendor/dashboard" : "/dashboard";
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        {session.user.name}
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="rounded-full bg-white/10 hover:bg-white/20 text-white h-10 w-10"
+        >
+          <User className="w-5 h-5" />
+        </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="bg-card">
+      <DropdownMenuContent
+        className="w-64 bg-card border-border shadow-lg rounded-lg p-2"
+        align="end"
+      >
         <DropdownMenuGroup>
-          <DropdownMenuLabel>My Account</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>{session.user.email}</DropdownMenuItem>
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => {
-              void authClient.signOut({
-                fetchOptions: {
-                  onSuccess: () => {
-                    void navigate({
-                      to: "/",
-                    });
-                  },
-                },
-              });
-            }}
-          >
-            Sign Out
+          <DropdownMenuLabel>
+            <div className="flex flex-col space-y-0.5 px-2 py-2">
+              <p className="text-sm font-semibold leading-none text-foreground">
+                {session.user.name}
+              </p>
+              <p className="text-xs leading-none text-muted-foreground mt-1">
+                {session.user.email}
+              </p>
+            </div>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator className="my-1" />
+        <DropdownMenuGroup>
+          <DropdownMenuItem asChild>
+            <Link
+              to={dashboardLink}
+              className="cursor-pointer flex items-center rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent"
+            >
+              {isVendor ? (
+                <Store className="mr-3 h-4 w-4 text-muted-foreground" />
+              ) : (
+                <LayoutDashboard className="mr-3 h-4 w-4 text-muted-foreground" />
+              )}
+              <span>{isVendor ? "Vendor Dashboard" : "Dashboard"}</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link
+              to="/settings"
+              className="cursor-pointer flex items-center rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent"
+            >
+              <Settings className="mr-3 h-4 w-4 text-muted-foreground" />
+              <span>Settings</span>
+            </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
+        <DropdownMenuSeparator className="my-1" />
+        {}
+        <DropdownMenuItem
+          className="cursor-pointer text-destructive focus:text-destructive rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-destructive/10"
+          onClick={async () => {
+            // Optimistically clear the UI
+            queryClient.setQueryData(["$session"], null);
+
+            await authClient.signOut({
+              fetchOptions: {
+                onSuccess: () => {
+                  toast.success("Signed out successfully");
+                  void navigate({ to: "/" });
+                },
+                onError: () => {
+                  // Refetch on error to restore correct state
+                  void queryClient.invalidateQueries({
+                    queryKey: ["$session"],
+                  });
+                },
+              },
+            });
+          }}
+        >
+          <LogOut className="mr-3 h-4 w-4" />
+          <span>Sign Out</span>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

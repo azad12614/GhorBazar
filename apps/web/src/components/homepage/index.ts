@@ -12,3 +12,4 @@ export { CategoryShowcase } from "./category-showcase";
 export { ProductFilters } from "./product-filters";
 export { SortOptions } from "./sort-options";
 export { AllProducts } from "./all-products";
+export { VendorCTABanner } from "./vendor-cta-banner";

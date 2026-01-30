@@ -1,5 +1,4 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
 import { useState, useEffect } from "react";
 import {
@@ -19,35 +18,23 @@ import CartSidebar from "./cart-sidebar";
 
 export default function Header() {
   const navigate = useNavigate();
-  const { data: session } = useQuery({
-    queryKey: ["session"],
-    queryFn: async () => {
-      try {
-        return await authClient.getSession();
-      } catch {
-        // Return null if server is down
-        return { data: null, error: null };
-      }
-    },
-    retry: false,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-  });
+  const { data: session, isPending } = authClient.useSession();
 
   const [showCategories, setShowCategories] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  
+
   // Get search from URL
   const getSearchFromUrl = () => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
-      return params.get('search') || '';
+      return params.get("search") ?? "";
     }
-    return '';
+    return "";
   };
-  
+
   const [searchQuery, setSearchQuery] = useState(getSearchFromUrl());
-  
+
   // Cart state - using localStorage for persistence
   const [cartItemCount, setCartItemCount] = useState(0);
 
@@ -56,46 +43,51 @@ export default function Header() {
     const handleUrlChange = () => {
       setSearchQuery(getSearchFromUrl());
     };
-    
+
     // Update on mount and when URL changes
     handleUrlChange();
-    window.addEventListener('popstate', handleUrlChange);
-    
-    return () => window.removeEventListener('popstate', handleUrlChange);
+    window.addEventListener("popstate", handleUrlChange);
+
+    return () => window.removeEventListener("popstate", handleUrlChange);
   }, []);
 
   // Initialize and listen for cart updates
   useEffect(() => {
     // Initial count on mount
     const updateCartCount = () => {
-      if (typeof window !== 'undefined') {
+      if (typeof window !== "undefined") {
         try {
-          const cart = localStorage.getItem('cart');
-          const items = cart ? JSON.parse(cart) : [];
+          const cart = localStorage.getItem("cart");
+          const items: { quantity?: number }[] = cart
+            ? (JSON.parse(cart) as { quantity?: number }[])
+            : [];
           // Count total quantity of all items
-          const total = items.reduce((sum: number, item: any) => sum + (item.quantity || 0), 0);
+          const total = items.reduce(
+            (sum: number, item) => sum + (item.quantity ?? 0),
+            0,
+          );
           setCartItemCount(total);
         } catch (error) {
-          console.error('Error reading cart:', error);
+          console.error("Error reading cart:", error);
           setCartItemCount(0);
         }
       }
     };
-    
+
     // Update on mount
     updateCartCount();
-    
+
     // Listen for updates
-    window.addEventListener('cartUpdated', updateCartCount);
-    return () => window.removeEventListener('cartUpdated', updateCartCount);
+    window.addEventListener("cartUpdated", updateCartCount);
+    return () => window.removeEventListener("cartUpdated", updateCartCount);
   }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       void navigate({
-        to: '/products/all',
-        search: { search: searchQuery.trim() }
+        to: "/products/all",
+        search: { search: searchQuery.trim() },
       });
     }
   };
@@ -118,11 +110,17 @@ export default function Header() {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1eb3e0] to-[#1e5a96] flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
               <span className="text-white font-bold text-xl">G</span>
             </div>
-            <span className="font-bold text-xl hidden md:block text-white">GhorBazar</span>
+            <span className="font-bold text-xl hidden md:block text-white">
+              GhorBazar
+            </span>
           </Link>
 
           {/* Search Bar - Tablet & Desktop */}
-          <form onSubmit={handleSearch} className="flex-1 max-w-2xl hidden sm:block">
+          {}
+          <form
+            onSubmit={handleSearch}
+            className="flex-1 max-w-2xl hidden sm:block"
+          >
             <div className="relative">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-white/70" />
               <Input
@@ -138,7 +136,9 @@ export default function Header() {
           {/* Navigation Links - Desktop */}
           <nav className="hidden lg:flex items-center gap-1">
             <button
-              onClick={() => navigate({ to: "/products", search: {} })}
+              onClick={() => {
+                void navigate({ to: "/products", search: {} });
+              }}
               className="text-sm font-medium text-white hover:text-[#1eb3e0] px-3 py-2 rounded-lg hover:bg-white/10 transition-all"
             >
               All Products
@@ -157,14 +157,18 @@ export default function Header() {
           {/* Right Section */}
           <div className="flex items-center gap-2">
             {/* Wishlist */}
-            <Button variant="ghost" size="icon" className="hidden md:flex rounded-lg hover:bg-white/10 relative text-white cursor-pointer">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hidden md:flex rounded-lg hover:bg-white/10 relative text-white cursor-pointer"
+            >
               <Heart className="w-5 h-5" />
             </Button>
 
             {/* Cart */}
-            <Button 
-              variant="ghost" 
-              size="icon" 
+            <Button
+              variant="ghost"
+              size="icon"
               className="relative rounded-lg hover:bg-white/10 text-white cursor-pointer"
               onClick={() => setCartOpen(true)}
             >
@@ -177,17 +181,21 @@ export default function Header() {
             </Button>
 
             {/* User Menu / Sign In */}
-            {session?.data?.user ? (
-              <Button variant="ghost" size="icon" className="rounded-full bg-white/10 hover:bg-white/20 text-white">
-                <User className="w-5 h-5" />
-              </Button>
-            ) : (
+            {!isPending && session?.user ? (
+              <UserMenu session={session} />
+            ) : !isPending ? (
               <Link to="/login">
-                <Button variant="outline" size="sm" className="gap-2 rounded-lg border-white/30 bg-transparent hover:bg-white/10 hover:border-white/50 text-white hover:text-white cursor-pointer">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2 rounded-lg border-white/30 bg-transparent hover:bg-white/10 hover:border-white/50 text-white hover:text-white cursor-pointer"
+                >
                   <User className="w-4 h-4" />
                   <span className="hidden md:inline">Sign In</span>
                 </Button>
               </Link>
+            ) : (
+              <div className="w-[88px] h-9" />
             )}
 
             {/* Mobile Menu Toggle */}
@@ -195,7 +203,9 @@ export default function Header() {
               variant="ghost"
               size="icon"
               className="sm:hidden text-white hover:bg-white/10"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              onClick={() => {
+                setMobileMenuOpen(!mobileMenuOpen);
+              }}
             >
               {mobileMenuOpen ? (
                 <X className="w-5 h-5" />
@@ -218,13 +228,17 @@ export default function Header() {
                 className="flex items-center gap-2 px-4 py-2 bg-[#1eb3e0] text-white rounded-lg text-sm font-medium hover:bg-[#1eb3e0]/90 transition-colors"
               >
                 All Categories
-                <ChevronDown className={`w-4 h-4 transition-transform ${showCategories ? 'rotate-180' : ''}`} />
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${showCategories ? "rotate-180" : ""}`}
+                />
               </button>
 
               {/* Mega Menu */}
               {showCategories && (
                 <div className="absolute top-full left-0 mt-2 w-200 bg-card border border-border rounded-lg shadow-lg z-50 p-6">
-                  <h3 className="text-sm font-semibold mb-4 text-muted-foreground">Browse Categories</h3>
+                  <h3 className="text-sm font-semibold mb-4 text-muted-foreground">
+                    Browse Categories
+                  </h3>
                   <div className="grid grid-cols-3 gap-6">
                     {mockCategories.map((cat) => (
                       <div key={cat.id}>
@@ -267,7 +281,9 @@ export default function Header() {
             </div>
 
             {/* Category Quick Links */}
-            <span className="text-sm text-white/90 hidden lg:block font-medium">Shop by category</span>
+            <span className="text-sm text-white/90 hidden lg:block font-medium">
+              Shop by category
+            </span>
           </div>
         </div>
       </div>
@@ -290,7 +306,7 @@ export default function Header() {
             <nav className="flex flex-col gap-2">
               <button
                 onClick={() => {
-                  navigate({ to: "/products", search: {} });
+                  void navigate({ to: "/products", search: {} });
                   setMobileMenuOpen(false);
                 }}
                 className="px-4 py-2 text-sm font-medium text-white hover:bg-white/10 rounded-lg transition-colors text-left"
@@ -316,9 +332,11 @@ export default function Header() {
                 className="w-full flex items-center justify-between px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 rounded-lg transition-colors"
               >
                 <span>All Categories</span>
-                <ChevronDown className={`w-4 h-4 transition-transform ${showCategories ? 'rotate-180' : ''}`} />
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${showCategories ? "rotate-180" : ""}`}
+                />
               </button>
-              
+
               {showCategories && (
                 <div className="mt-2 space-y-4 px-4">
                   {mockCategories.map((cat) => (
@@ -363,4 +381,3 @@ export default function Header() {
     </header>
   );
 }
-

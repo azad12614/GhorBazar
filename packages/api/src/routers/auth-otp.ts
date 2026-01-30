@@ -1,8 +1,8 @@
- 
 import { db, getUserByEmail, eq, and, gt } from "@GhorBazar/db";
 import { user, verification } from "@GhorBazar/db/schema/auth";
 import { z } from "zod";
 import { publicProcedure } from "../index";
+import { ORPCError } from "@orpc/server";
 import {
   generateOTP,
   sendVerificationOTP,
@@ -50,9 +50,9 @@ function checkRateLimit(
 
   if (entry.count >= maxAttempts) {
     const remainingTime = Math.ceil((entry.resetTime - now) / 1000 / 60);
-    throw new Error(
-      `Too many attempts. Please try again in ${remainingTime} minute${remainingTime > 1 ? "s" : ""}.`,
-    );
+    throw new ORPCError("TOO_MANY_REQUESTS", {
+      message: `Too many attempts. Please try again in ${remainingTime} minute${remainingTime > 1 ? "s" : ""}.`,
+    });
   }
 
   entry.count++;
@@ -75,11 +75,15 @@ export const authOtpRouter = {
       const existingUser = await getUserByEmail(input.email);
 
       if (!existingUser) {
-        throw new Error("User not found");
+        throw new ORPCError("NOT_FOUND", {
+          message: "User not found",
+        });
       }
 
       if (existingUser.emailVerified) {
-        throw new Error("Email already verified");
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Email already verified",
+        });
       }
 
       // Generate OTP
@@ -113,6 +117,9 @@ export const authOtpRouter = {
       }),
     )
     .handler(async ({ input }) => {
+      // Rate limiting: 5 verification attempts per 15 minutes
+      checkRateLimit(`verify-attempt:${input.email}`, 5, 15 * 60 * 1000);
+
       // Find valid OTP
       const [otpRecord] = await db
         .select()
@@ -128,7 +135,10 @@ export const authOtpRouter = {
         .limit(1);
 
       if (!otpRecord) {
-        throw new Error("Invalid or expired OTP");
+        throw new ORPCError("BAD_REQUEST", {
+          message:
+            "Invalid or expired OTP. Please check your code and try again.",
+        });
       }
 
       // Update user email verified status
@@ -200,6 +210,9 @@ export const authOtpRouter = {
       }),
     )
     .handler(async ({ input }) => {
+      // Rate limiting: 5 reset attempts per 15 minutes
+      checkRateLimit(`reset-attempt:${input.email}`, 5, 15 * 60 * 1000);
+
       // Find valid OTP
       const [otpRecord] = await db
         .select()
@@ -215,14 +228,19 @@ export const authOtpRouter = {
         .limit(1);
 
       if (!otpRecord) {
-        throw new Error("Invalid or expired OTP");
+        throw new ORPCError("BAD_REQUEST", {
+          message:
+            "Invalid or expired OTP. Please check your code and try again.",
+        });
       }
 
       // Check if user exists
       const existingUser = await getUserByEmail(input.email);
 
       if (!existingUser) {
-        throw new Error("User not found");
+        throw new ORPCError("NOT_FOUND", {
+          message: "User not found",
+        });
       }
 
       // Hash the new password using bcrypt (compatible with better-auth)
