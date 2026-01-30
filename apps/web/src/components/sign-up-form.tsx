@@ -166,24 +166,39 @@ export default function SignUpForm({
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground mb-2 tracking-tight">
+      <div className="mb-10 text-center">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-hero mb-4 shadow-lg">
+          <svg
+            className="w-8 h-8 text-white"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
+            />
+          </svg>
+        </div>
+        <h1 className="text-3xl font-bold text-foreground mb-3 tracking-tight">
           Create Account
         </h1>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground text-base">
           Join GhorBazar and start {role === "vendor" ? "selling" : "shopping"}
         </p>
       </div>
 
       {/* Role Toggle */}
-      <div className="flex gap-2 p-1.5 bg-muted rounded-xl mb-6">
+      <div className="flex gap-3 p-2 bg-muted/50 rounded-2xl mb-8 border-2 border-border">
         <button
           type="button"
           onClick={() => setRole("buyer")}
-          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-200 ${
+          className={`flex-1 py-3 px-5 rounded-xl text-sm font-semibold transition-all duration-200 ${
             role === "buyer"
-              ? "bg-white dark:bg-card text-foreground shadow-sm"
-              : "bg-transparent text-muted-foreground hover:text-foreground"
+              ? "bg-gradient-hero text-white shadow-md transform scale-[1.02]"
+              : "bg-transparent text-muted-foreground hover:text-foreground hover:bg-background/50"
           }`}
         >
           I&apos;m a Buyer
@@ -191,10 +206,10 @@ export default function SignUpForm({
         <button
           type="button"
           onClick={() => setRole("vendor")}
-          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all duration-200 ${
+          className={`flex-1 py-3 px-5 rounded-xl text-sm font-semibold transition-all duration-200 ${
             role === "vendor"
-              ? "bg-white dark:bg-card text-foreground shadow-sm"
-              : "bg-transparent text-muted-foreground hover:text-foreground"
+              ? "bg-gradient-hero text-white shadow-md transform scale-[1.02]"
+              : "bg-transparent text-muted-foreground hover:text-foreground hover:bg-background/50"
           }`}
         >
           I&apos;m a Vendor
@@ -223,7 +238,9 @@ export default function SignUpForm({
           >
             {(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Name</Label>
+                <Label htmlFor={field.name} className="text-sm font-semibold">
+                  Name
+                </Label>
                 <Input
                   id={field.name}
                   name={field.name}
@@ -231,7 +248,7 @@ export default function SignUpForm({
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  className="h-10"
+                  className="h-12 px-4 rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                 />
                 {field.state.meta.errors.map((error, index) => (
                   <p key={index} className="text-sm text-destructive">
@@ -257,7 +274,9 @@ export default function SignUpForm({
           >
             {(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Email</Label>
+                <Label htmlFor={field.name} className="text-sm font-semibold">
+                  Email
+                </Label>
                 <Input
                   id={field.name}
                   name={field.name}
@@ -266,7 +285,7 @@ export default function SignUpForm({
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  className="h-10"
+                  className="h-12 px-4 rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                 />
                 {field.state.meta.errors.map((error, index) => (
                   <p key={index} className="text-sm text-destructive">
@@ -295,7 +314,12 @@ export default function SignUpForm({
               >
                 {(field) => (
                   <div className="space-y-2">
-                    <Label htmlFor={field.name}>Business Name *</Label>
+                    <Label
+                      htmlFor={field.name}
+                      className="text-sm font-semibold"
+                    >
+                      Business Name *
+                    </Label>
                     <Input
                       id={field.name}
                       name={field.name}
@@ -303,7 +327,7 @@ export default function SignUpForm({
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
-                      className="h-10"
+                      className="h-12 px-4 rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                     />
                     {field.state.meta.errors.map((error, index) => (
                       <p key={index} className="text-sm text-destructive">
@@ -332,7 +356,12 @@ export default function SignUpForm({
               >
                 {(field) => (
                   <div className="space-y-2">
-                    <Label htmlFor={field.name}>Contact Phone *</Label>
+                    <Label
+                      htmlFor={field.name}
+                      className="text-sm font-semibold"
+                    >
+                      Contact Phone *
+                    </Label>
                     <Input
                       id={field.name}
                       name={field.name}
@@ -341,7 +370,7 @@ export default function SignUpForm({
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
-                      className="h-10"
+                      className="h-12 px-4 rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                     />
                     {field.state.meta.errors.map((error, index) => (
                       <p key={index} className="text-sm text-destructive">
@@ -357,7 +386,10 @@ export default function SignUpForm({
               <form.Field name="contactAddress">
                 {(field) => (
                   <div className="space-y-2">
-                    <Label htmlFor={field.name}>
+                    <Label
+                      htmlFor={field.name}
+                      className="text-sm font-semibold"
+                    >
                       Contact Address (Optional)
                     </Label>
                     <Input
@@ -367,7 +399,7 @@ export default function SignUpForm({
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
-                      className="h-10"
+                      className="h-12 px-4 rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                     />
                   </div>
                 )}
@@ -402,7 +434,9 @@ export default function SignUpForm({
           >
             {(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Password</Label>
+                <Label htmlFor={field.name} className="text-sm font-semibold">
+                  Password
+                </Label>
                 <PasswordInput
                   id={field.name}
                   name={field.name}
@@ -410,11 +444,26 @@ export default function SignUpForm({
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  className="h-10"
+                  className="h-12 px-4 rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                 />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Must be 8+ characters with uppercase, lowercase, number, and
-                  special character
+                <p className="text-xs text-muted-foreground mt-1.5 flex items-start gap-1.5">
+                  <svg
+                    className="w-4 h-4 shrink-0 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                  <span>
+                    Must be 8+ characters with uppercase, lowercase, number, and
+                    special character
+                  </span>
                 </p>
                 {field.state.meta.errors.map((error, index) => (
                   <p key={index} className="text-sm text-destructive">
@@ -440,20 +489,23 @@ export default function SignUpForm({
           >
             {(field) => (
               <div className="space-y-2">
-                <div className="flex items-center space-x-2">
+                <div className="flex items-start space-x-3 p-4 rounded-xl bg-muted/30 border-2 border-border">
                   <input
                     id={field.name}
                     type="checkbox"
                     checked={field.state.value}
                     onChange={(e) => field.handleChange(e.target.checked)}
-                    className="h-4 w-4 rounded border-input"
+                    className="h-4 w-4 mt-0.5 rounded border-input text-primary focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer"
                   />
-                  <label htmlFor={field.name} className="text-sm">
+                  <label
+                    htmlFor={field.name}
+                    className="text-sm font-medium leading-relaxed cursor-pointer select-none"
+                  >
                     I accept the{" "}
                     <a
                       href="/terms"
                       target="_blank"
-                      className="text-link hover:text-link-hover underline"
+                      className="text-primary hover:text-primary/80 font-semibold underline underline-offset-2 transition-colors"
                     >
                       terms and conditions
                     </a>
@@ -473,30 +525,37 @@ export default function SignUpForm({
           {(state) => (
             <Button
               type="submit"
-              className="w-full h-11 font-medium bg-gradient-hero hover:opacity-90 transition-opacity"
+              className="w-full h-13 rounded-xl font-semibold text-base bg-gradient-hero hover:opacity-90 hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5"
               disabled={!state.canSubmit || state.isSubmitting}
             >
-              {state.isSubmitting ? "Creating Account..." : "Create Account"}
+              {state.isSubmitting ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span>Creating Account...</span>
+                </div>
+              ) : (
+                "Create Account"
+              )}
             </Button>
           )}
         </form.Subscribe>
       </form>
 
-      <div className="mt-6">
+      <div className="mt-8">
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-border" />
+            <span className="w-full border-t-2 border-border" />
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-3 text-muted-foreground">
-              Or continue with
+          <div className="relative flex justify-center text-sm font-medium">
+            <span className="bg-background px-4 text-muted-foreground">
+              OR CONTINUE WITH
             </span>
           </div>
         </div>
         <Button
           type="button"
           variant="outline"
-          className="w-full mt-4 h-11 font-medium hover:bg-secondary/50 transition-colors"
+          className="w-full mt-6 h-13 rounded-xl font-semibold text-base border-2 hover:bg-secondary/50 hover:border-primary/50 transition-all duration-200"
           onClick={() => {
             // Store role selection for post-OAuth handling
             localStorage.setItem("pendingRole", role);
@@ -532,14 +591,14 @@ export default function SignUpForm({
         </Button>
       </div>
 
-      <div className="mt-6 text-center">
-        <span className="text-sm text-muted-foreground">
+      <div className="mt-8 text-center">
+        <span className="text-sm text-muted-foreground font-medium">
           Already have an account?{" "}
         </span>
         <Button
           variant="link"
           onClick={onSwitchToSignIn}
-          className="text-link hover:text-link-hover p-0 h-auto font-medium"
+          className="text-primary hover:text-primary/80 p-0 h-auto font-semibold transition-colors"
         >
           Sign In
         </Button>

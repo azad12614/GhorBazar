@@ -1,4 +1,3 @@
- 
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -85,11 +84,26 @@ export default function SignInForm({
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground mb-2 tracking-tight">
+      <div className="mb-10 text-center">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-hero mb-4 shadow-lg">
+          <svg
+            className="w-8 h-8 text-white"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+            />
+          </svg>
+        </div>
+        <h1 className="text-3xl font-bold text-foreground mb-3 tracking-tight">
           Welcome Back
         </h1>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground text-base">
           Sign in to your GhorBazar account
         </p>
       </div>
@@ -116,7 +130,9 @@ export default function SignInForm({
           >
             {(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Email</Label>
+                <Label htmlFor={field.name} className="text-sm font-semibold">
+                  Email
+                </Label>
                 <Input
                   id={field.name}
                   name={field.name}
@@ -125,7 +141,7 @@ export default function SignInForm({
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  className="h-10"
+                  className="h-12 px-4 rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                 />
                 {field.state.meta.errors.map((error, index) => (
                   <p key={index} className="text-sm text-destructive">
@@ -151,7 +167,9 @@ export default function SignInForm({
           >
             {(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Password</Label>
+                <Label htmlFor={field.name} className="text-sm font-semibold">
+                  Password
+                </Label>
                 <PasswordInput
                   id={field.name}
                   name={field.name}
@@ -159,7 +177,7 @@ export default function SignInForm({
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
-                  className="h-10"
+                  className="h-12 px-4 rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                 />
                 {field.state.meta.errors.map((error, index) => (
                   <p key={index} className="text-sm text-destructive">
@@ -171,7 +189,7 @@ export default function SignInForm({
           </form.Field>
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between py-2">
           <form.Field name="rememberMe">
             {(field) => (
               <div className="flex items-center space-x-2">
@@ -180,9 +198,12 @@ export default function SignInForm({
                   type="checkbox"
                   checked={field.state.value}
                   onChange={(e) => field.handleChange(e.target.checked)}
-                  className="h-4 w-4 rounded border-input"
+                  className="h-4 w-4 rounded border-input text-primary focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer"
                 />
-                <label htmlFor={field.name} className="text-sm">
+                <label
+                  htmlFor={field.name}
+                  className="text-sm font-medium text-foreground cursor-pointer select-none"
+                >
                   Remember me for 30 days
                 </label>
               </div>
@@ -190,7 +211,7 @@ export default function SignInForm({
           </form.Field>
           <a
             href="/forgot-password"
-            className="text-sm text-link hover:text-link-hover hover:underline"
+            className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
           >
             Forgot password?
           </a>
@@ -200,30 +221,37 @@ export default function SignInForm({
           {(state) => (
             <Button
               type="submit"
-              className="w-full h-11 font-medium bg-gradient-hero hover:opacity-90 transition-opacity"
+              className="w-full h-13 rounded-xl font-semibold text-base bg-gradient-hero hover:opacity-90 hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5"
               disabled={!state.canSubmit || state.isSubmitting}
             >
-              {state.isSubmitting ? "Signing In..." : "Sign In"}
+              {state.isSubmitting ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span>Signing In...</span>
+                </div>
+              ) : (
+                "Sign In"
+              )}
             </Button>
           )}
         </form.Subscribe>
       </form>
 
-      <div className="mt-6">
+      <div className="mt-8">
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-border" />
+            <span className="w-full border-t-2 border-border" />
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-3 text-muted-foreground">
-              Or continue with
+          <div className="relative flex justify-center text-sm font-medium">
+            <span className="bg-background px-4 text-muted-foreground">
+              OR CONTINUE WITH
             </span>
           </div>
         </div>
         <Button
           type="button"
           variant="outline"
-          className="w-full mt-4 h-11 font-medium hover:bg-secondary/50 transition-colors"
+          className="w-full mt-6 h-13 rounded-xl font-semibold text-base border-2 hover:bg-secondary/50 hover:border-primary/50 transition-all duration-200"
           onClick={() => {
             void authClient.signIn.social({
               provider: "google",
@@ -254,12 +282,14 @@ export default function SignInForm({
         </Button>
       </div>
 
-      <div className="mt-6 text-center">
-        <span className="text-sm text-muted-foreground">Need an account? </span>
+      <div className="mt-8 text-center">
+        <span className="text-sm text-muted-foreground font-medium">
+          Need an account?{" "}
+        </span>
         <Button
           variant="link"
           onClick={onSwitchToSignUp}
-          className="text-link hover:text-link-hover p-0 h-auto font-medium"
+          className="text-primary hover:text-primary/80 p-0 h-auto font-semibold transition-colors"
         >
           Sign Up
         </Button>

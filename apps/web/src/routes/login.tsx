@@ -16,9 +16,9 @@ function RouteComponent() {
   const [showSignIn, setShowSignIn] = useState(true);
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex ">
       {/* Left Side - Branding with Hero Gradient */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-hero relative overflow-hidden">
+      <div className="hidden lg:flex justify-center lg:w-1/2 bg-gradient-hero relative overflow-hidden">
         {/* Decorative shapes */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-white/5" />
