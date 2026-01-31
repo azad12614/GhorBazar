@@ -14,6 +14,7 @@ import { createContext } from "@GhorBazar/api/context";
 import { appRouter } from "@GhorBazar/api/routers/index";
 import { auth } from "@GhorBazar/auth";
 import { env } from "@GhorBazar/env/server";
+import { OpenAPIGenerator } from "@orpc/openapi";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
 import { onError } from "@orpc/server";
@@ -38,6 +39,10 @@ app.use(
 );
 
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+
+const openAPIGenerator = new OpenAPIGenerator({
+  schemaConverters: [new ZodToJsonSchemaConverter()],
+});
 
 export const apiHandler = new OpenAPIHandler(appRouter, {
   plugins: [
@@ -82,6 +87,46 @@ app.use("/*", async (c, next) => {
   }
 
   await next();
+});
+
+app.get("/api-docs/spec.json", async (c) => {
+  const spec = await openAPIGenerator.generate(appRouter, {
+    info: {
+      title: "GhorBazar API",
+      version: "1.0.0",
+      description: "API documentation for GhorBazar e-commerce platform",
+    },
+    servers: [
+      { url: "/api" },
+    ],
+  });
+
+  return c.json(spec);
+});
+
+app.get("/api-docs", (c) => {
+  const html = `
+    <!doctype html>
+    <html>
+      <head>
+        <title>GhorBazar API Documentation</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+      </head>
+      <body>
+        <div id="api-reference"></div>
+        <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+        <script>
+          Scalar.createApiReference('#api-reference', {
+            url: '/api-docs/spec.json',
+            theme: 'purple',
+          })
+        </script>
+      </body>
+    </html>
+  `;
+
+  return c.html(html);
 });
 
 app.get("/", (c) => {

@@ -7,10 +7,14 @@ const categories = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 // Generate 100 products by duplicating and modifying the base set
 export const allMockProducts = Array.from({ length: 100 }, (_, index) => {
   const baseProduct = mockProducts[index % mockProducts.length];
+  const productName = `${baseProduct.name} - Variant ${Math.floor(index / 10) + 1}`;
+  const slug = productName.toLowerCase().replace(/\s+/g, "-").replace(/[()]/g, "");
+  
   return {
     ...baseProduct,
     id: `p${index + 1}`,
-    name: `${baseProduct.name} - Variant ${Math.floor(index / 10) + 1}`,
+    name: productName,
+    slug: slug,
     price: (Number(baseProduct.price) + (index * 50)).toString(),
     salePrice: baseProduct.salePrice 
       ? (Number(baseProduct.salePrice) + (index * 40)).toString() 

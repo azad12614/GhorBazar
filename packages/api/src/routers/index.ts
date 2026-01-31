@@ -4,6 +4,8 @@ import { protectedProcedure, publicProcedure } from "../index";
 import { vendorRouter } from "./vendor";
 import { buyerRouter } from "./buyer";
 import { authOtpRouter } from "./auth-otp";
+import { productRouter } from "./product";
+import { homepageRouter } from "./homepage";
 
 export const appRouter = {
   healthCheck: publicProcedure.handler(() => {
@@ -18,6 +20,8 @@ export const appRouter = {
   vendor: vendorRouter,
   buyer: buyerRouter,
   authOtp: authOtpRouter,
+  product: productRouter,
+  homepage: homepageRouter,
 };
 export type AppRouter = typeof appRouter;
 export type AppRouterClient = RouterClient<typeof appRouter>;

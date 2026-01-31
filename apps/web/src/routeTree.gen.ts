@@ -21,6 +21,7 @@ import { Route as ProductsIndexRouteImport } from './routes/products/index'
 import { Route as VendorOnboardingRouteImport } from './routes/vendor/onboarding'
 import { Route as VendorDashboardRouteImport } from './routes/vendor/dashboard'
 import { Route as ProductsAllRouteImport } from './routes/products/all'
+import { Route as ProductsProductSlugRouteImport } from './routes/products/$productSlug'
 
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
   id: '/verify-email',
@@ -82,6 +83,11 @@ const ProductsAllRoute = ProductsAllRouteImport.update({
   path: '/products/all',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProductsProductSlugRoute = ProductsProductSlugRouteImport.update({
+  id: '/products/$productSlug',
+  path: '/products/$productSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/products/$productSlug': typeof ProductsProductSlugRoute
   '/products/all': typeof ProductsAllRoute
   '/vendor/dashboard': typeof VendorDashboardRoute
   '/vendor/onboarding': typeof VendorOnboardingRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/products/$productSlug': typeof ProductsProductSlugRoute
   '/products/all': typeof ProductsAllRoute
   '/vendor/dashboard': typeof VendorDashboardRoute
   '/vendor/onboarding': typeof VendorOnboardingRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/products/$productSlug': typeof ProductsProductSlugRoute
   '/products/all': typeof ProductsAllRoute
   '/vendor/dashboard': typeof VendorDashboardRoute
   '/vendor/onboarding': typeof VendorOnboardingRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/terms'
     | '/verify-email'
+    | '/products/$productSlug'
     | '/products/all'
     | '/vendor/dashboard'
     | '/vendor/onboarding'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/terms'
     | '/verify-email'
+    | '/products/$productSlug'
     | '/products/all'
     | '/vendor/dashboard'
     | '/vendor/onboarding'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/terms'
     | '/verify-email'
+    | '/products/$productSlug'
     | '/products/all'
     | '/vendor/dashboard'
     | '/vendor/onboarding'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   TermsRoute: typeof TermsRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  ProductsProductSlugRoute: typeof ProductsProductSlugRoute
   ProductsAllRoute: typeof ProductsAllRoute
   VendorDashboardRoute: typeof VendorDashboardRoute
   VendorOnboardingRoute: typeof VendorOnboardingRoute
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsAllRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/products/$productSlug': {
+      id: '/products/$productSlug'
+      path: '/products/$productSlug'
+      fullPath: '/products/$productSlug'
+      preLoaderRoute: typeof ProductsProductSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   TermsRoute: TermsRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  ProductsProductSlugRoute: ProductsProductSlugRoute,
   ProductsAllRoute: ProductsAllRoute,
   VendorDashboardRoute: VendorDashboardRoute,
   VendorOnboardingRoute: VendorOnboardingRoute,

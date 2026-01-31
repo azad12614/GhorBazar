@@ -21,3 +21,6 @@ export * from "./functions/buyer";
 
 // Export user helper functions
 export * from "./functions/user";
+
+// Export product helper functions
+export * from "./functions/product";

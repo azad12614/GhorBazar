@@ -68,6 +68,7 @@ export function ProductsGrid({
           key={product.id}
           id={product.id}
           name={product.name}
+          slug={product.slug}
           imageUrl={product.thumbnailUrl}
           price={product.price}
           salePrice={product.salePrice}

@@ -17,6 +17,7 @@
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@orpc/zod": "catalog:",
+    "@scalar/api-reference": "^1.44.6",
     "better-auth": "catalog:",
     "dotenv": "catalog:",
     "hono": "catalog:",

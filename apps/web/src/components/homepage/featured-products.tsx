@@ -64,6 +64,7 @@ export function FeaturedProducts({
               key={product.id}
               id={product.id}
               name={product.name}
+              slug={product.slug}
               imageUrl={product.imageUrl}
               price={product.price}
               salePrice={product.salePrice}

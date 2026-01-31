@@ -8,6 +8,7 @@ import { toast } from "sonner";
 interface ProductCardProps {
   id: string;
   name: string;
+  slug?: string;
   imageUrl: string | null;
   price: string;
   salePrice?: string | null;
@@ -23,6 +24,7 @@ interface ProductCardProps {
 export function ProductCard({
   id,
   name,
+  slug,
   imageUrl,
   price,
   salePrice,
@@ -38,6 +40,9 @@ export function ProductCard({
   const effectivePrice = salePrice || price;
   const hasDiscount = !!salePrice && salePrice !== price;
   const isOutOfStock = stockQuantity === 0;
+
+  // Generate slug from name if not provided (for mock data)
+  const productSlug = slug || name.toLowerCase().replace(/\s+/g, "-");
 
   // Format price with commas for Bangladeshi Taka
   const formatPrice = (p: string) => {
@@ -140,11 +145,9 @@ export function ProductCard({
         )}
 
         {/* Product Image */}
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-            toast.info('Product details page coming soon!');
-          }}
+        <Link
+          to="/products/$productSlug"
+          params={{ productSlug }}
           className="block w-full h-full"
         >
           {imageUrl ? (
@@ -159,22 +162,20 @@ export function ProductCard({
               No Image
             </div>
           )}
-        </button>
+        </Link>
       </div>
 
       <CardContent className="p-3 md:p-4 space-y-2 md:space-y-3 flex-1 flex flex-col">
         {/* Product Name */}
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-            toast.info('Product details page coming soon!');
-          }}
+        <Link
+          to="/products/$productSlug"
+          params={{ productSlug }}
           className="text-left w-full"
         >
           <h3 className="font-medium text-xs md:text-sm line-clamp-2 hover:text-primary transition-colors leading-tight min-h-[2.5rem]">
             {name}
           </h3>
-        </button>
+        </Link>
 
         {/* Rating */}
         {rating > 0 && (
