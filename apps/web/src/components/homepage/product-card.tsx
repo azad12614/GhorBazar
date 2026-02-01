@@ -64,9 +64,18 @@ export function ProductCard({
       e.stopPropagation();
     }
 
-    const cart: CartItem[] = JSON.parse(
-      localStorage.getItem("cart") ?? "[]",
-    ) as CartItem[];
+    let cart: CartItem[] = [];
+    try {
+      const storedCart = localStorage.getItem("cart");
+      if (storedCart) {
+        cart = JSON.parse(storedCart) as CartItem[];
+      }
+    } catch (error) {
+      console.error("Failed to parse cart from localStorage", error);
+      toast.error("We had trouble loading your cart. Your cart has been reset.");
+      localStorage.removeItem("cart");
+      cart = [];
+    }
     const existingItem = cart.find((item) => item.id === id);
 
     if (existingItem) {
