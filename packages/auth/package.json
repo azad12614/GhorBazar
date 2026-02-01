@@ -15,7 +15,6 @@
     "@GhorBazar/env": "workspace:*",
     "better-auth": "catalog:",
     "dotenv": "catalog:",
-    "postmark": "^4.0.5",
     "zod": "catalog:"
   },
   "devDependencies": {
