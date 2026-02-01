@@ -105,7 +105,7 @@ export function VendorCTABanner() {
                     <TrendingUp className="w-8 h-8 text-white" />
                   </div>
                   <div className="text-white">
-                    <p className="text-3xl font-bold">₹2Cr+</p>
+                    <p className="text-3xl font-bold">৳2Cr+</p>
                     <p className="text-white/80">Monthly Sales</p>
                   </div>
                 </div>
