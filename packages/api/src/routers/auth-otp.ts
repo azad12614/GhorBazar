@@ -1,5 +1,5 @@
 import { db, getUserByEmail, eq, and, gt } from "@GhorBazar/db";
-import { user, verification } from "@GhorBazar/db/schema/auth";
+import { user, verification, account } from "@GhorBazar/db/schema/auth";
 import { z } from "zod";
 import { publicProcedure } from "../index";
 import { ORPCError } from "@orpc/server";
@@ -266,11 +266,17 @@ export const authOtpRouter = {
       // Hash the new password using bcrypt (compatible with better-auth)
       const hashedPassword = await bcrypt.hash(input.newPassword, 10);
 
-      // Update user password
+      // Update password in the account table (Better Auth stores credentials there)
+      // The credential provider uses providerId = "credential" and accountId = email
       await db
-        .update(user)
+        .update(account)
         .set({ password: hashedPassword })
-        .where(eq(user.email, input.email));
+        .where(
+          and(
+            eq(account.userId, existingUser.id),
+            eq(account.providerId, "credential"),
+          ),
+        );
 
       // Delete used OTP
       await db.delete(verification).where(eq(verification.id, otpRecord.id));

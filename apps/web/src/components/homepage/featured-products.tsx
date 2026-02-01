@@ -4,6 +4,21 @@ import { CountdownTimer } from "./countdown-timer";
 import { orpc } from "@/utils/orpc";
 import { useQuery } from "@tanstack/react-query";
 
+interface FeaturedProduct {
+  id: string;
+  name: string;
+  slug: string;
+  thumbnailUrl: string | null;
+  price: string;
+  salePrice: string | null;
+  stockQuantity: number;
+  rating: string | null;
+  reviewCount: number | null;
+  vendorName: string | null;
+  discountPercentage: string | null;
+  dealEndsAt: Date | null;
+}
+
 interface FeaturedProductsProps {
   type: "featured" | "popular" | "deal";
   title: string;
@@ -21,15 +36,16 @@ export function FeaturedProducts({
     }),
   );
 
-  const products = productsData || [];
+  const products = (productsData || []) as FeaturedProduct[];
 
-  // Get deal end time from first product if it exists
-  const dealEndsAt =
-    showCountdown && products[0]?.dealEndsAt
-      ? new Date(products[0].dealEndsAt)
-      : showCountdown
-        ? new Date(Date.now() + 10 * 60 * 60 * 1000)
-        : null;
+  // Get deal end time - deals end at midnight every day
+  const getMidnight = () => {
+    const midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    return midnight;
+  };
+
+  const dealEndsAt = showCountdown ? getMidnight() : null;
 
   return (
     <section className="py-6 md:py-8">

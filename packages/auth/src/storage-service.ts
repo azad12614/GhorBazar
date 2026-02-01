@@ -4,21 +4,18 @@ import { env } from "@GhorBazar/env/server";
 // Create Supabase client with service role key for backend operations
 const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
-// Storage buckets for different file types
-export type StorageBucket =
-  | "vendor-documents"
-  | "product-images"
-  | "user-profiles";
+// Storage buckets for different file types (must match Supabase bucket names)
+export type StorageBucket = "Vendor_Doc" | "Product_Img" | "User_Profile";
 
 /**
  * Get max file size in bytes for a bucket
  */
 function getMaxFileSize(bucket: StorageBucket): number {
   switch (bucket) {
-    case "vendor-documents":
+    case "Vendor_Doc":
       return 20 * 1024 * 1024; // 20MB
-    case "product-images":
-    case "user-profiles":
+    case "Product_Img":
+    case "User_Profile":
       return 15 * 1024 * 1024; // 15MB
     default:
       return 10 * 1024 * 1024; // 10MB default
@@ -30,12 +27,12 @@ function getMaxFileSize(bucket: StorageBucket): number {
  */
 function validateFileType(bucket: StorageBucket, contentType: string): boolean {
   switch (bucket) {
-    case "vendor-documents":
+    case "Vendor_Doc":
       return ["image/jpeg", "image/png", "application/pdf"].includes(
         contentType,
       );
-    case "product-images":
-    case "user-profiles":
+    case "Product_Img":
+    case "User_Profile":
       return contentType.startsWith("image/");
     default:
       return false;

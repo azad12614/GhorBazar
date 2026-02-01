@@ -74,20 +74,25 @@ export async function createVendorWithProfile({
   try {
     console.log("Creating vendor profile for user:", userId);
 
-    // Update user role to vendor
-    console.log("Updating user role to vendor...");
-    await updateUserRole(userId, "vendor");
-    console.log("User role updated successfully");
+    // Use a transaction to ensure atomicity - both operations succeed or both fail
+    await db.transaction(async (tx) => {
+      // Update user role to vendor
+      console.log("Updating user role to vendor...");
+      await tx.update(user).set({ role: "vendor" }).where(eq(user.id, userId));
+      console.log("User role updated successfully");
 
-    // Create vendor profile
-    console.log("Creating vendor profile...");
-    await createVendorProfile({
-      userId,
-      businessName,
-      contactPhone,
-      contactAddress,
+      // Create vendor profile
+      console.log("Creating vendor profile...");
+      await tx.insert(vendorProfile).values({
+        id: crypto.randomUUID(),
+        userId,
+        businessName,
+        contactPhone,
+        contactAddress,
+        verificationStatus: "pending",
+      });
+      console.log("Vendor profile created successfully");
     });
-    console.log("Vendor profile created successfully");
 
     return { success: true };
   } catch (error) {

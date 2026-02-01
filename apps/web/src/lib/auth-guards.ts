@@ -5,14 +5,12 @@ export async function requireVendor() {
   const { data: session } = await authClient.getSession();
 
   if (!session?.user) {
-    redirect({ to: "/login" });
-    return null;
+    throw redirect({ to: "/login" });
   }
 
   const userRole = session.user.role;
   if (userRole !== "vendor") {
-    redirect({ to: "/dashboard" });
-    return null;
+    throw redirect({ to: "/dashboard" });
   }
 
   return session;
@@ -22,14 +20,12 @@ export async function requireBuyer() {
   const { data: session } = await authClient.getSession();
 
   if (!session?.user) {
-    redirect({ to: "/login" });
-    return null;
+    throw redirect({ to: "/login" });
   }
 
   const userRole = session.user.role;
   if (userRole !== "buyer") {
-    redirect({ to: "/vendor/dashboard" });
-    return null;
+    throw redirect({ to: "/vendor/dashboard" });
   }
 
   return session;
@@ -39,8 +35,7 @@ export async function requireAuth() {
   const { data: session } = await authClient.getSession();
 
   if (!session?.user) {
-    redirect({ to: "/login" });
-    return null;
+    throw redirect({ to: "/login" });
   }
 
   return session;
@@ -52,13 +47,12 @@ export async function redirectIfAuthenticated() {
   if (session?.user) {
     const userRole = session.user.role;
     if (userRole === "vendor") {
-      redirect({ to: "/vendor/dashboard" });
+      throw redirect({ to: "/vendor/dashboard" });
     } else if (userRole === "admin") {
-      redirect({ to: "/" }); // Admin dashboard route needs to be created
+      throw redirect({ to: "/" }); // Admin dashboard route needs to be created
     } else {
-      redirect({ to: "/dashboard" });
+      throw redirect({ to: "/dashboard" });
     }
-    return null;
   }
 
   return null;

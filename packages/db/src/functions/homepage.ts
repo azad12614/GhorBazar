@@ -2,7 +2,18 @@ import { db } from "..";
 import { banner, featuredProduct } from "../schema/homepage";
 import { product, category, subcategory } from "../schema/products";
 import { vendorProfile } from "../schema/auth";
-import { eq, and, desc, asc, sql, gte, lte, or, like } from "drizzle-orm";
+import {
+  eq,
+  and,
+  desc,
+  asc,
+  sql,
+  gte,
+  lte,
+  or,
+  like,
+  isNull,
+} from "drizzle-orm";
 
 // Type definitions
 export type BannerPosition = "hero" | "side_top" | "side_bottom";
@@ -34,8 +45,8 @@ export async function getActiveBanners(position?: BannerPosition) {
 
   const conditions = [
     eq(banner.isActive, true),
-    or(eq(banner.startsAt, null), lte(banner.startsAt, now)),
-    or(eq(banner.endsAt, null), gte(banner.endsAt, now)),
+    or(isNull(banner.startsAt), lte(banner.startsAt, now)),
+    or(isNull(banner.endsAt), gte(banner.endsAt, now)),
   ];
 
   if (position) {

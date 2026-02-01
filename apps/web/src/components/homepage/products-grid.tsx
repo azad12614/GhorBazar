@@ -4,6 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 interface Product {
   id: string;
   name: string;
+  slug: string;
   thumbnailUrl: string | null;
   price: string;
   salePrice?: string | null;
@@ -22,14 +23,13 @@ export function ProductsGrid({
   products,
   isLoading = false,
   viewMode = "grid",
-  columns = { mobile: 2, tablet: 3, desktop: 4 },
 }: ProductsGridProps) {
   if (isLoading) {
     return (
       <div
         className={`grid gap-4 ${
           viewMode === "grid"
-            ? `grid-cols-${columns.mobile} md:grid-cols-${columns.tablet} lg:grid-cols-${columns.desktop}`
+            ? "grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
             : "grid-cols-1"
         }`}
       >
@@ -58,7 +58,7 @@ export function ProductsGrid({
 
   const gridClass =
     viewMode === "grid"
-      ? `grid-cols-2 md:grid-cols-3 lg:grid-cols-${columns.desktop}`
+      ? "grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
       : "grid-cols-1";
 
   return (
