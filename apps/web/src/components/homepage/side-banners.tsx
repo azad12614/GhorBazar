@@ -1,11 +1,30 @@
 import { ArrowRight, Zap, TrendingUp, Star } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockBanners } from "./mock-data-construction";
+import { orpc } from "@/utils/orpc";
+import { useQuery } from "@tanstack/react-query";
 
 export function SideBanners() {
-  const topBannerData = mockBanners.side_top;
-  const bottomBannerData = mockBanners.side_bottom;
+  const { data: topBannerArray } = useQuery(
+    orpc.homepage.getBanners.queryOptions({ input: { position: "side_top" } }),
+  );
+  const { data: bottomBannerArray } = useQuery(
+    orpc.homepage.getBanners.queryOptions({
+      input: { position: "side_bottom" },
+    }),
+  );
+
+  const topBannerData = topBannerArray?.[0];
+  const bottomBannerData = bottomBannerArray?.[0];
+
+  if (!topBannerData || !bottomBannerData) {
+    return (
+      <div className="flex flex-row lg:flex-col gap-3 md:gap-4 h-full">
+        <div className="flex-1 h-[160px] lg:h-[180px] bg-muted rounded-2xl animate-pulse" />
+        <div className="flex-1 h-[160px] lg:h-[180px] bg-muted rounded-2xl animate-pulse" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-row lg:flex-col gap-3 md:gap-4 h-full">
@@ -26,12 +45,10 @@ export function SideBanners() {
               <div className="flex justify-between items-start">
                 <div className="flex items-center gap-1.5 text-accent-foreground text-xs font-medium">
                   <Zap className="h-3 w-3 md:h-3.5 md:w-3.5" />
-                  <span className="hidden sm:inline">
-                    {topBannerData.label}
-                  </span>
+                  <span className="hidden sm:inline">Flash Sale</span>
                 </div>
                 <span className="px-1.5 md:px-2 py-0.5 bg-accent text-accent-foreground text-[10px] md:text-xs font-bold rounded">
-                  {topBannerData.badge}
+                  HOT DEAL
                 </span>
               </div>
 
@@ -73,9 +90,7 @@ export function SideBanners() {
               {/* Badge */}
               <div className="flex items-center gap-1.5 text-primary-foreground text-xs font-medium">
                 <TrendingUp className="h-3 w-3 md:h-3.5 md:w-3.5" />
-                <span className="hidden sm:inline">
-                  {bottomBannerData.label}
-                </span>
+                <span className="hidden sm:inline">Trending Now</span>
               </div>
 
               {/* Content */}

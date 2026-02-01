@@ -1,7 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import { ProductCard } from "./product-card";
 import { CountdownTimer } from "./countdown-timer";
-import { mockDeals, mockFeatured, mockPopular } from "./mock-data-construction";
+import { orpc } from "@/utils/orpc";
+import { useQuery } from "@tanstack/react-query";
 
 interface FeaturedProductsProps {
   type: "featured" | "popular" | "deal";
@@ -14,26 +15,21 @@ export function FeaturedProducts({
   title,
   showCountdown = false,
 }: FeaturedProductsProps) {
-  // Use mock data based on type
-  const getProducts = () => {
-    switch (type) {
-      case "deal":
-        return mockDeals;
-      case "featured":
-        return mockFeatured;
-      case "popular":
-        return mockPopular;
-      default:
-        return mockFeatured;
-    }
-  };
+  const { data: productsData, isLoading } = useQuery(
+    orpc.homepage.getFeaturedProducts.queryOptions({
+      input: { type, limit: 5 },
+    }),
+  );
 
-  const products = getProducts();
+  const products = productsData || [];
 
-  // Deal ends in 10 hours for countdown - use useMemo to keep stable reference
-  const dealEndsAt = showCountdown
-    ? new Date(Date.now() + 10 * 60 * 60 * 1000)
-    : null;
+  // Get deal end time from first product if it exists
+  const dealEndsAt =
+    showCountdown && products[0]?.dealEndsAt
+      ? new Date(products[0].dealEndsAt)
+      : showCountdown
+        ? new Date(Date.now() + 10 * 60 * 60 * 1000)
+        : null;
 
   return (
     <section className="py-6 md:py-8">
@@ -61,25 +57,35 @@ export function FeaturedProducts({
         </div>
 
         {/* Products Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
-          {products.slice(0, 5).map((product) => (
-            <ProductCard
-              key={product.id}
-              id={product.id}
-              name={product.name}
-              slug={product.slug}
-              imageUrl={product.imageUrl}
-              price={product.price}
-              salePrice={product.salePrice}
-              rating={product.rating}
-              reviewCount={product.reviewCount}
-              stockQuantity={product.stockQuantity}
-              discountPercentage={product.discountPercentage}
-              isFreeShipping={product.isFreeShipping}
-              isPlatformChoice={product.isPlatformChoice}
-            />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="bg-muted rounded-lg h-64 animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
+            {products.map((product) => (
+              <ProductCard
+                key={product.id}
+                id={product.id}
+                name={product.name}
+                slug={product.slug}
+                imageUrl={product.thumbnailUrl || ""}
+                price={product.price}
+                salePrice={product.salePrice}
+                stockQuantity={product.stockQuantity}
+                rating={product.rating ? parseFloat(product.rating) : undefined}
+                reviewCount={product.reviewCount || undefined}
+                discountPercentage={
+                  product.discountPercentage
+                    ? parseFloat(product.discountPercentage)
+                    : undefined
+                }
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

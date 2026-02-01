@@ -1,7 +1,12 @@
 import { db } from "..";
-import { product, category, subcategory } from "../schema/products";
+import {
+  product,
+  category,
+  subcategory,
+  productImage,
+} from "../schema/products";
 import { user, vendorProfile } from "../schema/auth";
-import { eq, and, ne, desc, sql } from "drizzle-orm";
+import { eq, and, ne, desc, sql, asc } from "drizzle-orm";
 
 /**
  * Get product by slug with all relations
@@ -51,7 +56,25 @@ export async function getProductBySlug(slug: string) {
     .where(and(eq(product.slug, slug), eq(product.status, "active")))
     .limit(1);
 
-  return result[0] ?? null;
+  const productData = result[0];
+  if (!productData) return null;
+
+  // Fetch product images
+  const images = await db
+    .select({
+      id: productImage.id,
+      url: productImage.url,
+      altText: productImage.altText,
+      displayOrder: productImage.displayOrder,
+    })
+    .from(productImage)
+    .where(eq(productImage.productId, productData.id))
+    .orderBy(asc(productImage.displayOrder));
+
+  return {
+    ...productData,
+    images,
+  };
 }
 
 /**

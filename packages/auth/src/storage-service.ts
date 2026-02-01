@@ -4,8 +4,43 @@ import { env } from "@GhorBazar/env/server";
 // Create Supabase client with service role key for backend operations
 const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
-// Using a single unified bucket for all user-related files
-export type StorageBucket = "GhorBazar_User" | "product-images";
+// Storage buckets for different file types
+export type StorageBucket =
+  | "vendor-documents"
+  | "product-images"
+  | "user-profiles";
+
+/**
+ * Get max file size in bytes for a bucket
+ */
+function getMaxFileSize(bucket: StorageBucket): number {
+  switch (bucket) {
+    case "vendor-documents":
+      return 20 * 1024 * 1024; // 20MB
+    case "product-images":
+    case "user-profiles":
+      return 15 * 1024 * 1024; // 15MB
+    default:
+      return 10 * 1024 * 1024; // 10MB default
+  }
+}
+
+/**
+ * Validate file type for a bucket
+ */
+function validateFileType(bucket: StorageBucket, contentType: string): boolean {
+  switch (bucket) {
+    case "vendor-documents":
+      return ["image/jpeg", "image/png", "application/pdf"].includes(
+        contentType,
+      );
+    case "product-images":
+    case "user-profiles":
+      return contentType.startsWith("image/");
+    default:
+      return false;
+  }
+}
 
 /**
  * Upload a file to Supabase Storage
@@ -21,6 +56,11 @@ export async function uploadFile(
   file: Buffer | string,
   contentType: string,
 ): Promise<string> {
+  // Validate file type
+  if (!validateFileType(bucket, contentType)) {
+    throw new Error(`Invalid file type ${contentType} for bucket ${bucket}`);
+  }
+
   // Convert base64 to buffer if necessary
   let fileBuffer: Buffer;
   if (typeof file === "string") {
@@ -29,6 +69,14 @@ export async function uploadFile(
     fileBuffer = Buffer.from(base64Data, "base64");
   } else {
     fileBuffer = file;
+  }
+
+  // Validate file size
+  const maxSize = getMaxFileSize(bucket);
+  if (fileBuffer.length > maxSize) {
+    throw new Error(
+      `File size (${(fileBuffer.length / 1024 / 1024).toFixed(2)}MB) exceeds maximum allowed size (${maxSize / 1024 / 1024}MB) for bucket ${bucket}`,
+    );
   }
 
   const { data, error } = await supabase.storage

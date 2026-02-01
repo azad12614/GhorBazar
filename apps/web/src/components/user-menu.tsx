@@ -16,7 +16,7 @@ import { Button } from "./ui/button";
 import { toast } from "sonner";
 
 interface UserMenuProps {
-  session: { user: { name: string; email: string; role?: string } };
+  session: { user: { name: string; email: string; role?: string | null } };
 }
 
 export default function UserMenu({ session }: UserMenuProps) {

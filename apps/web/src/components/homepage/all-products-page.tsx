@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   Search,
@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ProductCard } from "./product-card";
 import { ProductFilters } from "./product-filters";
-import { allMockProducts } from "./all-mock-products";
+import { orpc } from "@/utils/orpc";
+import { useQuery } from "@tanstack/react-query";
 
 interface FilterState {
   categoryId?: string;
@@ -34,10 +35,17 @@ export function AllProductsPage() {
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [recentSearches, setRecentSearches] = useState<string[]>(() => {
-    const saved = localStorage.getItem("recentSearches");
-    return saved ? (JSON.parse(saved) as string[]) : [];
-  });
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+
+  // Load recent searches from localStorage on client side only
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("recentSearches");
+      if (saved) {
+        setRecentSearches(JSON.parse(saved) as string[]);
+      }
+    }
+  }, []);
 
   // Sync search query with URL params
   useEffect(() => {
@@ -56,8 +64,12 @@ export function AllProductsPage() {
 
   const currentPage = searchParams?.page ?? 1;
   const itemsPerPage = 20;
-  const sortBy = searchParams?.sortBy ?? "createdAt";
-  const sortOrder = searchParams?.sortOrder ?? "desc";
+  const sortBy = (searchParams?.sortBy ?? "createdAt") as
+    | "price"
+    | "createdAt"
+    | "popularity"
+    | "rating";
+  const sortOrder = (searchParams?.sortOrder ?? "desc") as "asc" | "desc";
 
   const filters: FilterState = {
     categoryId: searchParams?.categoryId,
@@ -70,76 +82,41 @@ export function AllProductsPage() {
     onSale: searchParams?.onSale,
   };
 
-  // Filter and sort products
-  const filteredProducts = useMemo(() => {
-    let products = [...allMockProducts];
+  // Fetch products from API with server-side filtering, sorting, and pagination
+  const { data, isLoading } = useQuery(
+    orpc.homepage.getAllProducts.queryOptions({
+      input: {
+        page: currentPage,
+        limit: itemsPerPage,
+        categoryId: filters.categoryId,
+        priceMin: filters.priceMin,
+        priceMax: filters.priceMax,
+        rating: filters.rating,
+        inStock: filters.inStock,
+        onSale: filters.onSale,
+        sortBy,
+        sortOrder,
+        search: debouncedSearch || undefined,
+      },
+    }),
+  );
 
-    // Search filter (using debounced search)
-    if (debouncedSearch) {
-      products = products.filter(
-        (p) =>
-          p.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-          p.brand?.toLowerCase().includes(debouncedSearch.toLowerCase()),
-      );
-    }
+  const currentProducts = data?.products || [];
+  const pagination = data?.pagination || {
+    totalCount: 0,
+    totalPages: 0,
+    currentPage: 1,
+    pageSize: itemsPerPage,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  };
 
-    // Category filter
-    if (filters.categoryId) {
-      products = products.filter((p) => p.categoryId === filters.categoryId);
-    }
-
-    // Brand filter
-    if (filters.brand) {
-      products = products.filter((p) => p.brand === filters.brand);
-    }
-
-    // Price filter
-    if (filters.priceMin !== undefined) {
-      products = products.filter((p) => Number(p.price) >= filters.priceMin!);
-    }
-    if (filters.priceMax !== undefined) {
-      products = products.filter((p) => Number(p.price) <= filters.priceMax!);
-    }
-
-    // Rating filter
-    if (filters.rating) {
-      products = products.filter((p) => Number(p.rating) >= filters.rating!);
-    }
-
-    // Quick filters
-    if (filters.freeShipping) {
-      products = products.filter((p) => p.isFreeShipping);
-    }
-    if (filters.inStock) {
-      products = products.filter((p) => p.stockQuantity > 0);
-    }
-    if (filters.onSale) {
-      products = products.filter((p) => p.salePrice !== null);
-    }
-
-    // Sorting
-    products.sort((a, b) => {
-      let comparison = 0;
-      if (sortBy === "price") {
-        comparison = Number(a.price) - Number(b.price);
-      } else if (sortBy === "popularity") {
-        comparison = b.reviewCount - a.reviewCount;
-      } else {
-        // createdAt - newer products have higher IDs
-        comparison =
-          Number(b.id.replace("p", "")) - Number(a.id.replace("p", ""));
-      }
-      return sortOrder === "asc" ? comparison : -comparison;
-    });
-
-    return products;
-  }, [debouncedSearch, filters, sortBy, sortOrder]);
-
-  // Pagination
-  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentProducts = filteredProducts.slice(startIndex, endIndex);
+  const totalPages = pagination.totalPages;
+  const startIndex = (pagination.currentPage - 1) * pagination.pageSize;
+  const endIndex = Math.min(
+    startIndex + pagination.pageSize,
+    pagination.totalCount,
+  );
 
   const handleFilterChange = (newFilters: FilterState) => {
     // Remove undefined values to prevent them from staying in URL
@@ -147,7 +124,7 @@ export function AllProductsPage() {
       Object.entries(newFilters).filter(([_, v]) => v !== undefined),
     );
 
-    navigate({
+    void navigate({
       search: (prev) => ({
         ...prev,
         ...cleanFilters,
@@ -157,7 +134,7 @@ export function AllProductsPage() {
   };
 
   const handlePageChange = (page: number) => {
-    navigate({
+    void navigate({
       search: (prev) => ({ ...prev, page }),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -165,11 +142,11 @@ export function AllProductsPage() {
 
   const handleSortChange = (newSortBy: string) => {
     const [sort, order] = newSortBy.split("_");
-    navigate({
+    void navigate({
       search: (prev) => ({
         ...prev,
-        sortBy: sort,
-        sortOrder: order,
+        sortBy: sort as "price" | "createdAt" | "popularity",
+        sortOrder: order as "asc" | "desc",
         page: 1,
       }),
     });
@@ -186,7 +163,7 @@ export function AllProductsPage() {
       setRecentSearches(updated);
       localStorage.setItem("recentSearches", JSON.stringify(updated));
     }
-    navigate({
+    void navigate({
       search: (prev) => ({
         ...prev,
         search: searchQuery,
@@ -245,16 +222,21 @@ export function AllProductsPage() {
                   Filters
                 </Button>
                 <p className="text-sm text-muted-foreground">
-                  Showing{" "}
-                  <span className="font-medium text-foreground">
-                    {startIndex + 1}-
-                    {Math.min(endIndex, filteredProducts.length)}
-                  </span>{" "}
-                  of{" "}
-                  <span className="font-medium text-foreground">
-                    {filteredProducts.length}
-                  </span>{" "}
-                  products
+                  {isLoading ? (
+                    "Loading..."
+                  ) : (
+                    <>
+                      Showing{" "}
+                      <span className="font-medium text-foreground">
+                        {startIndex + 1}-{endIndex}
+                      </span>{" "}
+                      of{" "}
+                      <span className="font-medium text-foreground">
+                        {pagination.totalCount}
+                      </span>{" "}
+                      products
+                    </>
+                  )}
                 </p>
               </div>
 
@@ -306,45 +288,98 @@ export function AllProductsPage() {
             )}
 
             {/* Products Grid */}
-            <div
-              className={`grid gap-4 mb-8 ${
-                viewMode === "grid"
-                  ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-                  : "grid-cols-1"
-              }`}
-            >
-              {currentProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  id={product.id}
-                  name={product.name}
-                  slug={product.slug}
-                  imageUrl={product.imageUrl}
-                  price={product.price}
-                  salePrice={product.salePrice}
-                  rating={Number(product.rating)}
-                  reviewCount={product.reviewCount}
-                  stockQuantity={product.stockQuantity}
-                  discountPercentage={product.discountPercentage}
-                  isFreeShipping={product.isFreeShipping}
-                  isPlatformChoice={product.isPlatformChoice}
-                />
-              ))}
-            </div>
+            {isLoading ? (
+              <div
+                className={`grid gap-4 mb-8 ${
+                  viewMode === "grid"
+                    ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+                    : "grid-cols-1"
+                }`}
+              >
+                {[...Array(itemsPerPage)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="bg-muted rounded-lg h-80 animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : currentProducts.length === 0 ? (
+              <div className="text-center py-12">
+                <p className="text-lg text-muted-foreground">
+                  No products found matching your criteria.
+                </p>
+                <Button
+                  variant="outline"
+                  className="mt-4"
+                  onClick={() => {
+                    void navigate({
+                      search: {
+                        page: 1,
+                        limit: 20,
+                        sortBy: "createdAt",
+                        sortOrder: "desc",
+                      },
+                    });
+                    setSearchQuery("");
+                  }}
+                >
+                  Clear Filters
+                </Button>
+              </div>
+            ) : (
+              <div
+                className={`grid gap-4 mb-8 ${
+                  viewMode === "grid"
+                    ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+                    : "grid-cols-1"
+                }`}
+              >
+                {currentProducts.map(
+                  (product: {
+                    id: string;
+                    name: string;
+                    slug: string;
+                    thumbnailUrl: string | null;
+                    price: number;
+                    salePrice: number | null;
+                    rating: string | null;
+                    reviewCount: number;
+                    stockQuantity?: number;
+                  }) => (
+                    <ProductCard
+                      key={product.id}
+                      id={product.id}
+                      name={product.name}
+                      slug={product.slug}
+                      imageUrl={product.thumbnailUrl || ""}
+                      price={String(product.price)}
+                      salePrice={
+                        product.salePrice ? String(product.salePrice) : null
+                      }
+                      rating={
+                        product.rating ? parseFloat(product.rating) : undefined
+                      }
+                      reviewCount={product.reviewCount || undefined}
+                      stockQuantity={product.stockQuantity}
+                    />
+                  ),
+                )}
+              </div>
+            )}
 
             {/* Pagination */}
-            {totalPages > 1 && (
+            {!isLoading && totalPages > 1 && (
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p className="text-sm text-muted-foreground">
-                  Page {currentPage} of {totalPages}
+                  Page {pagination.currentPage} of {totalPages}
                 </p>
 
                 <div className="flex items-center gap-2">
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => handlePageChange(currentPage - 1)}
-                    disabled={currentPage === 1}
+                    onClick={() => handlePageChange(pagination.currentPage - 1)}
+                    disabled={!pagination.hasPreviousPage}
                   >
                     <ChevronLeft className="w-4 h-4" />
                     Previous
@@ -354,22 +389,21 @@ export function AllProductsPage() {
                   <div className="hidden sm:flex items-center gap-1">
                     {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
                       let pageNum;
+                      const current = pagination.currentPage;
                       if (totalPages <= 5) {
                         pageNum = i + 1;
-                      } else if (currentPage <= 3) {
+                      } else if (current <= 3) {
                         pageNum = i + 1;
-                      } else if (currentPage >= totalPages - 2) {
+                      } else if (current >= totalPages - 2) {
                         pageNum = totalPages - 4 + i;
                       } else {
-                        pageNum = currentPage - 2 + i;
+                        pageNum = current - 2 + i;
                       }
 
                       return (
                         <Button
                           key={pageNum}
-                          variant={
-                            currentPage === pageNum ? "default" : "outline"
-                          }
+                          variant={current === pageNum ? "default" : "outline"}
                           size="sm"
                           className="w-9 h-9"
                           onClick={() => handlePageChange(pageNum)}
@@ -383,8 +417,8 @@ export function AllProductsPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    disabled={currentPage === totalPages}
+                    onClick={() => handlePageChange(pagination.currentPage + 1)}
+                    disabled={!pagination.hasNextPage}
                   >
                     Next
                     <ChevronRight className="w-4 h-4" />

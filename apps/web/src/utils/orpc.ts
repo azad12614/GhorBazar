@@ -3,7 +3,7 @@ import type { AppRouterClient } from "@GhorBazar/api/routers/index";
 import { env } from "@GhorBazar/env/web";
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
-import { createTanstackQueryUtils } from "@orpc/tanstack-query";
+import { createORPCReactQueryUtils } from "@orpc/react-query";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -34,4 +34,4 @@ const link = new RPCLink({
 
 export const client = createORPCClient<AppRouterClient>(link);
 
-export const orpc = createTanstackQueryUtils(client);
+export const orpc = createORPCReactQueryUtils(client);

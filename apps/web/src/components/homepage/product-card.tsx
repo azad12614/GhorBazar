@@ -90,29 +90,29 @@ export function ProductCard({
   };
 
   return (
-    <Card className="group relative overflow-hidden hover:shadow-xl transition-all duration-300 bg-card border-border flex flex-col h-full">
+    <Card className="group relative overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 bg-card border border-border/50 rounded-xl flex flex-col h-full">
       <div
-        className="relative aspect-square overflow-hidden bg-muted shrink-0"
+        className="relative aspect-square overflow-hidden bg-muted shrink-0 rounded-t-xl"
         onMouseEnter={() => setShowQuickView(true)}
         onMouseLeave={() => setShowQuickView(false)}
       >
         {/* Discount Badge */}
         {discountPercentage && (
-          <div className="absolute top-2 left-2 z-10 bg-accent text-accent-foreground px-2 py-1 rounded text-xs font-bold">
+          <div className="absolute top-2 left-2 z-10 bg-accent text-accent-foreground px-2.5 py-1 rounded-lg text-xs font-bold shadow-sm">
             -{discountPercentage}%
           </div>
         )}
 
         {/* Sale Badge */}
         {hasDiscount && (
-          <div className="absolute top-10 left-2 z-10 bg-destructive text-destructive-foreground px-2 py-0.5 rounded text-[10px] font-semibold">
+          <div className="absolute top-10 left-2 z-10 bg-destructive text-destructive-foreground px-2 py-0.5 rounded-md text-[10px] font-semibold shadow-sm">
             Sale
           </div>
         )}
 
         {/* Platform Choice Badge */}
         {isPlatformChoice && (
-          <div className="absolute bottom-2 left-2 z-10 bg-primary text-primary-foreground px-2 py-1 rounded text-xs font-semibold">
+          <div className="absolute bottom-2 left-2 z-10 bg-primary text-primary-foreground px-2.5 py-1 rounded-lg text-xs font-semibold shadow-sm">
             GhorBazar Choice
           </div>
         )}
@@ -120,7 +120,7 @@ export function ProductCard({
         {/* Out of Stock Overlay */}
         {isOutOfStock && (
           <div className="absolute inset-0 bg-black/50 z-10 flex items-center justify-center">
-            <span className="bg-destructive text-destructive-foreground px-4 py-2 rounded font-bold">
+            <span className="bg-destructive text-destructive-foreground px-4 py-2 rounded-lg font-bold shadow-lg">
               Out of Stock
             </span>
           </div>
@@ -132,7 +132,7 @@ export function ProductCard({
             e.preventDefault();
             setIsWishlisted(!isWishlisted);
           }}
-          className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-card/90 flex items-center justify-center hover:bg-card transition-colors shadow-sm"
+          className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-card/90 flex items-center justify-center hover:bg-card transition-colors shadow-md hover:shadow-lg"
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
         >
           <Heart
@@ -146,7 +146,7 @@ export function ProductCard({
             <Button
               variant="secondary"
               size="sm"
-              className="bg-card/95 hover:bg-card text-foreground shadow-lg gap-2"
+              className="bg-card/95 hover:bg-card text-foreground shadow-xl gap-2 rounded-lg"
             >
               <Eye className="w-4 h-4" />
               Quick View
@@ -235,7 +235,7 @@ export function ProductCard({
           <Button
             size="sm"
             onClick={(e) => addToCart(e)}
-            className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground text-xs md:text-sm h-8 md:h-9"
+            className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground text-xs md:text-sm h-8 md:h-9 rounded-lg shadow-sm hover:shadow-md transition-shadow"
             disabled={isOutOfStock}
           >
             <ShoppingCart className="w-3 h-3 md:w-4 md:h-4 mr-1" />
@@ -244,7 +244,7 @@ export function ProductCard({
           <Button
             size="sm"
             variant="outline"
-            className="flex-1 border-primary text-primary hover:bg-primary hover:text-primary-foreground text-xs md:text-sm h-8 md:h-9"
+            className="flex-1 border-primary text-primary hover:bg-primary hover:text-primary-foreground text-xs md:text-sm h-8 md:h-9 rounded-lg shadow-sm hover:shadow-md transition-shadow"
             disabled={isOutOfStock}
           >
             Buy

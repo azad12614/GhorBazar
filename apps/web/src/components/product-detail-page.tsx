@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { ShoppingCart, Store, CheckCircle, Heart, Share2 } from "lucide-react";
+import {
+  ShoppingCart,
+  Store,
+  CheckCircle,
+  Heart,
+  Share2,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -9,6 +17,13 @@ import { StockBadge } from "@/components/stock-badge";
 import { QuantitySelector } from "@/components/quantity-selector";
 import { ProductCard } from "@/components/homepage/product-card";
 import { toast } from "sonner";
+
+interface ProductImage {
+  id: string;
+  url: string;
+  altText: string | null;
+  displayOrder: number;
+}
 
 interface ProductDetailPageProps {
   product: {
@@ -24,6 +39,7 @@ interface ProductDetailPageProps {
     unitType: string;
     minimumOrderQuantity: number;
     thumbnailUrl: string | null;
+    images?: ProductImage[];
     categoryId: string;
     categoryName: string;
     categorySlug: string;
@@ -53,6 +69,28 @@ export function ProductDetailPage({
 }: ProductDetailPageProps) {
   const [quantity, setQuantity] = useState(product.minimumOrderQuantity || 1);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+
+  // Build images array from product images or fallback to thumbnail
+  const allImages: { url: string; alt: string }[] = [];
+
+  if (product.images && product.images.length > 0) {
+    product.images.forEach((img) => {
+      allImages.push({ url: img.url, alt: img.altText || product.name });
+    });
+  }
+
+  // Add thumbnail if not already in images
+  if (
+    product.thumbnailUrl &&
+    !allImages.some((img) => img.url === product.thumbnailUrl)
+  ) {
+    allImages.unshift({ url: product.thumbnailUrl, alt: product.name });
+  }
+
+  // If no images at all, we'll show a placeholder
+  const hasImages = allImages.length > 0;
+  const currentImage = hasImages ? allImages[selectedImageIndex] : null;
 
   const effectivePrice = product.salePrice || product.price;
   const hasDiscount =
@@ -66,6 +104,21 @@ export function ProductDetailPage({
     : 0;
 
   const isOutOfStock = product.stockQuantity === 0;
+  const isLowStock = product.stockQuantity > 0 && product.stockQuantity <= 10;
+
+  // Navigate to previous image
+  const prevImage = () => {
+    setSelectedImageIndex((prev) =>
+      prev === 0 ? allImages.length - 1 : prev - 1,
+    );
+  };
+
+  // Navigate to next image
+  const nextImage = () => {
+    setSelectedImageIndex((prev) =>
+      prev === allImages.length - 1 ? 0 : prev + 1,
+    );
+  };
 
   // Format price for display
   const formatPrice = (price: string) => {
@@ -169,25 +222,60 @@ export function ProductDetailPage({
 
         {/* Main Product Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12 mb-12 lg:items-start">
-          {/* Product Image */}
-          <div className="relative">
-            <div className="aspect-square rounded-2xl overflow-hidden bg-linear-to-br from-muted/50 to-muted shadow-2xl sticky top-4 group">
-              {product.thumbnailUrl ? (
+          {/* Product Images Gallery */}
+          <div className="relative space-y-4">
+            {/* Main Image */}
+            <div className="aspect-square rounded-2xl overflow-hidden bg-linear-to-br from-muted/50 to-muted shadow-2xl sticky top-4 group relative">
+              {currentImage ? (
                 <img
-                  src={product.thumbnailUrl}
-                  alt={product.name}
+                  src={currentImage.url}
+                  alt={currentImage.alt}
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-muted-foreground bg-linear-to-br from-muted to-muted/50">
-                  No Image Available
+                  <div className="text-center">
+                    <div className="text-6xl mb-2">📦</div>
+                    <p>No Image Available</p>
+                  </div>
                 </div>
+              )}
+
+              {/* Image Navigation Arrows */}
+              {allImages.length > 1 && (
+                <>
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    onClick={prevImage}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 bg-background/95 backdrop-blur-md hover:bg-background shadow-lg rounded-full h-10 w-10 opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    onClick={nextImage}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 bg-background/95 backdrop-blur-md hover:bg-background shadow-lg rounded-full h-10 w-10 opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </Button>
+                </>
               )}
 
               {/* Discount Badge */}
               {hasDiscount && (
                 <div className="absolute top-4 left-4 bg-linear-to-r from-red-500 to-orange-500 text-white px-4 py-2 rounded-full font-bold text-sm md:text-base shadow-lg animate-pulse">
                   🔥 {discountPercentage}% OFF
+                </div>
+              )}
+
+              {/* Out of Stock Overlay */}
+              {isOutOfStock && (
+                <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                  <span className="bg-red-500 text-white px-6 py-3 rounded-full font-bold text-lg">
+                    Out of Stock
+                  </span>
                 </div>
               )}
 
@@ -212,7 +300,37 @@ export function ProductDetailPage({
                   <Share2 className="h-5 w-5" />
                 </Button>
               </div>
+
+              {/* Image Counter */}
+              {allImages.length > 1 && (
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 backdrop-blur-md px-3 py-1 rounded-full text-sm font-medium">
+                  {selectedImageIndex + 1} / {allImages.length}
+                </div>
+              )}
             </div>
+
+            {/* Thumbnail Gallery */}
+            {allImages.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto pb-2">
+                {allImages.map((img, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedImageIndex(index)}
+                    className={`flex-shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-lg overflow-hidden border-2 transition-all ${
+                      selectedImageIndex === index
+                        ? "border-primary ring-2 ring-primary/20"
+                        : "border-transparent hover:border-muted-foreground/30"
+                    }`}
+                  >
+                    <img
+                      src={img.url}
+                      alt={img.alt}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Product Info */}
@@ -292,12 +410,26 @@ export function ProductDetailPage({
                     max={product.stockQuantity}
                     disabled={isOutOfStock}
                   />
-                  {product.minimumOrderQuantity > 1 && (
-                    <p className="text-xs text-muted-foreground flex items-center gap-1">
-                      <span>ℹ️</span> Minimum order:{" "}
-                      {product.minimumOrderQuantity} {product.unitType}(s)
-                    </p>
-                  )}
+                  <div className="space-y-1">
+                    {product.minimumOrderQuantity > 1 && (
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        <span>ℹ️</span> Minimum order:{" "}
+                        {product.minimumOrderQuantity} {product.unitType}(s)
+                      </p>
+                    )}
+                    {!isOutOfStock && (
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        <span>📊</span> {product.stockQuantity}{" "}
+                        {product.unitType}(s) available
+                      </p>
+                    )}
+                    {isLowStock && (
+                      <p className="text-xs text-orange-500 flex items-center gap-1 font-medium">
+                        <span>⚠️</span> Only {product.stockQuantity} left -
+                        order soon!
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 {/* Action Buttons */}

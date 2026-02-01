@@ -1,9 +1,14 @@
 import { ArrowRight } from "lucide-react";
 import { ProductCard } from "./product-card";
-import { mockNewArrivals } from "./mock-data-construction";
+import { orpc } from "@/utils/orpc";
+import { useQuery } from "@tanstack/react-query";
 
 export function NewArrivals() {
-  const products = mockNewArrivals;
+  const { data: productsData, isLoading } = useQuery(
+    orpc.homepage.getNewArrivals.queryOptions({ input: { limit: 5 } }),
+  );
+
+  const products = productsData || [];
 
   return (
     <section className="py-6 md:py-8">
@@ -21,25 +26,30 @@ export function NewArrivals() {
         </div>
 
         {/* Products Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
-          {products.slice(0, 5).map((product) => (
-            <ProductCard
-              key={product.id}
-              id={product.id}
-              name={product.name}
-              slug={product.slug}
-              imageUrl={product.imageUrl}
-              price={product.price}
-              salePrice={product.salePrice}
-              rating={product.rating}
-              reviewCount={product.reviewCount}
-              stockQuantity={product.stockQuantity}
-              discountPercentage={product.discountPercentage}
-              isFreeShipping={product.isFreeShipping}
-              isPlatformChoice={product.isPlatformChoice}
-            />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="bg-muted rounded-lg h-64 animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
+            {products.map((product) => (
+              <ProductCard
+                key={product.id}
+                id={product.id}
+                name={product.name}
+                slug={product.slug}
+                imageUrl={product.thumbnailUrl || ""}
+                price={product.price}
+                salePrice={product.salePrice}
+                rating={product.rating ? parseFloat(product.rating) : undefined}
+                reviewCount={product.reviewCount || undefined}
+                stockQuantity={product.stockQuantity}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

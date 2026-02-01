@@ -13,6 +13,7 @@
     "@GhorBazar/env": "workspace:*",
     "@base-ui/react": "^1.0.0",
     "@orpc/client": "catalog:",
+    "@orpc/react-query": "^1.13.4",
     "@orpc/server": "catalog:",
     "@orpc/tanstack-query": "^1.12.2",
     "@tailwindcss/vite": "^4.1.8",

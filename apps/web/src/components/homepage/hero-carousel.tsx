@@ -3,10 +3,15 @@ import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { mockBanners } from "./mock-data-construction";
+import { orpc } from "@/utils/orpc";
+import { useQuery } from "@tanstack/react-query";
 
 export function HeroCarousel() {
-  const banners = mockBanners.hero;
+  const { data: bannersData, isLoading } = useQuery(
+    orpc.homepage.getBanners.queryOptions({ input: { position: "hero" } }),
+  );
+
+  const banners = bannersData || [];
 
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, duration: 20 }, [
     Autoplay({
@@ -48,6 +53,18 @@ export function HeroCarousel() {
       emblaApi.off("select", onSelect);
     };
   }, [emblaApi, onSelect]);
+
+  if (isLoading) {
+    return (
+      <div className="relative group">
+        <div className="aspect-[16/9] md:aspect-[2/1] lg:aspect-[5/2] xl:aspect-[21/8] bg-muted rounded-2xl animate-pulse" />
+      </div>
+    );
+  }
+
+  if (!banners || banners.length === 0) {
+    return null;
+  }
 
   return (
     <div className="relative group">

@@ -77,6 +77,8 @@ export async function getFeaturedProducts(
       price: product.price,
       salePrice: product.salePrice,
       stockQuantity: product.stockQuantity,
+      rating: product.rating,
+      reviewCount: product.reviewCount,
       viewCount: product.viewCount,
       createdAt: product.createdAt,
       vendorId: product.vendorId,
@@ -151,6 +153,8 @@ export async function getNewArrivals(limit = 20) {
       price: product.price,
       salePrice: product.salePrice,
       stockQuantity: product.stockQuantity,
+      rating: product.rating,
+      reviewCount: product.reviewCount,
       viewCount: product.viewCount,
       createdAt: product.createdAt,
       vendorId: product.vendorId,
@@ -176,6 +180,8 @@ export async function getTodaysDeals() {
       price: product.price,
       salePrice: product.salePrice,
       stockQuantity: product.stockQuantity,
+      rating: product.rating,
+      reviewCount: product.reviewCount,
       viewCount: product.viewCount,
       createdAt: product.createdAt,
       vendorId: product.vendorId,
@@ -268,6 +274,9 @@ export async function getAllProducts(
     case "popularity":
       orderByClause = sortOrder(product.viewCount);
       break;
+    case "rating":
+      orderByClause = sortOrder(product.rating);
+      break;
     case "createdAt":
     default:
       orderByClause = sortOrder(product.createdAt);
@@ -293,6 +302,8 @@ export async function getAllProducts(
       price: product.price,
       salePrice: product.salePrice,
       stockQuantity: product.stockQuantity,
+      rating: product.rating,
+      reviewCount: product.reviewCount,
       viewCount: product.viewCount,
       createdAt: product.createdAt,
       vendorId: product.vendorId,

@@ -13,12 +13,24 @@ import {
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import UserMenu from "./user-menu";
-import { mockCategories } from "./homepage/mock-data-construction";
 import CartSidebar from "./cart-sidebar";
+import { orpc } from "@/utils/orpc";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Header() {
   const navigate = useNavigate();
+  const [isClient, setIsClient] = useState(false);
+
+  // Set isClient to true on mount (client-side only)
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const { data: session, isPending } = authClient.useSession();
+  const { data: categories } = useQuery({
+    ...orpc.homepage.getCategories.queryOptions({ input: { limit: 8 } }),
+    enabled: isClient,
+  });
 
   const [showCategories, setShowCategories] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -87,17 +99,49 @@ export default function Header() {
     if (searchQuery.trim()) {
       void navigate({
         to: "/products/all",
-        search: { search: searchQuery.trim() },
+        search: {
+          page: 1,
+          limit: 20,
+          sortBy: "createdAt",
+          sortOrder: "desc",
+          search: searchQuery.trim(),
+        },
       });
     }
   };
 
   const navLinks = [
-    { to: "/products" as const, label: "All Products" },
-    { to: "/deals" as const, label: "Today's Deals" },
-    { to: "/products?sort=new" as const, label: "New Arrivals" },
-    { to: "/vendors" as const, label: "Top Vendors" },
-    { to: "/choice" as const, label: "GhorBazar Choice" },
+    {
+      to: "/products/all" as const,
+      label: "All Products",
+      search: {
+        page: 1,
+        limit: 20,
+        sortBy: "createdAt" as const,
+        sortOrder: "desc" as const,
+      },
+    },
+    {
+      to: "/products/all" as const,
+      label: "Today's Deals",
+      search: {
+        page: 1,
+        limit: 20,
+        sortBy: "createdAt" as const,
+        sortOrder: "desc" as const,
+        onSale: true,
+      },
+    },
+    {
+      to: "/products/all" as const,
+      label: "New Arrivals",
+      search: {
+        page: 1,
+        limit: 20,
+        sortBy: "createdAt" as const,
+        sortOrder: "desc" as const,
+      },
+    },
   ];
 
   return (
@@ -137,16 +181,25 @@ export default function Header() {
           <nav className="hidden lg:flex items-center gap-1">
             <button
               onClick={() => {
-                void navigate({ to: "/products", search: {} });
+                void navigate({
+                  to: "/products/all",
+                  search: {
+                    page: 1,
+                    limit: 20,
+                    sortBy: "createdAt" as const,
+                    sortOrder: "desc" as const,
+                  },
+                });
               }}
               className="text-sm font-medium text-white hover:text-[#1eb3e0] px-3 py-2 rounded-lg hover:bg-white/10 transition-all"
             >
               All Products
             </button>
-            {navLinks.slice(1).map(({ to, label }) => (
+            {navLinks.slice(1).map(({ to, label, search }) => (
               <Link
-                key={to}
+                key={label}
                 to={to}
+                search={search}
                 className="text-sm font-medium text-white hover:text-[#1eb3e0] px-3 py-2 rounded-lg hover:bg-white/10 transition-all"
               >
                 {label}
@@ -240,41 +293,49 @@ export default function Header() {
                     Browse Categories
                   </h3>
                   <div className="grid grid-cols-3 gap-6">
-                    {mockCategories.map((cat) => (
-                      <div key={cat.id}>
-                        <a
-                          href={`/products?categoryId=${cat.id}`}
-                          className="font-medium hover:text-primary transition-colors block"
-                          onClick={() => setShowCategories(false)}
-                        >
-                          {cat.name}
-                        </a>
-                        <ul className="mt-2 space-y-1">
-                          {cat.subcategories.slice(0, 5).map((sub, idx) => (
-                            <li key={sub}>
-                              <a
-                                href={`/products?categoryId=${cat.id}&subcategoryId=${idx}`}
-                                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                                onClick={() => setShowCategories(false)}
-                              >
-                                {sub}
-                              </a>
-                            </li>
-                          ))}
-                          {cat.subcategories.length > 5 && (
-                            <li>
-                              <a
-                                href={`/products?categoryId=${cat.id}`}
-                                className="text-sm text-primary hover:underline"
-                                onClick={() => setShowCategories(false)}
-                              >
-                                View all ({cat.subcategories.length})
-                              </a>
-                            </li>
-                          )}
-                        </ul>
-                      </div>
-                    ))}
+                    {categories?.map(
+                      (cat: {
+                        id: string;
+                        name: string;
+                        subcategories: { id: string; name: string }[];
+                      }) => (
+                        <div key={cat.id}>
+                          <a
+                            href={`/products?categoryId=${cat.id}`}
+                            className="font-medium hover:text-primary transition-colors block"
+                            onClick={() => setShowCategories(false)}
+                          >
+                            {cat.name}
+                          </a>
+                          <ul className="mt-2 space-y-1">
+                            {cat.subcategories
+                              .slice(0, 5)
+                              .map((sub: { id: string; name: string }) => (
+                                <li key={sub.id}>
+                                  <a
+                                    href={`/products?subcategoryId=${sub.id}`}
+                                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                                    onClick={() => setShowCategories(false)}
+                                  >
+                                    {sub.name}
+                                  </a>
+                                </li>
+                              ))}
+                            {cat.subcategories.length > 5 && (
+                              <li>
+                                <a
+                                  href={`/products?categoryId=${cat.id}`}
+                                  className="text-sm text-primary hover:underline"
+                                  onClick={() => setShowCategories(false)}
+                                >
+                                  View all ({cat.subcategories.length})
+                                </a>
+                              </li>
+                            )}
+                          </ul>
+                        </div>
+                      ),
+                    )}
                   </div>
                 </div>
               )}
@@ -306,17 +367,26 @@ export default function Header() {
             <nav className="flex flex-col gap-2">
               <button
                 onClick={() => {
-                  void navigate({ to: "/products", search: {} });
+                  void navigate({
+                    to: "/products/all",
+                    search: {
+                      page: 1,
+                      limit: 20,
+                      sortBy: "createdAt" as const,
+                      sortOrder: "desc" as const,
+                    },
+                  });
                   setMobileMenuOpen(false);
                 }}
                 className="px-4 py-2 text-sm font-medium text-white hover:bg-white/10 rounded-lg transition-colors text-left"
               >
                 All Products
               </button>
-              {navLinks.slice(1).map(({ to, label }) => (
+              {navLinks.slice(1).map(({ to, label, search }) => (
                 <Link
-                  key={to}
+                  key={label}
                   to={to}
+                  search={search}
                   className="px-4 py-2 text-sm font-medium text-white hover:bg-white/10 rounded-lg transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
@@ -339,36 +409,44 @@ export default function Header() {
 
               {showCategories && (
                 <div className="mt-2 space-y-4 px-4">
-                  {mockCategories.map((cat) => (
-                    <div key={cat.id}>
-                      <a
-                        href={`/products?categoryId=${cat.id}`}
-                        className="font-medium text-sm text-white hover:text-[#1eb3e0] transition-colors block py-1"
-                        onClick={() => {
-                          setShowCategories(false);
-                          setMobileMenuOpen(false);
-                        }}
-                      >
-                        {cat.name}
-                      </a>
-                      <ul className="mt-1 ml-3 space-y-1">
-                        {cat.subcategories.slice(0, 3).map((sub, idx) => (
-                          <li key={sub}>
-                            <a
-                              href={`/products?categoryId=${cat.id}&subcategoryId=${idx}`}
-                              className="text-xs text-white/70 hover:text-white transition-colors block py-0.5"
-                              onClick={() => {
-                                setShowCategories(false);
-                                setMobileMenuOpen(false);
-                              }}
-                            >
-                              {sub}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
+                  {categories?.map(
+                    (cat: {
+                      id: string;
+                      name: string;
+                      subcategories: { id: string; name: string }[];
+                    }) => (
+                      <div key={cat.id}>
+                        <a
+                          href={`/products?categoryId=${cat.id}`}
+                          className="font-medium text-sm text-white hover:text-[#1eb3e0] transition-colors block py-1"
+                          onClick={() => {
+                            setShowCategories(false);
+                            setMobileMenuOpen(false);
+                          }}
+                        >
+                          {cat.name}
+                        </a>
+                        <ul className="mt-1 ml-3 space-y-1">
+                          {cat.subcategories
+                            .slice(0, 3)
+                            .map((sub: { id: string; name: string }) => (
+                              <li key={sub.id}>
+                                <a
+                                  href={`/products?subcategoryId=${sub.id}`}
+                                  className="text-xs text-white/70 hover:text-white transition-colors block py-0.5"
+                                  onClick={() => {
+                                    setShowCategories(false);
+                                    setMobileMenuOpen(false);
+                                  }}
+                                >
+                                  {sub.name}
+                                </a>
+                              </li>
+                            ))}
+                        </ul>
+                      </div>
+                    ),
+                  )}
                 </div>
               )}
             </div>

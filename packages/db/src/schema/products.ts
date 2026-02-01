@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   pgTable,
   text,
@@ -113,6 +113,8 @@ export const product = pgTable(
       .notNull(),
     status: productStatusEnum("status").default("draft").notNull(),
     viewCount: integer("view_count").default(0).notNull(),
+    rating: decimal("rating", { precision: 3, scale: 2 }).default(sql`0.00`),
+    reviewCount: integer("review_count").default(0).notNull(),
     thumbnailUrl: text("thumbnail_url"), // Main product image
     // Shipping-related fields (optional)
     weight: decimal("weight", { precision: 10, scale: 2 }), // in kg
