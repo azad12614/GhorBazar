@@ -22,6 +22,9 @@ import { Route as VendorOnboardingRouteImport } from './routes/vendor/onboarding
 import { Route as VendorDashboardRouteImport } from './routes/vendor/dashboard'
 import { Route as ProductsAllRouteImport } from './routes/products/all'
 import { Route as ProductsProductSlugRouteImport } from './routes/products/$productSlug'
+import { Route as VendorProductsIndexRouteImport } from './routes/vendor/products/index'
+import { Route as VendorProductsAddRouteImport } from './routes/vendor/products/add'
+import { Route as VendorProductsProductIdEditRouteImport } from './routes/vendor/products/$productId/edit'
 
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
   id: '/verify-email',
@@ -88,6 +91,22 @@ const ProductsProductSlugRoute = ProductsProductSlugRouteImport.update({
   path: '/products/$productSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VendorProductsIndexRoute = VendorProductsIndexRouteImport.update({
+  id: '/vendor/products/',
+  path: '/vendor/products/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VendorProductsAddRoute = VendorProductsAddRouteImport.update({
+  id: '/vendor/products/add',
+  path: '/vendor/products/add',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VendorProductsProductIdEditRoute =
+  VendorProductsProductIdEditRouteImport.update({
+    id: '/vendor/products/$productId/edit',
+    path: '/vendor/products/$productId/edit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -103,6 +122,9 @@ export interface FileRoutesByFullPath {
   '/vendor/dashboard': typeof VendorDashboardRoute
   '/vendor/onboarding': typeof VendorOnboardingRoute
   '/products/': typeof ProductsIndexRoute
+  '/vendor/products/add': typeof VendorProductsAddRoute
+  '/vendor/products/': typeof VendorProductsIndexRoute
+  '/vendor/products/$productId/edit': typeof VendorProductsProductIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -118,6 +140,9 @@ export interface FileRoutesByTo {
   '/vendor/dashboard': typeof VendorDashboardRoute
   '/vendor/onboarding': typeof VendorOnboardingRoute
   '/products': typeof ProductsIndexRoute
+  '/vendor/products/add': typeof VendorProductsAddRoute
+  '/vendor/products': typeof VendorProductsIndexRoute
+  '/vendor/products/$productId/edit': typeof VendorProductsProductIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -134,6 +159,9 @@ export interface FileRoutesById {
   '/vendor/dashboard': typeof VendorDashboardRoute
   '/vendor/onboarding': typeof VendorOnboardingRoute
   '/products/': typeof ProductsIndexRoute
+  '/vendor/products/add': typeof VendorProductsAddRoute
+  '/vendor/products/': typeof VendorProductsIndexRoute
+  '/vendor/products/$productId/edit': typeof VendorProductsProductIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,6 +179,9 @@ export interface FileRouteTypes {
     | '/vendor/dashboard'
     | '/vendor/onboarding'
     | '/products/'
+    | '/vendor/products/add'
+    | '/vendor/products/'
+    | '/vendor/products/$productId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -166,6 +197,9 @@ export interface FileRouteTypes {
     | '/vendor/dashboard'
     | '/vendor/onboarding'
     | '/products'
+    | '/vendor/products/add'
+    | '/vendor/products'
+    | '/vendor/products/$productId/edit'
   id:
     | '__root__'
     | '/'
@@ -181,6 +215,9 @@ export interface FileRouteTypes {
     | '/vendor/dashboard'
     | '/vendor/onboarding'
     | '/products/'
+    | '/vendor/products/add'
+    | '/vendor/products/'
+    | '/vendor/products/$productId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -197,6 +234,9 @@ export interface RootRouteChildren {
   VendorDashboardRoute: typeof VendorDashboardRoute
   VendorOnboardingRoute: typeof VendorOnboardingRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
+  VendorProductsAddRoute: typeof VendorProductsAddRoute
+  VendorProductsIndexRoute: typeof VendorProductsIndexRoute
+  VendorProductsProductIdEditRoute: typeof VendorProductsProductIdEditRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -292,6 +332,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsProductSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vendor/products/': {
+      id: '/vendor/products/'
+      path: '/vendor/products'
+      fullPath: '/vendor/products/'
+      preLoaderRoute: typeof VendorProductsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vendor/products/add': {
+      id: '/vendor/products/add'
+      path: '/vendor/products/add'
+      fullPath: '/vendor/products/add'
+      preLoaderRoute: typeof VendorProductsAddRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vendor/products/$productId/edit': {
+      id: '/vendor/products/$productId/edit'
+      path: '/vendor/products/$productId/edit'
+      fullPath: '/vendor/products/$productId/edit'
+      preLoaderRoute: typeof VendorProductsProductIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -309,6 +370,9 @@ const rootRouteChildren: RootRouteChildren = {
   VendorDashboardRoute: VendorDashboardRoute,
   VendorOnboardingRoute: VendorOnboardingRoute,
   ProductsIndexRoute: ProductsIndexRoute,
+  VendorProductsAddRoute: VendorProductsAddRoute,
+  VendorProductsIndexRoute: VendorProductsIndexRoute,
+  VendorProductsProductIdEditRoute: VendorProductsProductIdEditRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

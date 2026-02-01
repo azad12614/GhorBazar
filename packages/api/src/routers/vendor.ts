@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 import {
@@ -10,7 +9,6 @@ import {
   getVendorProfileIdByUserId,
   updateVendorDocument,
   deleteVendorDocument,
-  updateVendorVerificationStatus,
 } from "@GhorBazar/db";
 import { auth, uploadFile, generateFilePath } from "@GhorBazar/auth";
 import {
@@ -191,13 +189,8 @@ export const vendorRouter = {
       }
 
       try {
-        // Validate file format
-        const validImageTypes = [
-          "image/jpeg",
-          "image/jpg",
-          "image/png",
-          "image/webp",
-        ];
+        // Validate file format - must match storage-service.ts allowlist for Vendor_Doc bucket
+        const validImageTypes = ["image/jpeg", "image/png"];
         const validDocTypes = ["application/pdf"];
         const validTypes = [...validImageTypes, ...validDocTypes];
 
@@ -216,14 +209,14 @@ export const vendorRouter = {
           });
         }
 
-        // Upload file to Supabase Storage (using vendor-documents subfolder)
+        // Upload file to Supabase Storage
         const filePath = generateFilePath(
           context.session.user.id,
           input.fileName,
         );
         const publicUrl = await uploadFile(
-          "GhorBazar_User",
-          `vendor-documents/${filePath}`,
+          "Vendor_Doc",
+          filePath,
           input.fileData,
           input.contentType,
         );
@@ -301,4 +294,468 @@ export const vendorRouter = {
 
       return { success: true };
     }),
+
+  // =====================================
+  // VENDOR PRODUCT MANAGEMENT ENDPOINTS
+  // =====================================
+
+  // Get categories with subcategories for product form
+  getCategories: protectedProcedure.handler(async ({ context }) => {
+    const userRole = context.session?.user?.role;
+    if (userRole !== "vendor") {
+      throw new ORPCError("FORBIDDEN");
+    }
+
+    const { getCategoriesWithSubcategories } = await import("@GhorBazar/db");
+    return await getCategoriesWithSubcategories();
+  }),
+
+  // Create a new product
+  createProduct: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().min(2).max(200),
+        categoryId: z.string(),
+        subcategoryId: z.string().optional(),
+        description: z.string().max(5000).optional(),
+        specifications: z.string().max(5000).optional(),
+        brand: z.string().max(100).optional(),
+        price: z.number().positive(),
+        salePrice: z.number().positive().optional(),
+        stockQuantity: z.number().int().min(0),
+        lowStockThreshold: z.number().int().min(0).optional(),
+        unitType: z
+          .enum([
+            "piece",
+            "bag",
+            "kg",
+            "gram",
+            "ton",
+            "sqft",
+            "cft",
+            "meter",
+            "liter",
+            "gallon",
+          ])
+          .optional(),
+        minimumOrderQuantity: z.number().int().min(1).optional(),
+        status: z.enum(["draft", "active", "inactive"]).optional(),
+        thumbnailUrl: z.string().url().optional(),
+        weight: z.number().positive().optional(),
+        length: z.number().positive().optional(),
+        width: z.number().positive().optional(),
+        height: z.number().positive().optional(),
+        images: z
+          .array(
+            z.object({
+              url: z.string().url(),
+              altText: z.string().optional(),
+              displayOrder: z.number().int().min(0),
+            }),
+          )
+          .max(5)
+          .optional(),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      const vendorId = context.session.user.id;
+
+      // Check vendor verification status
+      const vendorData = await getUserWithVendorProfile(vendorId);
+      if (vendorData?.vendorProfile?.verificationStatus !== "approved") {
+        throw new ORPCError("FORBIDDEN", {
+          message:
+            "Your vendor account must be verified before adding products",
+        });
+      }
+
+      // Check name uniqueness
+      const { isProductNameUnique, createProduct, addProductImages } =
+        await import("@GhorBazar/db");
+
+      const isUnique = await isProductNameUnique(vendorId, input.name);
+      if (!isUnique) {
+        throw new ORPCError("BAD_REQUEST", {
+          message:
+            "You already have a product with this name. Please use a different name.",
+        });
+      }
+
+      // Validate sale price
+      if (input.salePrice && input.salePrice >= input.price) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Sale price must be less than the regular price",
+        });
+      }
+
+      try {
+        // Create product
+        const newProduct = await createProduct({
+          vendorId,
+          name: input.name,
+          categoryId: input.categoryId,
+          subcategoryId: input.subcategoryId,
+          description: input.description,
+          specifications: input.specifications,
+          brand: input.brand,
+          price: input.price,
+          salePrice: input.salePrice,
+          stockQuantity: input.stockQuantity,
+          lowStockThreshold: input.lowStockThreshold,
+          unitType: input.unitType,
+          minimumOrderQuantity: input.minimumOrderQuantity,
+          status: input.status,
+          thumbnailUrl: input.thumbnailUrl,
+          weight: input.weight,
+          length: input.length,
+          width: input.width,
+          height: input.height,
+        });
+
+        // Add images if provided
+        if (input.images && input.images.length > 0) {
+          await addProductImages(newProduct.id, input.images);
+        }
+
+        return { success: true, product: newProduct };
+      } catch (error) {
+        console.error("Product creation error:", error);
+        throw new ORPCError("INTERNAL_SERVER_ERROR", {
+          message: "Failed to create product",
+        });
+      }
+    }),
+
+  // Upload product image to Supabase Storage
+  uploadProductImage: protectedProcedure
+    .input(
+      z.object({
+        fileData: z.string(), // Base64 encoded
+        fileName: z.string(),
+        contentType: z.string(),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      const vendorId = context.session.user.id;
+
+      // Validate image type
+      const validImageTypes = [
+        "image/jpeg",
+        "image/jpg",
+        "image/png",
+        "image/webp",
+      ];
+
+      if (!validImageTypes.includes(input.contentType)) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: `Invalid file type: ${input.contentType}. Only JPEG, PNG, and WebP images are allowed.`,
+        });
+      }
+
+      try {
+        // Generate unique file path
+        const filePath = `${vendorId}/${Date.now()}-${input.fileName}`;
+        const publicUrl = await uploadFile(
+          "Product_Img",
+          filePath,
+          input.fileData,
+          input.contentType,
+        );
+
+        return { success: true, url: publicUrl };
+      } catch (error) {
+        console.error("Image upload error:", error);
+        const errorMessage =
+          error instanceof Error ? error.message : "Unknown error";
+        throw new ORPCError("INTERNAL_SERVER_ERROR", {
+          message: `Image upload failed: ${errorMessage}`,
+        });
+      }
+    }),
+
+  // Get vendor's products with pagination
+  getProducts: protectedProcedure
+    .input(
+      z.object({
+        page: z.number().int().min(1).optional().default(1),
+        limit: z.number().int().min(1).max(100).optional().default(20),
+        status: z
+          .enum(["draft", "active", "inactive", "out_of_stock"])
+          .optional(),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      const { getVendorProducts } = await import("@GhorBazar/db");
+      return await getVendorProducts({
+        vendorId: context.session.user.id,
+        page: input.page,
+        limit: input.limit,
+        status: input.status,
+      });
+    }),
+
+  // Get single product by ID
+  getProduct: protectedProcedure
+    .input(z.object({ productId: z.string() }))
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      const { getVendorProductById } = await import("@GhorBazar/db");
+      const product = await getVendorProductById(
+        input.productId,
+        context.session.user.id,
+      );
+
+      if (!product) {
+        throw new ORPCError("NOT_FOUND", {
+          message: "Product not found",
+        });
+      }
+
+      return product;
+    }),
+
+  // Update a product
+  updateProduct: protectedProcedure
+    .input(
+      z.object({
+        productId: z.string(),
+        name: z.string().min(2).max(200).optional(),
+        categoryId: z.string().optional(),
+        subcategoryId: z.string().nullable().optional(),
+        description: z.string().max(5000).optional(),
+        specifications: z.string().max(5000).optional(),
+        brand: z.string().max(100).optional(),
+        price: z.number().positive().optional(),
+        salePrice: z.number().positive().nullable().optional(),
+        stockQuantity: z.number().int().min(0).optional(),
+        lowStockThreshold: z.number().int().min(0).optional(),
+        unitType: z
+          .enum([
+            "piece",
+            "bag",
+            "kg",
+            "gram",
+            "ton",
+            "sqft",
+            "cft",
+            "meter",
+            "liter",
+            "gallon",
+          ])
+          .optional(),
+        minimumOrderQuantity: z.number().int().min(1).optional(),
+        status: z.enum(["draft", "active", "inactive"]).optional(),
+        thumbnailUrl: z.string().url().optional(),
+        weight: z.number().positive().nullable().optional(),
+        length: z.number().positive().nullable().optional(),
+        width: z.number().positive().nullable().optional(),
+        height: z.number().positive().nullable().optional(),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      const vendorId = context.session.user.id;
+      const { productId, ...updateData } = input;
+
+      // Check name uniqueness if name is being updated
+      if (updateData.name) {
+        const { isProductNameUnique } = await import("@GhorBazar/db");
+        const isUnique = await isProductNameUnique(
+          vendorId,
+          updateData.name,
+          productId,
+        );
+        if (!isUnique) {
+          throw new ORPCError("BAD_REQUEST", {
+            message:
+              "You already have a product with this name. Please use a different name.",
+          });
+        }
+      }
+
+      // Validate sale price
+      if (
+        updateData.salePrice &&
+        updateData.price &&
+        updateData.salePrice >= updateData.price
+      ) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Sale price must be less than the regular price",
+        });
+      }
+
+      try {
+        const { updateProduct } = await import("@GhorBazar/db");
+        const updated = await updateProduct(productId, vendorId, updateData);
+
+        if (!updated) {
+          throw new ORPCError("NOT_FOUND", {
+            message:
+              "Product not found or you don't have permission to update it",
+          });
+        }
+
+        return { success: true, product: updated };
+      } catch (error) {
+        if (error instanceof ORPCError) throw error;
+        console.error("Product update error:", error);
+        throw new ORPCError("INTERNAL_SERVER_ERROR", {
+          message: "Failed to update product",
+        });
+      }
+    }),
+
+  // Delete a product
+  deleteProduct: protectedProcedure
+    .input(z.object({ productId: z.string() }))
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      try {
+        const { deleteProduct } = await import("@GhorBazar/db");
+        const deleted = await deleteProduct(
+          input.productId,
+          context.session.user.id,
+        );
+
+        if (!deleted) {
+          throw new ORPCError("NOT_FOUND", {
+            message:
+              "Product not found or you don't have permission to delete it",
+          });
+        }
+
+        return { success: true };
+      } catch (error) {
+        if (error instanceof ORPCError) throw error;
+        console.error("Product delete error:", error);
+        throw new ORPCError("INTERNAL_SERVER_ERROR", {
+          message: "Failed to delete product",
+        });
+      }
+    }),
+
+  // Add image to product
+  addProductImage: protectedProcedure
+    .input(
+      z.object({
+        productId: z.string(),
+        url: z.string().url(),
+        altText: z.string().optional(),
+        displayOrder: z.number().int().min(0).optional(),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      // Verify product belongs to vendor
+      const { getVendorProductById, addProductImage } =
+        await import("@GhorBazar/db");
+      const product = await getVendorProductById(
+        input.productId,
+        context.session.user.id,
+      );
+
+      if (!product) {
+        throw new ORPCError("NOT_FOUND", {
+          message: "Product not found",
+        });
+      }
+
+      // Check image limit (max 5)
+      if (product.images.length >= 5) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Maximum 5 images allowed per product",
+        });
+      }
+
+      const newImage = await addProductImage({
+        productId: input.productId,
+        url: input.url,
+        altText: input.altText,
+        displayOrder: input.displayOrder ?? product.images.length,
+      });
+
+      return { success: true, image: newImage };
+    }),
+
+  // Delete product image
+  deleteProductImage: protectedProcedure
+    .input(
+      z.object({
+        productId: z.string(),
+        imageId: z.string(),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      // Verify product belongs to vendor
+      const { getVendorProductById, deleteProductImage } =
+        await import("@GhorBazar/db");
+      const product = await getVendorProductById(
+        input.productId,
+        context.session.user.id,
+      );
+
+      if (!product) {
+        throw new ORPCError("NOT_FOUND", {
+          message: "Product not found",
+        });
+      }
+
+      const deleted = await deleteProductImage(input.imageId, input.productId);
+
+      if (!deleted) {
+        throw new ORPCError("NOT_FOUND", {
+          message: "Image not found",
+        });
+      }
+
+      return { success: true };
+    }),
+
+  // Get vendor product count (for dashboard)
+  getProductCount: protectedProcedure.handler(async ({ context }) => {
+    const userRole = context.session?.user?.role;
+    if (userRole !== "vendor") {
+      throw new ORPCError("FORBIDDEN");
+    }
+
+    const { getVendorProductCount } = await import("@GhorBazar/db");
+    const count = await getVendorProductCount(context.session.user.id);
+    return { count };
+  }),
 };

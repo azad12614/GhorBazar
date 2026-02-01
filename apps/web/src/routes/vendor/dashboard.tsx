@@ -34,6 +34,13 @@ function VendorDashboard() {
     },
   });
 
+  const { data: productCount } = useQuery({
+    queryKey: ["vendor", "productCount"],
+    queryFn: async () => {
+      return await client.vendor.getProductCount();
+    },
+  });
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-soft">
@@ -174,11 +181,22 @@ function VendorDashboard() {
               <CardDescription className="text-xs uppercase tracking-wider">
                 Total Products
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">0</CardTitle>
+              <CardTitle className="text-3xl font-bold">
+                {productCount?.count ?? 0}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-xs text-muted-foreground">
-                No products listed yet
+                {productCount?.count && productCount.count > 0 ? (
+                  <Link
+                    to="/vendor/products"
+                    className="text-primary hover:underline"
+                  >
+                    View all products →
+                  </Link>
+                ) : (
+                  "No products listed yet"
+                )}
               </p>
             </CardContent>
           </Card>
@@ -240,42 +258,54 @@ function VendorDashboard() {
                     ? "Your account must be verified before you can add products"
                     : "Add a new product"
                 }
+                asChild={isVerified}
               >
-                <svg
-                  className="h-6 w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
+                <Link
+                  to={isVerified ? "/vendor/products/add" : "#"}
+                  className="w-auto flex flex-col text-center items-center gap-2"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 4v16m8-8H4"
-                  />
-                </svg>
-                <span>Add New Product</span>
+                  <svg
+                    className="h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 4v16m8-8H4"
+                    />
+                  </svg>
+                  <span>Add New Product</span>
+                </Link>
               </Button>
 
               <Button
                 className="h-auto py-4 flex flex-col items-center gap-2"
                 variant="outline"
-                disabled
+                disabled={!isVerified}
+                asChild={isVerified}
               >
-                <svg
-                  className="h-6 w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
+                <Link
+                  to={isVerified ? "/vendor/products" : "#"}
+                  className="w-auto flex flex-col text-center items-center  gap-2"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                  />
-                </svg>
-                <span>View Orders</span>
+                  <svg
+                    className="h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                    />
+                  </svg>
+                  <span>View Products</span>
+                </Link>
               </Button>
 
               <Button
