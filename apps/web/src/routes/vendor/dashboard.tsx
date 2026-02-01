@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { requireVendor } from "@/lib/auth-guards";

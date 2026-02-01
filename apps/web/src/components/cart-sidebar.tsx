@@ -28,40 +28,43 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
 
   const loadCart = () => {
     try {
-      const cart = localStorage.getItem('cart');
-      const items = cart ? JSON.parse(cart) : [];
+      const cart = localStorage.getItem("cart");
+      const items: CartItem[] = cart ? (JSON.parse(cart) as CartItem[]) : [];
       setCartItems(items);
     } catch (error) {
-      console.error('Error loading cart:', error);
+      console.error("Error loading cart:", error);
       setCartItems([]);
     }
   };
 
   const updateQuantity = (itemId: string, newQuantity: number) => {
     if (newQuantity < 1) return;
-    
-    const updatedItems = cartItems.map(item =>
-      item.id === itemId ? { ...item, quantity: newQuantity } : item
+
+    const updatedItems = cartItems.map((item) =>
+      item.id === itemId ? { ...item, quantity: newQuantity } : item,
     );
     setCartItems(updatedItems);
-    localStorage.setItem('cart', JSON.stringify(updatedItems));
-    window.dispatchEvent(new Event('cartUpdated'));
+    localStorage.setItem("cart", JSON.stringify(updatedItems));
+    window.dispatchEvent(new Event("cartUpdated"));
   };
 
   const removeItem = (itemId: string) => {
-    const updatedItems = cartItems.filter(item => item.id !== itemId);
+    const updatedItems = cartItems.filter((item) => item.id !== itemId);
     setCartItems(updatedItems);
-    localStorage.setItem('cart', JSON.stringify(updatedItems));
-    window.dispatchEvent(new Event('cartUpdated'));
+    localStorage.setItem("cart", JSON.stringify(updatedItems));
+    window.dispatchEvent(new Event("cartUpdated"));
   };
 
   const clearCart = () => {
     setCartItems([]);
-    localStorage.removeItem('cart');
-    window.dispatchEvent(new Event('cartUpdated'));
+    localStorage.removeItem("cart");
+    window.dispatchEvent(new Event("cartUpdated"));
   };
 
-  const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const subtotal = cartItems.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0,
+  );
   const shipping = subtotal > 0 ? (subtotal >= 5000 ? 0 : 100) : 0;
   const total = subtotal + shipping;
 
@@ -78,7 +81,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
       {/* Sidebar */}
       <div
         className={`fixed top-0 right-0 h-full bg-white dark:bg-[#1a2a3d] z-50 shadow-2xl transition-transform duration-300 ease-in-out ${
-          isOpen ? 'translate-x-0' : 'translate-x-full'
+          isOpen ? "translate-x-0" : "translate-x-full"
         } w-full sm:w-[480px] md:w-[520px] lg:w-[560px] flex flex-col`}
       >
         {/* Header */}
@@ -87,7 +90,9 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
             <ShoppingBag className="w-5 h-5" />
             <div>
               <h2 className="text-lg font-semibold">Shopping Cart</h2>
-              <p className="text-sm text-white/70">{cartItems.length} {cartItems.length === 1 ? 'item' : 'items'}</p>
+              <p className="text-sm text-white/70">
+                {cartItems.length} {cartItems.length === 1 ? "item" : "items"}
+              </p>
             </div>
           </div>
           <Button
@@ -107,8 +112,12 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
               <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
                 <ShoppingBag className="w-10 h-10 text-gray-400" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Your cart is empty</h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">Add items to get started</p>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                Your cart is empty
+              </h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+                Add items to get started
+              </p>
               <Button
                 onClick={onClose}
                 className="bg-[#1e5a96] hover:bg-[#1e5a96]/90 text-white"
@@ -158,7 +167,9 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          onClick={() =>
+                            updateQuantity(item.id, item.quantity - 1)
+                          }
                           disabled={item.quantity <= 1}
                           className="h-8 w-8 text-gray-600 dark:text-gray-300 hover:text-[#1e5a96] dark:hover:text-[#1eb3e0] disabled:opacity-50"
                         >
@@ -170,7 +181,9 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          onClick={() =>
+                            updateQuantity(item.id, item.quantity + 1)
+                          }
                           className="h-8 w-8 text-gray-600 dark:text-gray-300 hover:text-[#1e5a96] dark:hover:text-[#1eb3e0]"
                         >
                           <Plus className="w-3 h-3" />
@@ -218,18 +231,27 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
               </div>
               <div className="flex justify-between text-gray-600 dark:text-gray-400">
                 <span>Shipping</span>
-                <span className={shipping === 0 ? "text-green-600 dark:text-green-400 font-medium" : ""}>
-                  {shipping === 0 ? 'FREE' : `৳${shipping}`}
+                <span
+                  className={
+                    shipping === 0
+                      ? "text-green-600 dark:text-green-400 font-medium"
+                      : ""
+                  }
+                >
+                  {shipping === 0 ? "FREE" : `৳${shipping}`}
                 </span>
               </div>
               {subtotal > 0 && subtotal < 5000 && (
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Add ৳{(5000 - subtotal).toLocaleString()} more for free shipping
+                  Add ৳{(5000 - subtotal).toLocaleString()} more for free
+                  shipping
                 </p>
               )}
               <div className="flex justify-between text-base font-semibold text-gray-900 dark:text-white pt-2 border-t border-gray-300 dark:border-gray-600">
                 <span>Total</span>
-                <span className="text-[#1e5a96] dark:text-[#1eb3e0]">৳{total.toLocaleString()}</span>
+                <span className="text-[#1e5a96] dark:text-[#1eb3e0]">
+                  ৳{total.toLocaleString()}
+                </span>
               </div>
             </div>
 
@@ -237,7 +259,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
               className="w-full bg-[#1e5a96] hover:bg-[#1e5a96]/90 text-white h-11 text-base font-semibold"
               onClick={() => {
                 // Handle checkout
-                window.location.href = '/checkout';
+                window.location.href = "/checkout";
               }}
             >
               Proceed to Checkout

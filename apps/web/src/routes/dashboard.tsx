@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 
 import { requireBuyer } from "@/lib/auth-guards";
+import { client } from "@/utils/orpc";
 
 export const Route = createFileRoute("/dashboard")({
   component: RouteComponent,
@@ -12,6 +14,22 @@ export const Route = createFileRoute("/dashboard")({
 
 function RouteComponent() {
   const { session } = Route.useRouteContext();
+
+  const { data: profile, isLoading } = useQuery({
+    queryKey: ["buyer", "profile"],
+    queryFn: async () => {
+      return await client.buyer.getProfile();
+    },
+  });
+
+  if (isLoading) {
+    return <div className="container mx-auto p-6">Loading profile...</div>;
+  }
+
+  // Display profile data (or fallback to session if profile missing)
+  const displayName = profile?.name ?? session?.user.name;
+  const displayEmail = profile?.email ?? session?.user.email;
+  const phoneNumber = profile?.buyerProfile?.phoneNumber;
 
   return (
     <div className="container mx-auto p-6 max-w-2xl">
@@ -32,14 +50,22 @@ function RouteComponent() {
             <p className="text-sm font-medium text-muted-foreground mb-1">
               Name
             </p>
-            <p className="text-lg text-foreground">{session?.user.name}</p>
+            <p className="text-lg text-foreground">{displayName}</p>
           </div>
           <div>
             <p className="text-sm font-medium text-muted-foreground mb-1">
               Email
             </p>
-            <p className="text-lg text-foreground">{session?.user.email}</p>
+            <p className="text-lg text-foreground">{displayEmail}</p>
           </div>
+          {phoneNumber && (
+            <div>
+              <p className="text-sm font-medium text-muted-foreground mb-1">
+                Phone
+              </p>
+              <p className="text-lg text-foreground">{phoneNumber}</p>
+            </div>
+          )}
           <div>
             <p className="text-sm font-medium text-muted-foreground mb-1">
               Role

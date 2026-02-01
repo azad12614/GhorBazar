@@ -1,4 +1,3 @@
- 
 import { db } from "../index";
 import { user, vendorProfile } from "../schema/auth";
 import { eq } from "drizzle-orm";

@@ -2,23 +2,19 @@ import { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { mockBanners } from "./mock-data-construction";
 
 export function HeroCarousel() {
   const banners = mockBanners.hero;
 
-  const [emblaRef, emblaApi] = useEmblaCarousel(
-    { loop: true, duration: 20 },
-    [
-      Autoplay({
-        delay: 5000,
-        stopOnInteraction: false,
-        stopOnMouseEnter: true,
-      }),
-    ],
-  );
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, duration: 20 }, [
+    Autoplay({
+      delay: 5000,
+      stopOnInteraction: false,
+      stopOnMouseEnter: true,
+    }),
+  ]);
 
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
@@ -86,7 +82,7 @@ export function HeroCarousel() {
                         href={banner.linkUrl || "/products"}
                         className="inline-block"
                       >
-                        <Button 
+                        <Button
                           size="default"
                           variant="outline"
                           className="mt-2 md:mt-3 bg-white text-foreground hover:bg-white/90 border-0 gap-2 text-sm md:text-base font-semibold"

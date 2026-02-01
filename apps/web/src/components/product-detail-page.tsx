@@ -35,7 +35,7 @@ interface ProductDetailPageProps {
     businessName: string;
     verificationStatus: string;
   };
-  relatedProducts?: Array<{
+  relatedProducts?: {
     id: string;
     name: string;
     slug: string;
@@ -44,17 +44,25 @@ interface ProductDetailPageProps {
     salePrice: string | null;
     stockQuantity: number;
     brand: string | null;
-  }>;
+  }[];
 }
 
-export function ProductDetailPage({ product, relatedProducts = [] }: ProductDetailPageProps) {
+export function ProductDetailPage({
+  product,
+  relatedProducts = [],
+}: ProductDetailPageProps) {
   const [quantity, setQuantity] = useState(product.minimumOrderQuantity || 1);
   const [isWishlisted, setIsWishlisted] = useState(false);
 
   const effectivePrice = product.salePrice || product.price;
-  const hasDiscount = !!product.salePrice && product.salePrice !== product.price;
+  const hasDiscount =
+    !!product.salePrice && product.salePrice !== product.price;
   const discountPercentage = hasDiscount
-    ? Math.round(((parseFloat(product.price) - parseFloat(effectivePrice)) / parseFloat(product.price)) * 100)
+    ? Math.round(
+        ((parseFloat(product.price) - parseFloat(effectivePrice)) /
+          parseFloat(product.price)) *
+          100,
+      )
     : 0;
 
   const isOutOfStock = product.stockQuantity === 0;
@@ -63,6 +71,14 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
   const formatPrice = (price: string) => {
     return parseInt(price).toLocaleString("en-BD");
   };
+
+  interface CartItem {
+    id: string;
+    name: string;
+    imageUrl: string | null;
+    price: string;
+    quantity: number;
+  }
 
   // Handle add to cart
   const handleAddToCart = () => {
@@ -76,8 +92,10 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
       return;
     }
 
-    const cart = JSON.parse(localStorage.getItem("cart") || "[]");
-    const existingItem = cart.find((item: any) => item.id === product.id);
+    const cart: CartItem[] = JSON.parse(
+      localStorage.getItem("cart") ?? "[]",
+    ) as CartItem[];
+    const existingItem = cart.find((item) => item.id === product.id);
 
     if (existingItem) {
       existingItem.quantity += quantity;
@@ -110,19 +128,19 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
   };
 
   // Handle share
-  const handleShare = async () => {
+  const handleShare = () => {
     if (navigator.share) {
-      try {
-        await navigator.share({
+      void navigator
+        .share({
           title: product.name,
           text: `Check out ${product.name} on GhorBazar`,
           url: window.location.href,
+        })
+        .catch((err: unknown) => {
+          console.error("Error sharing:", err);
         });
-      } catch (err) {
-        console.error("Error sharing:", err);
-      }
     } else {
-      navigator.clipboard.writeText(window.location.href);
+      void navigator.clipboard.writeText(window.location.href);
       toast.success("Link copied to clipboard!");
     }
   };
@@ -133,9 +151,17 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
         {/* Breadcrumb */}
         <Breadcrumb
           items={[
-            { label: product.categoryName, href: `/category/${product.categorySlug}` },
+            {
+              label: product.categoryName,
+              href: `/category/${product.categorySlug}`,
+            },
             ...(product.subcategoryName
-              ? [{ label: product.subcategoryName, href: `/category/${product.categorySlug}/${product.subcategorySlug}` }]
+              ? [
+                  {
+                    label: product.subcategoryName,
+                    href: `/category/${product.categorySlug}/${product.subcategorySlug}`,
+                  },
+                ]
               : []),
             { label: product.name },
           ]}
@@ -195,8 +221,13 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
             <div className="space-y-2">
               {product.brand && (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Brand</span>
-                  <Badge variant="secondary" className="text-sm font-bold px-3 py-1">
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Brand
+                  </span>
+                  <Badge
+                    variant="secondary"
+                    className="text-sm font-bold px-3 py-1"
+                  >
                     {product.brand}
                   </Badge>
                 </div>
@@ -224,15 +255,26 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
                     </div>
                     {hasDiscount && (
                       <Badge className="bg-linear-to-r from-green-500 to-emerald-500 text-white border-0 px-2.5 py-1 text-xs font-bold">
-                        Save ৳{formatPrice((parseFloat(product.price) - parseFloat(effectivePrice)).toString())}
+                        Save ৳
+                        {formatPrice(
+                          (
+                            parseFloat(product.price) -
+                            parseFloat(effectivePrice)
+                          ).toString(),
+                        )}
                       </Badge>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">per {product.unitType}</p>
-                  
+                  <p className="text-xs text-muted-foreground mt-1">
+                    per {product.unitType}
+                  </p>
+
                   {/* Stock Status */}
                   <div className="mt-3">
-                    <StockBadge stockQuantity={product.stockQuantity} className="w-fit text-sm" />
+                    <StockBadge
+                      stockQuantity={product.stockQuantity}
+                      className="w-fit text-sm"
+                    />
                   </div>
                 </div>
 
@@ -252,7 +294,8 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
                   />
                   {product.minimumOrderQuantity > 1 && (
                     <p className="text-xs text-muted-foreground flex items-center gap-1">
-                      <span>ℹ️</span> Minimum order: {product.minimumOrderQuantity} {product.unitType}(s)
+                      <span>ℹ️</span> Minimum order:{" "}
+                      {product.minimumOrderQuantity} {product.unitType}(s)
                     </p>
                   )}
                 </div>
@@ -302,7 +345,11 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
                     </div>
                   </div>
                   <a href={`#/vendor-shop/${product.vendorId}`}>
-                    <Button variant="outline" size="sm" className="font-semibold hover:bg-primary hover:text-primary-foreground transition-all shrink-0">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="font-semibold hover:bg-primary hover:text-primary-foreground transition-all shrink-0"
+                    >
                       Visit Shop
                     </Button>
                   </a>
@@ -323,7 +370,9 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
                     <div className="p-2 bg-primary/10 rounded-lg">
                       <span className="text-2xl">📝</span>
                     </div>
-                    <h2 className="text-2xl md:text-3xl font-black">Description</h2>
+                    <h2 className="text-2xl md:text-3xl font-black">
+                      Description
+                    </h2>
                   </div>
                   <div className="text-sm md:text-base text-foreground/80 whitespace-pre-wrap leading-relaxed">
                     {product.description}
@@ -340,7 +389,9 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
                     <div className="p-2 bg-primary/10 rounded-lg">
                       <span className="text-2xl">⚙️</span>
                     </div>
-                    <h2 className="text-2xl md:text-3xl font-black">Specifications</h2>
+                    <h2 className="text-2xl md:text-3xl font-black">
+                      Specifications
+                    </h2>
                   </div>
                   <div className="text-sm md:text-base text-foreground/80 whitespace-pre-wrap leading-relaxed bg-muted/30 p-4 rounded-xl border">
                     {product.specifications}
@@ -356,7 +407,9 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
               <CardContent className="p-5 md:p-6 space-y-4">
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">🚚</span>
-                  <h3 className="font-bold text-base md:text-lg">Delivery Information</h3>
+                  <h3 className="font-bold text-base md:text-lg">
+                    Delivery Information
+                  </h3>
                 </div>
                 <div className="space-y-3 text-sm">
                   <div className="flex justify-between items-center p-3 bg-background/50 rounded-lg border">
@@ -364,7 +417,9 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
                     <span className="font-bold text-green-600">2-5 days</span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-background/50 rounded-lg border">
-                    <span className="text-muted-foreground">Cash on Delivery</span>
+                    <span className="text-muted-foreground">
+                      Cash on Delivery
+                    </span>
                     <Badge className="bg-linear-to-r from-green-500 to-emerald-500 text-white border-0">
                       ✓ Available
                     </Badge>
@@ -377,10 +432,16 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
               <CardContent className="p-5 md:p-6 space-y-4">
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">🔄</span>
-                  <h3 className="font-bold text-base md:text-lg">Return Policy</h3>
+                  <h3 className="font-bold text-base md:text-lg">
+                    Return Policy
+                  </h3>
                 </div>
                 <p className="text-sm text-foreground/70 p-3 bg-background/50 rounded-lg border leading-relaxed">
-                  <strong className="text-blue-600 dark:text-blue-400">7 days</strong> easy return policy. Product must be in original condition with all packaging.
+                  <strong className="text-blue-600 dark:text-blue-400">
+                    7 days
+                  </strong>{" "}
+                  easy return policy. Product must be in original condition with
+                  all packaging.
                 </p>
               </CardContent>
             </Card>
@@ -394,7 +455,9 @@ export function ProductDetailPage({ product, relatedProducts = [] }: ProductDeta
               <div className="p-2 bg-primary/10 rounded-lg">
                 <span className="text-2xl">✨</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-black">You May Also Like</h2>
+              <h2 className="text-3xl md:text-4xl font-black">
+                You May Also Like
+              </h2>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5">
               {relatedProducts.map((relatedProduct) => (

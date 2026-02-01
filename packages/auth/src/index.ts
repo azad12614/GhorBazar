@@ -1,4 +1,3 @@
- 
 import { db } from "@GhorBazar/db";
 import * as schema from "@GhorBazar/db/schema/auth";
 import { env } from "@GhorBazar/env/server";
@@ -24,8 +23,7 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: false,
-    sendVerificationOnSignUp: false, // We'll handle OTP verification manually
+    requireEmailVerification: false, // We'll handle OTP verification manually
   },
   socialProviders: {
     google: {
@@ -47,6 +45,70 @@ export const auth = betterAuth({
       sameSite: "none",
       secure: true,
       httpOnly: true,
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          // Enforce one email per user across all authentication methods
+          // This hook is called before any user creation (email/password or OAuth)
+          if (user.email) {
+            const existingUser = await db.query.user.findFirst({
+              where: (users: any, { eq }: any) => eq(users.email, user.email),
+            });
+
+            if (existingUser) {
+              throw new Error(
+                `An account with email ${user.email} already exists. Each email can only be registered once. Please sign in with your existing account.`,
+              );
+            }
+          }
+          return { data: user };
+        },
+      },
+    },
+    account: {
+      create: {
+        before: async (account) => {
+          // Additional check for OAuth accounts trying to link to existing email
+          if (account.accountId) {
+            // This is an OAuth account
+            const user = await db.query.user.findFirst({
+              where: (users: any, { eq }: any) => eq(users.id, account.userId),
+            });
+
+            if (user?.email) {
+              // Check if this email is already used with a different auth method
+              const existingAccounts = await db.query.account.findMany({
+                where: (accounts: any, { eq }: any) =>
+                  eq(accounts.userId, user.id),
+              });
+
+              // If user already has an email/password account, don't allow OAuth
+              // If user already has OAuth, don't allow another OAuth with same email
+              if (existingAccounts.length > 0) {
+                const hasCredential = existingAccounts.some(
+                  (acc: any) => acc.providerId === "credential",
+                );
+                const hasOAuth = existingAccounts.some(
+                  (acc: any) => acc.providerId !== "credential",
+                );
+
+                if (
+                  (hasCredential && account.providerId !== "credential") ||
+                  (hasOAuth && account.providerId === "credential")
+                ) {
+                  throw new Error(
+                    `This email is already registered using a different sign-in method. Please use your existing sign-in method.`,
+                  );
+                }
+              }
+            }
+          }
+          return { data: account };
+        },
+      },
     },
   },
   plugins: [],

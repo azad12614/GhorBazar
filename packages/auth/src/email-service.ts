@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access */
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 import { env } from "@GhorBazar/env/server";

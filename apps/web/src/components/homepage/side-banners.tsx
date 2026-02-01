@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { ArrowRight, Zap, TrendingUp, Star } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -27,13 +26,15 @@ export function SideBanners() {
               <div className="flex justify-between items-start">
                 <div className="flex items-center gap-1.5 text-accent-foreground text-xs font-medium">
                   <Zap className="h-3 w-3 md:h-3.5 md:w-3.5" />
-                  <span className="hidden sm:inline">{topBannerData.label}</span>
+                  <span className="hidden sm:inline">
+                    {topBannerData.label}
+                  </span>
                 </div>
                 <span className="px-1.5 md:px-2 py-0.5 bg-accent text-accent-foreground text-[10px] md:text-xs font-bold rounded">
                   {topBannerData.badge}
                 </span>
               </div>
-              
+
               {/* Content */}
               <div className="space-y-1 md:space-y-2">
                 <h3 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-white line-clamp-2">
@@ -72,9 +73,11 @@ export function SideBanners() {
               {/* Badge */}
               <div className="flex items-center gap-1.5 text-primary-foreground text-xs font-medium">
                 <TrendingUp className="h-3 w-3 md:h-3.5 md:w-3.5" />
-                <span className="hidden sm:inline">{bottomBannerData.label}</span>
+                <span className="hidden sm:inline">
+                  {bottomBannerData.label}
+                </span>
               </div>
-              
+
               {/* Content */}
               <div className="space-y-1 md:space-y-2">
                 <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white line-clamp-2">
@@ -82,7 +85,9 @@ export function SideBanners() {
                 </h3>
                 <div className="flex items-center gap-1 text-xs md:text-sm text-white/90">
                   <Star className="h-3 w-3 md:h-3.5 md:w-3.5 fill-secondary text-secondary" />
-                  <span className="line-clamp-1">{bottomBannerData.subtitle}</span>
+                  <span className="line-clamp-1">
+                    {bottomBannerData.subtitle}
+                  </span>
                 </div>
                 <Button
                   size="sm"

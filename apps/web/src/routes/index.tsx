@@ -1,71 +1,3 @@
-/* eslint-disable @typescript-eslint/only-throw-error */
-// import { createFileRoute, redirect } from "@tanstack/react-router";
-// import { authClient } from "@/lib/auth-client";
-// import {
-//   FeaturedProducts,
-//   NewArrivals,
-//   Footer,
-//   HeroCarousel,
-//   SideBanners,
-//   CategoryShowcase,
-// } from "@/components/homepage";
-
-// export const Route = createFileRoute("/")({
-//   component: HomeComponent,
-// });
-
-// function HomeComponent() {
-//   return (
-//     <div className="min-h-screen flex flex-col bg-background">
-//       {/* Hero Section */}
-//       <section className="py-3 md:py-4 lg:py-6 xl:py-8">
-//         <div className="container max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6">
-//           {/* Hero Carousel and Side Banners */}
-//           {/* <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4 lg:gap-5"> */}
-//           <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-5">
-//             <div className="md:col-span-2 lg:col-span-3">
-//               <HeroCarousel />
-//             </div>
-//             <div className="md:col-span-1 space-y-2 md:space-y-3 lg:space-y-4">
-//               <SideBanners />
-//             </div>
-//           </div>
-//         </div>
-//       </section>
-
-//       {/* Category Showcase */}
-//       <CategoryShowcase />
-
-//       {/* Main Content */}
-//       <main className="flex-1">
-//         {/* Today's Deals */}
-//         <FeaturedProducts
-//           type="deal"
-//           title="Today's Deals"
-//           showCountdown={true}
-//         />
-
-//         {/* Featured Products */}
-//         <FeaturedProducts
-//           type="featured"
-//           title="Featured Products"
-//         />
-
-//         {/* New Arrivals */}
-//         <NewArrivals />
-
-//         {/* Popular Products */}
-//         <FeaturedProducts
-//           type="popular"
-//           title="Popular Products"
-//         />
-//       </main>
-
-//       {/* Footer */}
-//       <Footer />
-//     </div>
-//   );
-// }
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -86,8 +18,17 @@ export const Route = createFileRoute("/")({
       const { data: session } = await authClient.getSession();
 
       if (session?.user) {
-        // Redirect based on role
+        // Override localStorage pendingRole with DB role if user already has a role assigned
+        // This handles OAuth callback when user email already exists in DB with a role
         const userRole = session.user.role;
+        if (userRole) {
+          const pendingRole = localStorage.getItem("pendingRole");
+          if (pendingRole && pendingRole !== userRole) {
+            localStorage.setItem("pendingRole", userRole);
+          }
+        }
+
+        // Redirect based on role
         if (userRole === "vendor") {
           throw redirect({ to: "/vendor/dashboard" });
         } else if (userRole === "buyer") {

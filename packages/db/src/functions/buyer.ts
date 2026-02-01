@@ -2,6 +2,17 @@ import { eq, and, desc } from "drizzle-orm";
 import { db } from "../index";
 import { user, buyerProfile, buyerAddress } from "../schema/auth";
 
+export async function createBuyerProfile({ userId }: { userId: string }) {
+  return await db
+    .insert(buyerProfile)
+    .values({
+      id: crypto.randomUUID(),
+      userId,
+      // phoneNumber, dateOfBirth, profilePicture are nullable - user fills via settings
+    })
+    .returning();
+}
+
 export async function updateBuyerProfile(
   userId: string,
   data: {

@@ -12,7 +12,6 @@ export const Route = createFileRoute("/settings")({
   },
   loader: ({ context }) => {
     if (!context.session) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw redirect({ to: "/login" });
     }
   },

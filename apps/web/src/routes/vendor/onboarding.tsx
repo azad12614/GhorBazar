@@ -1,4 +1,3 @@
- 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
@@ -22,6 +21,25 @@ function VendorOnboarding() {
   const { data: session } = authClient.useSession();
   const [currentStep, setCurrentStep] = useState<OnboardingStep>("basic");
   const [existingProfile, setExistingProfile] = useState<boolean>(false);
+
+  // Override localStorage pendingRole with DB role if user already has a role assigned
+  // This handles OAuth callback when user email already exists in DB with a role
+  useEffect(() => {
+    const userRole = session?.user?.role;
+    if (userRole) {
+      const pendingRole = localStorage.getItem("pendingRole");
+      if (pendingRole && pendingRole !== userRole) {
+        localStorage.setItem("pendingRole", userRole);
+      }
+
+      // CRITICAL: Redirect non-vendors who landed here via OAuth callback
+      // This prevents buyers from accessing vendor onboarding page
+      if (userRole !== "vendor") {
+        toast.info("Redirecting to your dashboard...");
+        void navigate({ to: "/dashboard" });
+      }
+    }
+  }, [session?.user?.role, navigate]);
 
   // Check if vendor already has a profile
   useEffect(() => {

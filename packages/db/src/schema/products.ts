@@ -1,4 +1,3 @@
- 
 import { relations } from "drizzle-orm";
 import {
   pgTable,
@@ -149,7 +148,7 @@ export const productImage = pgTable(
 ).enableRLS();
 
 // Relations
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call */
+
 export const categoryRelations = relations(category, ({ many }: any) => ({
   subcategories: many(subcategory),
   products: many(product),
@@ -191,4 +190,3 @@ export const productImageRelations = relations(
     }),
   }),
 );
-/* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call */

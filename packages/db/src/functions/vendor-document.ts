@@ -2,12 +2,6 @@ import { db, eq, and } from "../index";
 import { vendorDocument } from "../schema/admin";
 import { vendorProfile } from "../schema/auth";
 
- 
- 
- 
- 
- 
-
 export async function createVendorDocument({
   vendorProfileId,
   documentType,

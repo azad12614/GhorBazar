@@ -6,7 +6,7 @@ import { useNavigate, useRouterState } from "@tanstack/react-router";
 export function SearchBar() {
   const navigate = useNavigate();
   const routerState = useRouterState();
-  
+
   // Get search param from URL
   const getSearchParam = () => {
     if (typeof window !== "undefined") {
@@ -15,7 +15,7 @@ export function SearchBar() {
     }
     return "";
   };
-  
+
   const [query, setQuery] = useState(getSearchParam());
 
   // Sync with URL changes whenever the router state changes

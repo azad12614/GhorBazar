@@ -1,6 +1,13 @@
 import { useState, useMemo, useEffect } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { Search, SlidersHorizontal, Grid, List, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Search,
+  SlidersHorizontal,
+  Grid,
+  List,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ProductCard } from "./product-card";
@@ -20,21 +27,23 @@ interface FilterState {
 
 export function AllProductsPage() {
   const navigate = useNavigate({ from: "/products/all" });
-  const searchParams = useSearch({ from: "/products/all" }) as any;
-  
+  const searchParams = useSearch({ from: "/products/all" });
+
   const [showFilters, setShowFilters] = useState(false);
-  const [searchQuery, setSearchQuery] = useState(searchParams?.search || "");
-  const [debouncedSearch, setDebouncedSearch] = useState(searchParams?.search || "");
+  const initialSearch = searchParams?.search ?? "";
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
-    const saved = localStorage.getItem('recentSearches');
-    return saved ? JSON.parse(saved) : [];
+    const saved = localStorage.getItem("recentSearches");
+    return saved ? (JSON.parse(saved) as string[]) : [];
   });
 
   // Sync search query with URL params
   useEffect(() => {
-    setSearchQuery(searchParams?.search || "");
-    setDebouncedSearch(searchParams?.search || "");
+    const search = searchParams?.search ?? "";
+    setSearchQuery(search);
+    setDebouncedSearch(search);
   }, [searchParams?.search]);
 
   // Debounce search input
@@ -45,10 +54,10 @@ export function AllProductsPage() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const currentPage = searchParams?.page || 1;
+  const currentPage = searchParams?.page ?? 1;
   const itemsPerPage = 20;
-  const sortBy = searchParams?.sortBy || "createdAt";
-  const sortOrder = searchParams?.sortOrder || "desc";
+  const sortBy = searchParams?.sortBy ?? "createdAt";
+  const sortOrder = searchParams?.sortOrder ?? "desc";
 
   const filters: FilterState = {
     categoryId: searchParams?.categoryId,
@@ -67,9 +76,10 @@ export function AllProductsPage() {
 
     // Search filter (using debounced search)
     if (debouncedSearch) {
-      products = products.filter((p) =>
-        p.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-        (p.brand && p.brand.toLowerCase().includes(debouncedSearch.toLowerCase()))
+      products = products.filter(
+        (p) =>
+          p.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+          p.brand?.toLowerCase().includes(debouncedSearch.toLowerCase()),
       );
     }
 
@@ -116,7 +126,8 @@ export function AllProductsPage() {
         comparison = b.reviewCount - a.reviewCount;
       } else {
         // createdAt - newer products have higher IDs
-        comparison = Number(b.id.replace("p", "")) - Number(a.id.replace("p", ""));
+        comparison =
+          Number(b.id.replace("p", "")) - Number(a.id.replace("p", ""));
       }
       return sortOrder === "asc" ? comparison : -comparison;
     });
@@ -133,9 +144,9 @@ export function AllProductsPage() {
   const handleFilterChange = (newFilters: FilterState) => {
     // Remove undefined values to prevent them from staying in URL
     const cleanFilters = Object.fromEntries(
-      Object.entries(newFilters).filter(([_, v]) => v !== undefined)
+      Object.entries(newFilters).filter(([_, v]) => v !== undefined),
     );
-    
+
     navigate({
       search: (prev) => ({
         ...prev,
@@ -168,9 +179,12 @@ export function AllProductsPage() {
     e.preventDefault();
     if (searchQuery.trim()) {
       // Save to recent searches
-      const updated = [searchQuery, ...recentSearches.filter(s => s !== searchQuery)].slice(0, 5);
+      const updated = [
+        searchQuery,
+        ...recentSearches.filter((s) => s !== searchQuery),
+      ].slice(0, 5);
       setRecentSearches(updated);
-      localStorage.setItem('recentSearches', JSON.stringify(updated));
+      localStorage.setItem("recentSearches", JSON.stringify(updated));
     }
     navigate({
       search: (prev) => ({
@@ -186,7 +200,10 @@ export function AllProductsPage() {
       <div className="max-w-[1400px] mx-auto px-4 lg:px-6 py-6 lg:py-8">
         {/* Breadcrumb */}
         <div className="text-sm text-muted-foreground mb-6">
-          <a href="/" className="hover:text-foreground">Home</a> / <span className="text-foreground">Products</span>
+          <a href="/" className="hover:text-foreground">
+            Home
+          </a>{" "}
+          / <span className="text-foreground">Products</span>
         </div>
 
         {/* Search Bar - Mobile */}
@@ -228,8 +245,16 @@ export function AllProductsPage() {
                   Filters
                 </Button>
                 <p className="text-sm text-muted-foreground">
-                  Showing <span className="font-medium text-foreground">{startIndex + 1}-{Math.min(endIndex, filteredProducts.length)}</span> of{" "}
-                  <span className="font-medium text-foreground">{filteredProducts.length}</span> products
+                  Showing{" "}
+                  <span className="font-medium text-foreground">
+                    {startIndex + 1}-
+                    {Math.min(endIndex, filteredProducts.length)}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-medium text-foreground">
+                    {filteredProducts.length}
+                  </span>{" "}
+                  products
                 </p>
               </div>
 
@@ -281,11 +306,13 @@ export function AllProductsPage() {
             )}
 
             {/* Products Grid */}
-            <div className={`grid gap-4 mb-8 ${
-              viewMode === "grid" 
-                ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" 
-                : "grid-cols-1"
-            }`}>
+            <div
+              className={`grid gap-4 mb-8 ${
+                viewMode === "grid"
+                  ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+                  : "grid-cols-1"
+              }`}
+            >
               {currentProducts.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -340,7 +367,9 @@ export function AllProductsPage() {
                       return (
                         <Button
                           key={pageNum}
-                          variant={currentPage === pageNum ? "default" : "outline"}
+                          variant={
+                            currentPage === pageNum ? "default" : "outline"
+                          }
                           size="sm"
                           className="w-9 h-9"
                           onClick={() => handlePageChange(pageNum)}

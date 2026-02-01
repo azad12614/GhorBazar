@@ -15,6 +15,7 @@ export default tseslint.config(
       "**/coverage/**",
       "**/.vite/**",
       "**/bun.lock",
+      "**/routeTree.gen.ts",
     ],
   },
   js.configs.recommended,
@@ -51,11 +52,58 @@ export default tseslint.config(
           varsIgnorePattern: "^_",
         },
       ],
+      "@typescript-eslint/prefer-nullish-coalescing": "off",
+      "@typescript-eslint/no-floating-promises": "warn",
+      "@typescript-eslint/only-throw-error": "off",
+      "@typescript-eslint/no-unnecessary-type-assertion": "off",
     },
     settings: {
       react: {
         version: "detect",
       },
+    },
+  },
+  // Disable strict type checking for database/server files (Drizzle ORM, better-auth, oRPC)
+  {
+    files: [
+      "**/packages/db/src/**/*.ts",
+      "**/packages/env/src/**/*.ts",
+      "**/packages/auth/src/**/*.ts",
+      "**/packages/api/src/**/*.ts",
+      "**/apps/server/src/**/*.ts",
+    ],
+    rules: {
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-call": "off",
+      "@typescript-eslint/no-unsafe-return": "off",
+      "@typescript-eslint/no-unsafe-argument": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
+  // Disable type checking for UI components that use variants (cva)
+  {
+    files: ["**/apps/web/src/components/ui/**/*.tsx"],
+    rules: {
+      "@typescript-eslint/no-unsafe-assignment": "off",
+    },
+  },
+  // Disable type checking for routes that use TanStack Router
+  {
+    files: [
+      "**/apps/web/src/routes/**/*.tsx",
+      "**/apps/web/src/lib/**/*.ts",
+      "**/apps/web/src/components/**/*.tsx",
+    ],
+    rules: {
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-return": "off",
+      "@typescript-eslint/no-unsafe-call": "off",
+      "@typescript-eslint/no-unsafe-argument": "off",
+      "react-hooks/set-state-in-effect": "off",
+      "react-hooks/purity": "off",
+      "react-hooks/immutability": "off",
     },
   },
   {

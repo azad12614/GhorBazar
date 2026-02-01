@@ -1,12 +1,6 @@
 import { db } from "..";
-import {
-  banner,
-  featuredProduct,
-  bannerPositionEnum,
-  sectionTypeEnum,
-} from "../schema/homepage";
-import { product, category, subcategory, productImage } from "../schema/products";
-import { user } from "../schema/auth";
+import { banner, featuredProduct } from "../schema/homepage";
+import { product, category, subcategory } from "../schema/products";
 import { eq, and, desc, asc, sql, gte, lte, or, like } from "drizzle-orm";
 
 // Type definitions
@@ -259,7 +253,7 @@ export async function getAllProducts(
         like(product.name, `%${filters.search}%`),
         like(product.description, `%${filters.search}%`),
         like(product.brand, `%${filters.search}%`),
-      )!,
+      ),
     );
   }
 

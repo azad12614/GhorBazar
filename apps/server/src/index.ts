@@ -96,9 +96,7 @@ app.get("/api-docs/spec.json", async (c) => {
       version: "1.0.0",
       description: "API documentation for GhorBazar e-commerce platform",
     },
-    servers: [
-      { url: "/api" },
-    ],
+    servers: [{ url: "/api" }],
   });
 
   return c.json(spec);

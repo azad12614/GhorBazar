@@ -51,11 +51,14 @@ export function ProductFilters({
   // Sync with external filter changes (e.g., when "All Products" is clicked)
   useEffect(() => {
     setLocalFilters(filters);
-    setSliderMin(filters.priceMin || 0);
-    setSliderMax(filters.priceMax || 50000);
+    setSliderMin(filters.priceMin ?? 0);
+    setSliderMax(filters.priceMax ?? 50000);
   }, [filters]);
 
-  const updateFilter = (key: keyof FilterState, value: any) => {
+  const updateFilter = (
+    key: keyof FilterState,
+    value: FilterState[keyof FilterState],
+  ) => {
     const newFilters = { ...localFilters, [key]: value };
     setLocalFilters(newFilters);
     onFilterChange(newFilters);
@@ -72,7 +75,9 @@ export function ProductFilters({
   const hasActiveFilters = Object.keys(localFilters).length > 0;
 
   return (
-    <div className={`bg-card border border-border rounded-lg p-4 md:p-6 ${isOpen ? 'block' : 'hidden md:block'}`}>
+    <div
+      className={`bg-card border border-border rounded-lg p-4 md:p-6 ${isOpen ? "block" : "hidden md:block"}`}
+    >
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-semibold flex items-center gap-2">
@@ -91,7 +96,12 @@ export function ProductFilters({
             </Button>
           )}
           {onClose && (
-            <Button variant="ghost" size="icon" onClick={onClose} className="md:hidden">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onClose}
+              className="md:hidden"
+            >
               <X className="w-4 h-4" />
             </Button>
           )}
@@ -103,7 +113,9 @@ export function ProductFilters({
         <h4 className="font-medium mb-4">Category</h4>
         <select
           value={localFilters.categoryId || ""}
-          onChange={(e) => updateFilter("categoryId", e.target.value || undefined)}
+          onChange={(e) =>
+            updateFilter("categoryId", e.target.value || undefined)
+          }
           className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm"
         >
           <option value="">All Categories</option>
@@ -144,10 +156,14 @@ export function ProductFilters({
         <div className="space-y-4">
           {/* Price Display */}
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">৳{sliderMin.toLocaleString()}</span>
-            <span className="text-muted-foreground">৳{sliderMax.toLocaleString()}</span>
+            <span className="text-muted-foreground">
+              ৳{sliderMin.toLocaleString()}
+            </span>
+            <span className="text-muted-foreground">
+              ৳{sliderMax.toLocaleString()}
+            </span>
           </div>
-          
+
           {/* Dual Range Slider */}
           <div className="relative pt-1 pb-3">
             <div className="relative h-1.5 bg-muted rounded-full">
@@ -190,11 +206,16 @@ export function ProductFilters({
               className="absolute w-full -top-[3px] appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-background [&::-webkit-slider-thumb]:shadow-md [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-background [&::-moz-range-thumb]:shadow-md"
             />
           </div>
-          
+
           {/* Range Inputs */}
           <div className="flex items-center gap-3">
             <div className="flex-1">
-              <Label htmlFor="priceMin" className="text-xs text-muted-foreground mb-1">Min</Label>
+              <Label
+                htmlFor="priceMin"
+                className="text-xs text-muted-foreground mb-1"
+              >
+                Min
+              </Label>
               <Input
                 id="priceMin"
                 type="number"
@@ -211,7 +232,12 @@ export function ProductFilters({
               />
             </div>
             <div className="flex-1">
-              <Label htmlFor="priceMax" className="text-xs text-muted-foreground mb-1">Max</Label>
+              <Label
+                htmlFor="priceMax"
+                className="text-xs text-muted-foreground mb-1"
+              >
+                Max
+              </Label>
               <Input
                 id="priceMax"
                 type="number"
@@ -228,7 +254,7 @@ export function ProductFilters({
               />
             </div>
           </div>
-          
+
           {/* Quick Price Buttons */}
           <div className="flex flex-wrap gap-2">
             {priceRanges.map((range) => (
@@ -237,12 +263,17 @@ export function ProductFilters({
                 onClick={() => {
                   setSliderMin(range.min);
                   setSliderMax(range.max);
-                  const newFilters = { ...localFilters, priceMin: range.min || undefined, priceMax: range.max || undefined };
+                  const newFilters = {
+                    ...localFilters,
+                    priceMin: range.min || undefined,
+                    priceMax: range.max || undefined,
+                  };
                   setLocalFilters(newFilters);
                   onFilterChange(newFilters);
                 }}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
-                  localFilters.priceMin === range.min && localFilters.priceMax === range.max
+                  localFilters.priceMin === range.min &&
+                  localFilters.priceMax === range.max
                     ? "bg-primary text-primary-foreground shadow-md"
                     : "bg-muted hover:bg-muted/80"
                 }`}
@@ -288,7 +319,9 @@ export function ProductFilters({
             <Checkbox
               id="freeShipping"
               checked={localFilters.freeShipping || false}
-              onCheckedChange={(checked) => updateFilter("freeShipping", checked)}
+              onCheckedChange={(checked) =>
+                updateFilter("freeShipping", checked)
+              }
               className="border-2"
             />
             <span className="text-sm font-normal group-hover:text-primary transition-colors">

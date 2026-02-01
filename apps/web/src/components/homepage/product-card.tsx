@@ -49,15 +49,25 @@ export function ProductCard({
     return parseInt(p).toLocaleString("en-BD");
   };
 
+  interface CartItem {
+    id: string;
+    name: string;
+    imageUrl: string | null;
+    price: string;
+    quantity: number;
+  }
+
   const addToCart = (e?: React.MouseEvent) => {
     if (e) {
       e.preventDefault();
       e.stopPropagation();
     }
-    
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-    const existingItem = cart.find((item: any) => item.id === id);
-    
+
+    const cart: CartItem[] = JSON.parse(
+      localStorage.getItem("cart") ?? "[]",
+    ) as CartItem[];
+    const existingItem = cart.find((item) => item.id === id);
+
     if (existingItem) {
       existingItem.quantity += 1;
       toast.success(`${name} quantity updated in cart!`);
@@ -71,17 +81,17 @@ export function ProductCard({
       });
       toast.success(`${name} added to cart!`);
     }
-    
-    localStorage.setItem('cart', JSON.stringify(cart));
-    
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
     // Dispatch custom event
-    const event = new CustomEvent('cartUpdated', { detail: { cart } });
+    const event = new CustomEvent("cartUpdated", { detail: { cart } });
     window.dispatchEvent(event);
   };
 
   return (
     <Card className="group relative overflow-hidden hover:shadow-xl transition-all duration-300 bg-card border-border flex flex-col h-full">
-      <div 
+      <div
         className="relative aspect-square overflow-hidden bg-muted shrink-0"
         onMouseEnter={() => setShowQuickView(true)}
         onMouseLeave={() => setShowQuickView(false)}
@@ -200,7 +210,9 @@ export function ProductCard({
 
         {/* Price */}
         <div className="flex items-baseline gap-2 flex-wrap">
-          <span className="text-base md:text-lg font-bold">৳{formatPrice(effectivePrice)}</span>
+          <span className="text-base md:text-lg font-bold">
+            ৳{formatPrice(effectivePrice)}
+          </span>
           {hasDiscount && (
             <span className="text-xs md:text-sm text-muted-foreground line-through">
               ৳{formatPrice(price)}
@@ -211,7 +223,9 @@ export function ProductCard({
         {/* Free Shipping Badge */}
         {isFreeShipping && (
           <div className="text-[10px] md:text-xs text-success font-medium flex items-center gap-1">
-            <span className="w-3 h-3 rounded-full bg-success/20 flex items-center justify-center text-[8px]">✓</span>
+            <span className="w-3 h-3 rounded-full bg-success/20 flex items-center justify-center text-[8px]">
+              ✓
+            </span>
             Free Shipping
           </div>
         )}
@@ -227,10 +241,10 @@ export function ProductCard({
             <ShoppingCart className="w-3 h-3 md:w-4 md:h-4 mr-1" />
             Add
           </Button>
-          <Button 
-            size="sm" 
+          <Button
+            size="sm"
             variant="outline"
-            className="flex-1 border-primary text-primary hover:bg-primary hover:text-primary-foreground text-xs md:text-sm h-8 md:h-9" 
+            className="flex-1 border-primary text-primary hover:bg-primary hover:text-primary-foreground text-xs md:text-sm h-8 md:h-9"
             disabled={isOutOfStock}
           >
             Buy

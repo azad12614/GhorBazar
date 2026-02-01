@@ -173,7 +173,7 @@ export const buyerAddress = pgTable(
 
 // Relations using drizzle-orm's type system
 // We need to use 'any' here as drizzle-orm's relations helper types are not fully compatible with TypeScript strict mode
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call */
+
 export const userRelations = relations(user, ({ many, one }: any) => ({
   sessions: many(session),
   accounts: many(account),
@@ -231,4 +231,3 @@ export const buyerAddressRelations = relations(
     }),
   }),
 );
-/* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call */

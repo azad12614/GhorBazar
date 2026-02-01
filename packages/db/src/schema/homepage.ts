@@ -84,7 +84,7 @@ export const featuredProduct = pgTable(
 ).enableRLS();
 
 // Relations
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call */
+
 export const bannerRelations = relations(banner, ({ one }: any) => ({
   creator: one(user, {
     fields: [banner.id],
@@ -101,4 +101,3 @@ export const featuredProductRelations = relations(
     }),
   }),
 );
-/* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call */

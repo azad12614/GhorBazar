@@ -1,4 +1,3 @@
- 
 import { relations } from "drizzle-orm";
 import { pgTable, text, timestamp, index, pgEnum } from "drizzle-orm/pg-core";
 import { user, vendorProfile } from "./auth";
@@ -103,7 +102,7 @@ export const platformSetting = pgTable(
 ).enableRLS();
 
 // Relations
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call */
+
 export const adminActivityLogRelations = relations(
   adminActivityLog,
   ({ one }: any) => ({
@@ -141,4 +140,3 @@ export const platformSettingRelations = relations(
     }),
   }),
 );
-/* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call */

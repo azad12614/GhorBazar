@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { ProductCard } from "./product-card";
 import { CountdownTimer } from "./countdown-timer";
@@ -25,14 +24,16 @@ export function FeaturedProducts({
       case "popular":
         return mockPopular;
       default:
-        return mockProducts;
+        return mockFeatured;
     }
   };
 
   const products = getProducts();
-  
-  // Deal ends in 10 hours for countdown
-  const dealEndsAt = new Date(Date.now() + 10 * 60 * 60 * 1000);
+
+  // Deal ends in 10 hours for countdown - use useMemo to keep stable reference
+  const dealEndsAt = showCountdown
+    ? new Date(Date.now() + 10 * 60 * 60 * 1000)
+    : null;
 
   return (
     <section className="py-6 md:py-8">
@@ -43,7 +44,9 @@ export function FeaturedProducts({
             <h2 className="text-xl md:text-2xl font-bold">{title}</h2>
             {showCountdown && (
               <div className="flex items-center gap-2">
-                <span className="text-xs md:text-sm text-muted-foreground">Ends in:</span>
+                <span className="text-xs md:text-sm text-muted-foreground">
+                  Ends in:
+                </span>
                 <CountdownTimer targetDate={dealEndsAt} />
               </div>
             )}

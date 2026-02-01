@@ -1,5 +1,4 @@
-import type { AppRouter } from "@GhorBazar/api/routers/index";
-import type { RouterClient } from "@orpc/server";
+import type { AppRouterClient } from "@GhorBazar/api/routers/index";
 
 import { env } from "@GhorBazar/env/web";
 import { createORPCClient } from "@orpc/client";
@@ -23,6 +22,7 @@ export const queryClient = new QueryClient({
 });
 
 const link = new RPCLink({
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   url: `${String(env.VITE_SERVER_URL)}/rpc`,
   fetch: (url, options) => {
     return fetch(url, {
@@ -32,10 +32,6 @@ const link = new RPCLink({
   },
 });
 
-const getORPCClient = () => {
-  return createORPCClient(link);
-};
-
-export const client: RouterClient<AppRouter> = getORPCClient();
+export const client = createORPCClient<AppRouterClient>(link);
 
 export const orpc = createTanstackQueryUtils(client);

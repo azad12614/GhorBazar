@@ -10,11 +10,11 @@
 
 ## Project Overview
 
-**GhorBazar** is a monorepo project using Turborepo for managing multiple applications and shared packages.
+**GhorBazar** is a monorepo project using Bun's native workspace features for managing multiple applications and shared packages.
 
 - **Type**: Full-stack web application with mobile support
 - **Package Manager**: Bun 1.3.6
-- **Build System**: Turborepo 2.6.3+
+- **Build System**: Bun native workspaces
 - **Language**: TypeScript (ESNext)
 
 ## Tech Stack
@@ -79,8 +79,7 @@ GhorBazar/
 ├── .husky/              # Git hooks
 ├── eslint.config.js     # Root ESLint configuration
 ├── .prettierrc          # Prettier configuration
-├── turbo.json           # Turborepo configuration
-└── package.json         # Root package.json with workspaces
+└── package.json         # Root package.json with Bun workspaces
 ```
 
 ## Workspace Catalog
@@ -341,8 +340,7 @@ bun install              # Clean reinstall
 **Build Failures**
 
 ```bash
-turbo clean              # Clean build cache
-bun run build            # Rebuild
+bun run build            # Rebuild all packages
 ```
 
 ## Architecture Decisions
@@ -360,13 +358,8 @@ bun run build            # Rebuild
 - Native TypeScript support
 - Compatible with Node.js ecosystem
 - Built-in test runner
-
-### Why Turborepo?
-
-- Intelligent build caching
-- Parallel task execution
-- Workspace dependency management
-- Remote caching support
+- Native workspace support without additional tooling
+- Faster than traditional monorepo tools
 
 ### Why Drizzle ORM?
 
@@ -469,9 +462,16 @@ bun run build            # Build all packages
 
 ## Last Updated
 
-**Date**: 2026-01-26
+**Date**: 2026-02-01
 **By**: Development Team
-**Version**: 1.0.0
+**Version**: 1.1.0
+
+### Recent Changes
+
+- Removed Turborepo in favor of Bun native workspaces
+- Added buyer OTP email verification flow
+- Implemented email uniqueness enforcement across all auth methods
+- Added database hooks for authentication validation
 
 ---
 

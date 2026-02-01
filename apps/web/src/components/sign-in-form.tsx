@@ -255,7 +255,6 @@ export default function SignInForm({
           onClick={() => {
             void authClient.signIn.social({
               provider: "google",
-
               callbackURL: String(env.VITE_WEB_URL),
             });
           }}

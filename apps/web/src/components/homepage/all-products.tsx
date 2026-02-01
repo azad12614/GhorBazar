@@ -128,7 +128,9 @@ export function AllProducts({ data, isLoading, search }: AllProductsProps) {
                   <p className="text-sm text-muted-foreground">
                     Showing{" "}
                     <span className="font-medium text-foreground">
-                      {(data.pagination.currentPage - 1) * data.pagination.pageSize + 1}
+                      {(data.pagination.currentPage - 1) *
+                        data.pagination.pageSize +
+                        1}
                     </span>{" "}
                     -{" "}
                     <span className="font-medium text-foreground">
@@ -255,7 +257,7 @@ export function AllProducts({ data, isLoading, search }: AllProductsProps) {
                   pageSize={data.pagination.pageSize}
                   hasNextPage={data.pagination.hasNextPage}
                   hasPreviousPage={data.pagination.hasPreviousPage}
-                  onPageChange={(page) => scrollToTop()}
+                  onPageChange={(_page) => scrollToTop()}
                   showPageSizeSelector={true}
                 />
               </div>

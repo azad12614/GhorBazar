@@ -42,7 +42,6 @@ if (!envLoaded) {
   console.log(`📍 Project root: ${projectRoot}`);
 }
 
- 
 export const env = createEnv({
   server: {
     DATABASE_URL: z.string().min(1),

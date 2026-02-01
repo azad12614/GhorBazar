@@ -16,14 +16,20 @@ export function StockBadge({ stockQuantity, className }: StockBadgeProps) {
 
   if (stockQuantity <= 10) {
     return (
-      <Badge variant="outline" className={`border-orange-500 text-orange-500 ${className}`}>
+      <Badge
+        variant="outline"
+        className={`border-orange-500 text-orange-500 ${className}`}
+      >
         Low Stock - {stockQuantity} left
       </Badge>
     );
   }
 
   return (
-    <Badge variant="outline" className={`border-green-500 text-green-500 ${className}`}>
+    <Badge
+      variant="outline"
+      className={`border-green-500 text-green-500 ${className}`}
+    >
       In Stock
     </Badge>
   );
