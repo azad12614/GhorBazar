@@ -8,6 +8,16 @@ import {
   user,
   vendorProfile,
   account,
+  buyerProfile,
+  buyerAddress,
+  cart,
+  cartItem,
+  order,
+  orderItem,
+  orderTracking,
+  payment,
+  wishlist,
+  notification,
 } from "./schema";
 
 async function seed() {
@@ -622,6 +632,255 @@ async function seed() {
 
   await db.insert(featuredProduct).values(featuredProducts);
   console.log(`✅ Created ${featuredProducts.length} featured product entries`);
+
+  // 6. Create a buyer user for testing cart, orders, wishlist
+  console.log("👤 Creating buyer user...");
+
+  const buyerUserId = crypto.randomUUID();
+  const buyerAccountId = crypto.randomUUID();
+  const buyerProfileId = crypto.randomUUID();
+  const buyerAddressId = crypto.randomUUID();
+
+  await db.insert(user).values({
+    id: buyerUserId,
+    name: "Demo Buyer",
+    email: "buyer@ghorbazar.com",
+    emailVerified: true,
+    role: "buyer",
+    termsAcceptedAt: new Date(),
+  });
+
+  await db.insert(account).values({
+    id: buyerAccountId,
+    accountId: buyerUserId,
+    providerId: "credential",
+    userId: buyerUserId,
+    password: "$2a$10$dummyhash",
+  });
+
+  await db.insert(buyerProfile).values({
+    id: buyerProfileId,
+    userId: buyerUserId,
+    phoneNumber: "+8801711223344",
+    dateOfBirth: new Date("1990-01-15"),
+  });
+
+  await db.insert(buyerAddress).values({
+    id: buyerAddressId,
+    userId: buyerUserId,
+    label: "Home",
+    fullName: "Demo Buyer",
+    phoneNumber: "+8801711223344",
+    addressLine1: "456 Residential Road",
+    addressLine2: "Apt 3B",
+    city: "Dhaka",
+    district: "Dhaka",
+    postalCode: "1200",
+    isDefault: true,
+  });
+
+  console.log("✅ Created buyer user with profile and address");
+
+  // 7. Create cart with items for the buyer
+  console.log("🛒 Creating cart with items...");
+
+  const cartId = crypto.randomUUID();
+  await db.insert(cart).values({
+    id: cartId,
+    userId: buyerUserId,
+  });
+
+  const cartItems = [
+    {
+      id: crypto.randomUUID(),
+      cartId,
+      productId: productRecords[0].id, // First product
+      quantity: 5,
+      priceAtAdd: "850.00",
+      salePriceAtAdd: "800.00",
+    },
+    {
+      id: crypto.randomUUID(),
+      cartId,
+      productId: productRecords[2].id, // Third product
+      quantity: 2,
+      priceAtAdd: "1200.00",
+      salePriceAtAdd: null,
+    },
+  ];
+
+  await db.insert(cartItem).values(cartItems);
+  console.log(`✅ Created cart with ${cartItems.length} items`);
+
+  // 8. Create a sample order with items
+  console.log("📦 Creating sample order...");
+
+  const orderId = crypto.randomUUID();
+  const orderNumber = "ORD-202601-00001";
+
+  await db.insert(order).values({
+    id: orderId,
+    orderNumber,
+    userId: buyerUserId,
+    status: "delivered",
+    subtotal: "3500.00",
+    deliveryFee: "0.00",
+    tax: "0.00",
+    discount: "0.00",
+    total: "3500.00",
+    deliveryFullName: "Demo Buyer",
+    deliveryPhoneNumber: "+8801711223344",
+    deliveryAddressLine1: "456 Residential Road",
+    deliveryAddressLine2: "Apt 3B",
+    deliveryCity: "Dhaka",
+    deliveryDistrict: "Dhaka",
+    deliveryPostalCode: "1200",
+    notes: "Please deliver before 5 PM",
+    deliveredAt: new Date(),
+  });
+
+  const orderItems = [
+    {
+      id: crypto.randomUUID(),
+      orderId,
+      productId: productRecords[1].id,
+      vendorId: vendorUserId,
+      productName: productRecords[1].name,
+      productSlug: productRecords[1].slug,
+      thumbnailUrl: productRecords[1].thumbnailUrl,
+      quantity: 10,
+      unitPrice: "350.00",
+      salePrice: null,
+      subtotal: "3500.00",
+      status: "confirmed",
+      stockReservedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // 7 days ago
+      stockReleasedAt: new Date(),
+    },
+  ];
+
+  await db.insert(orderItem).values(orderItems);
+
+  const trackingEntries = [
+    {
+      id: crypto.randomUUID(),
+      orderId,
+      status: "pending" as const,
+      notes: "Order placed",
+      createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+    },
+    {
+      id: crypto.randomUUID(),
+      orderId,
+      status: "payment_confirmed" as const,
+      notes: "Payment verified",
+      createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
+    },
+    {
+      id: crypto.randomUUID(),
+      orderId,
+      status: "processing" as const,
+      notes: "Order is being prepared",
+      createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+    },
+    {
+      id: crypto.randomUUID(),
+      orderId,
+      status: "shipped" as const,
+      notes: "Order shipped via courier",
+      createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+    },
+    {
+      id: crypto.randomUUID(),
+      orderId,
+      status: "delivered" as const,
+      notes: "Successfully delivered",
+      createdAt: new Date(),
+    },
+  ];
+
+  await db.insert(orderTracking).values(trackingEntries);
+  console.log(
+    `✅ Created order with ${orderItems.length} items and ${trackingEntries.length} tracking entries`,
+  );
+
+  // 9. Create payment for the order
+  console.log("💳 Creating payment...");
+
+  const paymentId = crypto.randomUUID();
+  await db.insert(payment).values({
+    id: paymentId,
+    orderId,
+    userId: buyerUserId,
+    paymentMethod: "bkash",
+    status: "completed",
+    amount: "3500.00",
+    refundedAmount: "0.00",
+    transactionId: "BKASH-TXN-123456789",
+    gatewayResponse: JSON.stringify({
+      status: "success",
+      message: "Payment completed",
+    }),
+    verifiedAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
+    payerPhone: "+8801711223344",
+  });
+
+  console.log("✅ Created payment record");
+
+  // 10. Create wishlist items
+  console.log("❤️  Creating wishlist items...");
+
+  const wishlistItems = [
+    {
+      id: crypto.randomUUID(),
+      userId: buyerUserId,
+      productId: productRecords[5].id,
+    },
+    {
+      id: crypto.randomUUID(),
+      userId: buyerUserId,
+      productId: productRecords[8].id,
+    },
+    {
+      id: crypto.randomUUID(),
+      userId: buyerUserId,
+      productId: productRecords[12].id,
+    },
+  ];
+
+  await db.insert(wishlist).values(wishlistItems);
+  console.log(`✅ Created ${wishlistItems.length} wishlist items`);
+
+  // 11. Create notifications
+  console.log("🔔 Creating notifications...");
+
+  const notifications = [
+    {
+      id: crypto.randomUUID(),
+      userId: buyerUserId,
+      type: "order_delivered" as const,
+      status: "unread" as const,
+      title: "Order Delivered",
+      message: `Your order ${orderNumber} has been delivered successfully!`,
+      resourceType: "order",
+      resourceId: orderId,
+      actionUrl: `/orders/${orderId}`,
+    },
+    {
+      id: crypto.randomUUID(),
+      userId: vendorUserId,
+      type: "vendor_new_order" as const,
+      status: "read" as const,
+      title: "New Order Received",
+      message: `You have received a new order ${orderNumber}`,
+      resourceType: "order",
+      resourceId: orderId,
+      actionUrl: `/vendor/orders/${orderId}`,
+      readAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+    },
+  ];
+
+  await db.insert(notification).values(notifications);
+  console.log(`✅ Created ${notifications.length} notifications`);
 
   console.log("✨ Database seeding completed successfully!");
 }

@@ -105,6 +105,8 @@ export const product = pgTable(
     price: decimal("price", { precision: 12, scale: 2 }).notNull(),
     salePrice: decimal("sale_price", { precision: 12, scale: 2 }),
     stockQuantity: integer("stock_quantity").default(0).notNull(),
+    reservedStock: integer("reserved_stock").default(0).notNull(), // Stock in carts/pending orders
+    lowStockThreshold: integer("low_stock_threshold").default(5).notNull(), // Alert threshold
     unitType: unitTypeEnum("unit_type").default("piece").notNull(),
     minimumOrderQuantity: integer("minimum_order_quantity")
       .default(1)
@@ -112,6 +114,11 @@ export const product = pgTable(
     status: productStatusEnum("status").default("draft").notNull(),
     viewCount: integer("view_count").default(0).notNull(),
     thumbnailUrl: text("thumbnail_url"), // Main product image
+    // Shipping-related fields (optional)
+    weight: decimal("weight", { precision: 10, scale: 2 }), // in kg
+    length: decimal("length", { precision: 10, scale: 2 }), // in cm
+    width: decimal("width", { precision: 10, scale: 2 }), // in cm
+    height: decimal("height", { precision: 10, scale: 2 }), // in cm
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
@@ -125,6 +132,8 @@ export const product = pgTable(
     index("product_slug_idx").on(table.slug),
     index("product_status_idx").on(table.status),
     index("product_createdAt_idx").on(table.createdAt),
+    index("product_stockQuantity_idx").on(table.stockQuantity),
+    index("product_reservedStock_idx").on(table.reservedStock),
   ],
 ).enableRLS();
 

@@ -186,6 +186,8 @@ export const userRelations = relations(user, ({ many, one }: any) => ({
     references: [buyerProfile.userId],
   }),
   addresses: many(buyerAddress),
+  // New relations for e-commerce features
+  // Note: Actual imports will be resolved when schema files are exported
 }));
 
 export const sessionRelations = relations(session, ({ one }: any) => ({
