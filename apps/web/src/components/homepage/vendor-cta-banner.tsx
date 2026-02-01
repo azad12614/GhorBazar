@@ -69,7 +69,7 @@ export function VendorCTABanner() {
                 <Link to="/login">
                   <Button
                     size="lg"
-                    className="bg-white text-primary hover:bg-white/90 font-semibold w-full sm:w-auto"
+                    className="bg-white text-[#1e5a96] hover:bg-white/90 font-semibold w-full sm:w-auto shadow-lg"
                   >
                     <Store className="w-5 h-5 mr-2" />
                     Become a Vendor
@@ -78,7 +78,7 @@ export function VendorCTABanner() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="border-white/30 text-white hover:bg-white/10 w-full sm:w-auto"
+                  className="border-white text-gray-900 hover:bg-white/20 font-semibold w-full sm:w-auto"
                 >
                   Learn More
                 </Button>
@@ -90,7 +90,7 @@ export function VendorCTABanner() {
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center">
-                    <Store className="w-8 h-8 text-white" />
+                    <Store className="w-8 h-8 text-[#1e5a96]" />
                   </div>
                   <div className="text-white">
                     <p className="text-3xl font-bold">5000+</p>

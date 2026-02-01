@@ -45,6 +45,7 @@ export function NewArrivals() {
                 salePrice={product.salePrice}
                 rating={product.rating ? parseFloat(product.rating) : undefined}
                 reviewCount={product.reviewCount || undefined}
+                vendorName={product.vendorName || undefined}
                 stockQuantity={product.stockQuantity}
               />
             ))}

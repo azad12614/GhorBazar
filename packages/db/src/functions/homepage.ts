@@ -1,6 +1,7 @@
 import { db } from "..";
 import { banner, featuredProduct } from "../schema/homepage";
 import { product, category, subcategory } from "../schema/products";
+import { vendorProfile } from "../schema/auth";
 import { eq, and, desc, asc, sql, gte, lte, or, like } from "drizzle-orm";
 
 // Type definitions
@@ -82,12 +83,14 @@ export async function getFeaturedProducts(
       viewCount: product.viewCount,
       createdAt: product.createdAt,
       vendorId: product.vendorId,
+      vendorName: vendorProfile.businessName,
       discountPercentage: featuredProduct.discountPercentage,
       dealEndsAt: featuredProduct.dealEndsAt,
       displayOrder: featuredProduct.displayOrder,
     })
     .from(featuredProduct)
     .innerJoin(product, eq(featuredProduct.productId, product.id))
+    .innerJoin(vendorProfile, eq(product.vendorId, vendorProfile.userId))
     .where(and(...conditions))
     .orderBy(asc(featuredProduct.displayOrder), desc(product.createdAt))
     .limit(limit);
@@ -158,8 +161,10 @@ export async function getNewArrivals(limit = 20) {
       viewCount: product.viewCount,
       createdAt: product.createdAt,
       vendorId: product.vendorId,
+      vendorName: vendorProfile.businessName,
     })
     .from(product)
+    .innerJoin(vendorProfile, eq(product.vendorId, vendorProfile.userId))
     .where(eq(product.status, "active"))
     .orderBy(desc(product.createdAt))
     .limit(limit);
@@ -185,12 +190,14 @@ export async function getTodaysDeals() {
       viewCount: product.viewCount,
       createdAt: product.createdAt,
       vendorId: product.vendorId,
+      vendorName: vendorProfile.businessName,
       discountPercentage: featuredProduct.discountPercentage,
       dealEndsAt: featuredProduct.dealEndsAt,
       displayOrder: featuredProduct.displayOrder,
     })
     .from(featuredProduct)
     .innerJoin(product, eq(featuredProduct.productId, product.id))
+    .innerJoin(vendorProfile, eq(product.vendorId, vendorProfile.userId))
     .where(
       and(
         eq(featuredProduct.isActive, true),
@@ -307,11 +314,13 @@ export async function getAllProducts(
       viewCount: product.viewCount,
       createdAt: product.createdAt,
       vendorId: product.vendorId,
+      vendorName: vendorProfile.businessName,
       brand: product.brand,
       categoryId: product.categoryId,
       subcategoryId: product.subcategoryId,
     })
     .from(product)
+    .innerJoin(vendorProfile, eq(product.vendorId, vendorProfile.userId))
     .where(and(...conditions))
     .orderBy(orderByClause)
     .limit(limit)

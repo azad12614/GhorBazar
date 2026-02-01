@@ -33,6 +33,7 @@ export function ProductCard({
   discountPercentage,
   isFreeShipping,
   isPlatformChoice,
+  vendorName,
   stockQuantity = 0,
 }: ProductCardProps) {
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -90,7 +91,7 @@ export function ProductCard({
   };
 
   return (
-    <Card className="group relative overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 bg-card border border-border/50 rounded-xl flex flex-col h-full">
+    <Card className="group relative pt-0 overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 bg-card border border-border/50 rounded-xl flex flex-col h-full">
       <div
         className="relative aspect-square overflow-hidden bg-muted shrink-0 rounded-t-xl"
         onMouseEnter={() => setShowQuickView(true)}
@@ -98,14 +99,14 @@ export function ProductCard({
       >
         {/* Discount Badge */}
         {discountPercentage && (
-          <div className="absolute top-2 left-2 z-10 bg-accent text-accent-foreground px-2.5 py-1 rounded-lg text-xs font-bold shadow-sm">
+          <div className="absolute top-2 left-2 z-10 bg-red-500 text-white px-2.5 py-1 rounded-lg text-xs font-bold shadow-md">
             -{discountPercentage}%
           </div>
         )}
 
         {/* Sale Badge */}
         {hasDiscount && (
-          <div className="absolute top-10 left-2 z-10 bg-destructive text-destructive-foreground px-2 py-0.5 rounded-md text-[10px] font-semibold shadow-sm">
+          <div className="absolute top-10 left-2 z-10 bg-orange-500 text-white px-2 py-0.5 rounded-md text-[10px] font-semibold shadow-md">
             Sale
           </div>
         )}
@@ -143,14 +144,16 @@ export function ProductCard({
         {/* Quick View Button */}
         {showQuickView && !isOutOfStock && (
           <div className="absolute inset-0 flex items-center justify-center z-5">
-            <Button
-              variant="secondary"
-              size="sm"
-              className="bg-card/95 hover:bg-card text-foreground shadow-xl gap-2 rounded-lg"
-            >
-              <Eye className="w-4 h-4" />
-              Quick View
-            </Button>
+            <Link to="/products/$productSlug" params={{ productSlug }}>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="bg-card/95 hover:bg-card text-foreground shadow-xl gap-2 rounded-lg"
+              >
+                <Eye className="w-4 h-4" />
+                Quick View
+              </Button>
+            </Link>
           </div>
         )}
 
@@ -158,7 +161,7 @@ export function ProductCard({
         <Link
           to="/products/$productSlug"
           params={{ productSlug }}
-          className="block w-full h-full"
+          className="block w-full h-full mt-0"
         >
           {imageUrl ? (
             <img
@@ -182,7 +185,7 @@ export function ProductCard({
           params={{ productSlug }}
           className="text-left w-full"
         >
-          <h3 className="font-medium text-xs md:text-sm line-clamp-2 hover:text-primary transition-colors leading-tight min-h-[2.5rem]">
+          <h3 className="font-semibold text-xs md:text-sm line-clamp-2 hover:text-primary transition-colors leading-tight min-h-[2.5rem]">
             {name}
           </h3>
         </Link>
@@ -196,25 +199,35 @@ export function ProductCard({
                   key={i}
                   className={`w-3 h-3 md:w-3.5 md:h-3.5 ${
                     i < Math.floor(rating)
-                      ? "fill-secondary text-secondary"
-                      : "fill-muted text-muted"
+                      ? "fill-yellow-400 text-yellow-400"
+                      : "fill-muted text-muted-foreground/30"
                   }`}
                 />
               ))}
             </div>
             <span className="text-[10px] md:text-xs text-muted-foreground">
-              {rating} ({reviewCount.toLocaleString()})
+              {rating.toFixed(1)} ({reviewCount.toLocaleString()})
             </span>
           </div>
         )}
 
+        {/* Vendor Name */}
+        {vendorName && (
+          <p className="text-[10px] md:text-xs text-muted-foreground truncate">
+            by{" "}
+            <span className="text-primary/80 hover:text-primary">
+              {vendorName}
+            </span>
+          </p>
+        )}
+
         {/* Price */}
         <div className="flex items-baseline gap-2 flex-wrap">
-          <span className="text-base md:text-lg font-bold">
+          <span className="text-base md:text-lg font-bold text-primary">
             ৳{formatPrice(effectivePrice)}
           </span>
           {hasDiscount && (
-            <span className="text-xs md:text-sm text-muted-foreground line-through">
+            <span className="text-xs md:text-sm text-muted-foreground/70 line-through decoration-destructive/50">
               ৳{formatPrice(price)}
             </span>
           )}

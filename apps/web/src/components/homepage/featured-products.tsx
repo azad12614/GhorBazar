@@ -77,6 +77,7 @@ export function FeaturedProducts({
                 stockQuantity={product.stockQuantity}
                 rating={product.rating ? parseFloat(product.rating) : undefined}
                 reviewCount={product.reviewCount || undefined}
+                vendorName={product.vendorName || undefined}
                 discountPercentage={
                   product.discountPercentage
                     ? parseFloat(product.discountPercentage)

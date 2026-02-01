@@ -345,6 +345,7 @@ export function AllProductsPage() {
                     rating: string | null;
                     reviewCount: number;
                     stockQuantity?: number;
+                    vendorName?: string;
                   }) => (
                     <ProductCard
                       key={product.id}
@@ -360,6 +361,7 @@ export function AllProductsPage() {
                         product.rating ? parseFloat(product.rating) : undefined
                       }
                       reviewCount={product.reviewCount || undefined}
+                      vendorName={product.vendorName || undefined}
                       stockQuantity={product.stockQuantity}
                     />
                   ),
