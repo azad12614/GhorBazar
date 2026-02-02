@@ -30,7 +30,7 @@ export async function updateBuyerProfile(
       .set({
         ...(data.name && { name: data.name }),
         ...(data.email && { email: data.email }),
-        updatedAt: /* @__PURE__ */ new Date(),
+        updatedAt: new Date(),
       })
       .where(eq(user.id, userId));
   }
@@ -51,7 +51,7 @@ export async function updateBuyerProfile(
         ...(data.profilePicture !== undefined && {
           profilePicture: data.profilePicture,
         }),
-        updatedAt: /* @__PURE__ */ new Date(),
+        updatedAt: new Date(),
       })
       .where(eq(buyerProfile.userId, userId));
   } else {
@@ -137,7 +137,7 @@ export async function updateBuyerAddress(
 
   const updated = await db
     .update(buyerAddress)
-    .set({ ...data, updatedAt: /* @__PURE__ */ new Date() })
+    .set({ ...data, updatedAt: new Date() })
     .where(and(eq(buyerAddress.id, addressId), eq(buyerAddress.userId, userId)))
     .returning();
 
@@ -162,7 +162,7 @@ export async function setDefaultAddress(userId: string, addressId: string) {
   // Set new default
   await db
     .update(buyerAddress)
-    .set({ isDefault: true, updatedAt: /* @__PURE__ */ new Date() })
+    .set({ isDefault: true, updatedAt: new Date() })
     .where(
       and(eq(buyerAddress.id, addressId), eq(buyerAddress.userId, userId)),
     );

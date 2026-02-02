@@ -21,6 +21,32 @@ import {
   type GuestCartItem,
 } from "@/utils/guest-cart";
 
+// Type for authenticated cart items from API
+interface AuthenticatedCartItem {
+  id: string;
+  quantity: number;
+  product: {
+    name: string;
+    thumbnailUrl: string | null;
+    price: string;
+    salePrice: string | null;
+  };
+  currentPrice?: string;
+  isAvailable: boolean;
+  availableStock: number;
+  vendorName: string;
+}
+
+// Type guard to check if item is authenticated cart item
+function isAuthenticatedCartItem(
+  item: CartItem,
+): item is AuthenticatedCartItem {
+  return "product" in item && "isAvailable" in item;
+}
+
+// Union type for all cart items
+type CartItem = AuthenticatedCartItem | GuestCartItem;
+
 interface CartSidebarProps {
   isOpen: boolean;
   onClose: () => void;
@@ -253,25 +279,24 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                     </p>
                     <ul className="space-y-1.5">
                       {cartItems
-                        .filter((item) => {
-                          if (isAuthenticated) {
-                            return (
-                              !item.isAvailable ||
-                              item.availableStock < item.quantity
-                            );
-                          }
-                          return false;
-                        })
-                        .map((item) => {
-                          const itemName = isAuthenticated
-                            ? item.product.name
-                            : item.name;
-                          const isOutOfStock = isAuthenticated
-                            ? !item.isAvailable
-                            : false;
-                          const availableStock = isAuthenticated
-                            ? item.availableStock
-                            : 0;
+                        .filter(
+                          (item: CartItem): item is AuthenticatedCartItem => {
+                            if (
+                              isAuthenticated &&
+                              isAuthenticatedCartItem(item)
+                            ) {
+                              return (
+                                !item.isAvailable ||
+                                item.availableStock < item.quantity
+                              );
+                            }
+                            return false;
+                          },
+                        )
+                        .map((item: AuthenticatedCartItem) => {
+                          const itemName = item.product.name;
+                          const isOutOfStock = !item.isAvailable;
+                          const availableStock = item.availableStock;
 
                           return (
                             <li
@@ -303,24 +328,30 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                 </div>
               )}
 
-              {cartItems.map((item) => {
+              {cartItems.map((item: CartItem) => {
                 // Handle both guest and authenticated cart items
                 const isGuestItem = !isAuthenticated;
-                const itemId = isGuestItem ? item.productId : item.id;
-                const itemName = isGuestItem ? item.name : item.product.name;
+                const itemId = isGuestItem
+                  ? (item as GuestCartItem).productId
+                  : (item as AuthenticatedCartItem).id;
+                const itemName = isGuestItem
+                  ? (item as GuestCartItem).name
+                  : (item as AuthenticatedCartItem).product.name;
                 const itemImage = isGuestItem
-                  ? item.thumbnailUrl
-                  : item.product.thumbnailUrl;
+                  ? (item as GuestCartItem).thumbnailUrl
+                  : (item as AuthenticatedCartItem).product.thumbnailUrl;
                 const itemPrice = isGuestItem
-                  ? item.price
-                  : item.currentPrice ||
-                    item.product.salePrice ||
-                    item.product.price;
+                  ? (item as GuestCartItem).price
+                  : (item as AuthenticatedCartItem).currentPrice ||
+                    (item as AuthenticatedCartItem).product.salePrice ||
+                    (item as AuthenticatedCartItem).product.price;
                 const itemVendor = isGuestItem
-                  ? item.vendorName
-                  : item.vendorName;
+                  ? (item as GuestCartItem).vendorName
+                  : (item as AuthenticatedCartItem).vendorName;
 
-                const availableStock = isGuestItem ? 999 : item.availableStock;
+                const availableStock = isGuestItem
+                  ? 999
+                  : (item as AuthenticatedCartItem).availableStock;
                 const isOutOfStock = isGuestItem ? false : availableStock === 0;
                 const exceedsStock = isGuestItem
                   ? false
