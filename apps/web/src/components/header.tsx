@@ -14,8 +14,9 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import UserMenu from "./user-menu";
 import CartSidebar from "./cart-sidebar";
-import { orpc } from "@/utils/orpc";
+import { client, orpc, queryClient } from "@/utils/orpc";
 import { useQuery } from "@tanstack/react-query";
+import { getGuestCartCount } from "@/utils/guest-cart";
 
 export default function Header() {
   const navigate = useNavigate();
@@ -32,9 +33,24 @@ export default function Header() {
     enabled: isClient,
   });
 
+  // Fetch cart data for authenticated users
+  const { data: cartData } = useQuery({
+    queryKey: ["cart"],
+    queryFn: async () => await client.cart.getCart(),
+    enabled: isClient && !!session?.user,
+    refetchOnWindowFocus: true,
+  });
+
   const [showCategories, setShowCategories] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+
+  // Clear cart cache when user signs out
+  useEffect(() => {
+    if (!session?.user && isClient) {
+      queryClient.removeQueries({ queryKey: ["cart"] });
+    }
+  }, [session?.user, isClient]);
 
   // Get search from URL
   const getSearchFromUrl = () => {
@@ -46,9 +62,12 @@ export default function Header() {
   };
 
   const [searchQuery, setSearchQuery] = useState(getSearchFromUrl());
+  const [guestCartCount, setGuestCartCount] = useState(0);
 
-  // Cart state - using localStorage for persistence
-  const [cartItemCount, setCartItemCount] = useState(0);
+  // Get cart item count - authenticated vs guest
+  const cartItemCount = session?.user
+    ? cartData?.itemCount || 0
+    : guestCartCount;
 
   // Sync search query with URL changes
   useEffect(() => {
@@ -63,36 +82,27 @@ export default function Header() {
     return () => window.removeEventListener("popstate", handleUrlChange);
   }, []);
 
-  // Initialize and listen for cart updates
+  // Clear cart cache when user signs out
   useEffect(() => {
-    // Initial count on mount
-    const updateCartCount = () => {
-      if (typeof window !== "undefined") {
-        try {
-          const cart = localStorage.getItem("cart");
-          const items: { quantity?: number }[] = cart
-            ? (JSON.parse(cart) as { quantity?: number }[])
-            : [];
-          // Count total quantity of all items
-          const total = items.reduce(
-            (sum: number, item) => sum + (item.quantity ?? 0),
-            0,
-          );
-          setCartItemCount(total);
-        } catch (error) {
-          console.error("Error reading cart:", error);
-          setCartItemCount(0);
-        }
-      }
-    };
+    if (!session?.user && isClient) {
+      queryClient.removeQueries({ queryKey: ["cart"] });
+    }
+  }, [session?.user, isClient]);
 
-    // Update on mount
-    updateCartCount();
+  // Track guest cart count
+  useEffect(() => {
+    if (!session?.user && isClient) {
+      setGuestCartCount(getGuestCartCount());
 
-    // Listen for updates
-    window.addEventListener("cartUpdated", updateCartCount);
-    return () => window.removeEventListener("cartUpdated", updateCartCount);
-  }, []);
+      const handleGuestCartUpdate = () => {
+        setGuestCartCount(getGuestCartCount());
+      };
+
+      window.addEventListener("guestCartUpdated", handleGuestCartUpdate);
+      return () =>
+        window.removeEventListener("guestCartUpdated", handleGuestCartUpdate);
+    }
+  }, [session?.user, isClient]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,15 +1,25 @@
-import { X, Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
+import {
+  X,
+  Minus,
+  Plus,
+  Trash2,
+  ShoppingBag,
+  AlertTriangle,
+} from "lucide-react";
 import { Button } from "./ui/button";
-import { useEffect, useState } from "react";
-
-interface CartItem {
-  id: string;
-  name: string;
-  price: number;
-  quantity: number;
-  image?: string;
-  vendor?: string;
-}
+import { client } from "@/utils/orpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
+import { Link } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
+import {
+  getGuestCart,
+  updateGuestCartQuantity,
+  removeFromGuestCart,
+  clearGuestCart,
+  type GuestCartItem,
+} from "@/utils/guest-cart";
 
 interface CartSidebarProps {
   isOpen: boolean;
@@ -17,56 +27,139 @@ interface CartSidebarProps {
 }
 
 export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const queryClient = useQueryClient();
+  const { data: session } = authClient.useSession();
+  const isAuthenticated = !!session?.user;
 
-  // Load cart items from localStorage
+  // Guest cart state
+  const [guestCartItems, setGuestCartItems] = useState<GuestCartItem[]>([]);
+
+  // Load guest cart on mount and when cart updates
   useEffect(() => {
-    if (isOpen) {
-      loadCart();
+    if (!isAuthenticated && isOpen) {
+      setGuestCartItems(getGuestCart());
     }
-  }, [isOpen]);
 
-  const loadCart = () => {
-    try {
-      const cart = localStorage.getItem("cart");
-      const items: CartItem[] = cart ? (JSON.parse(cart) as CartItem[]) : [];
-      setCartItems(items);
-    } catch (error) {
-      console.error("Error loading cart:", error);
-      setCartItems([]);
-    }
-  };
+    const handleGuestCartUpdate = () => {
+      if (!isAuthenticated) {
+        setGuestCartItems(getGuestCart());
+      }
+    };
 
-  const updateQuantity = (itemId: string, newQuantity: number) => {
+    window.addEventListener("guestCartUpdated", handleGuestCartUpdate);
+    return () =>
+      window.removeEventListener("guestCartUpdated", handleGuestCartUpdate);
+  }, [isAuthenticated, isOpen]);
+
+  // Fetch cart data for authenticated users
+  const {
+    data: cartData,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["cart"],
+    queryFn: async () => await client.cart.getCart(),
+    enabled: isAuthenticated && isOpen,
+    refetchOnWindowFocus: true,
+  });
+
+  // Mutations
+  const updateQuantityMutation = useMutation({
+    mutationFn: async ({
+      cartItemId,
+      quantity,
+    }: {
+      cartItemId: string;
+      quantity: number;
+    }) => {
+      return await client.cart.updateQuantity({ cartItemId, quantity });
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["cart"] });
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to update quantity");
+    },
+  });
+
+  const removeItemMutation = useMutation({
+    mutationFn: async (cartItemId: string) => {
+      return await client.cart.removeItem({ cartItemId });
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["cart"] });
+      toast.success("Item removed from cart");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to remove item");
+    },
+  });
+
+  const clearCartMutation = useMutation({
+    mutationFn: async () => {
+      return await client.cart.clearCart();
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["cart"] });
+      toast.success("Cart cleared");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to clear cart");
+    },
+  });
+
+  const updateQuantity = (cartItemId: string, newQuantity: number) => {
     if (newQuantity < 1) return;
-
-    const updatedItems = cartItems.map((item) =>
-      item.id === itemId ? { ...item, quantity: newQuantity } : item,
-    );
-    setCartItems(updatedItems);
-    localStorage.setItem("cart", JSON.stringify(updatedItems));
-    window.dispatchEvent(new Event("cartUpdated"));
+    updateQuantityMutation.mutate({ cartItemId, quantity: newQuantity });
   };
 
-  const removeItem = (itemId: string) => {
-    const updatedItems = cartItems.filter((item) => item.id !== itemId);
-    setCartItems(updatedItems);
-    localStorage.setItem("cart", JSON.stringify(updatedItems));
-    window.dispatchEvent(new Event("cartUpdated"));
+  const removeItem = (cartItemId: string) => {
+    removeItemMutation.mutate(cartItemId);
   };
 
   const clearCart = () => {
-    setCartItems([]);
-    localStorage.removeItem("cart");
-    window.dispatchEvent(new Event("cartUpdated"));
+    clearCartMutation.mutate();
   };
 
-  const subtotal = cartItems.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
-  );
+  // Calculate cart summary based on auth status
+  const cart = isAuthenticated ? cartData?.cart : null;
+  const cartItems = isAuthenticated ? cart?.items || [] : guestCartItems;
+
+  const subtotal = isAuthenticated
+    ? parseFloat(cartData?.subtotal || "0")
+    : guestCartItems.reduce(
+        (sum, item) => sum + parseFloat(item.price) * item.quantity,
+        0,
+      );
+
+  const hasUnavailableItems = isAuthenticated
+    ? cartData?.hasUnavailableItems || false
+    : false; // Guest cart doesn't have real-time stock validation
+
   const shipping = subtotal > 0 ? (subtotal >= 5000 ? 0 : 100) : 0;
   const total = subtotal + shipping;
+
+  // Guest cart operations
+  const handleGuestUpdateQuantity = (
+    productId: string,
+    newQuantity: number,
+  ) => {
+    if (newQuantity < 1) return;
+    updateGuestCartQuantity(productId, newQuantity);
+    setGuestCartItems(getGuestCart());
+  };
+
+  const handleGuestRemoveItem = (productId: string) => {
+    removeFromGuestCart(productId);
+    setGuestCartItems(getGuestCart());
+    toast.success("Item removed from cart");
+  };
+
+  const handleGuestClearCart = () => {
+    clearGuestCart();
+    setGuestCartItems([]);
+    toast.success("Cart cleared");
+  };
 
   return (
     <>
@@ -107,7 +200,27 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
 
         {/* Cart Items */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-          {cartItems.length === 0 ? (
+          {isLoading ? (
+            <div className="flex items-center justify-center h-full">
+              <p className="text-gray-500 dark:text-gray-400">
+                Loading cart...
+              </p>
+            </div>
+          ) : error ? (
+            <div className="flex flex-col items-center justify-center h-full text-center py-12">
+              <p className="text-red-600 dark:text-red-400 mb-4">
+                Failed to load cart
+              </p>
+              <Button
+                onClick={() =>
+                  void queryClient.invalidateQueries({ queryKey: ["cart"] })
+                }
+                className="bg-[#1e5a96] hover:bg-[#1e5a96]/90 text-white"
+              >
+                Retry
+              </Button>
+            </div>
+          ) : cartItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center py-12">
               <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
                 <ShoppingBag className="w-10 h-10 text-gray-400" />
@@ -127,90 +240,183 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
             </div>
           ) : (
             <div className="space-y-4">
-              {cartItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex gap-4 p-3 sm:p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 hover:shadow-md transition-shadow"
-                >
-                  {/* Product Image */}
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg bg-gray-200 dark:bg-gray-700 flex-shrink-0 overflow-hidden">
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <ShoppingBag className="w-8 h-8 text-gray-400" />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Product Details */}
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-sm sm:text-base text-gray-900 dark:text-white truncate mb-1">
-                      {item.name}
-                    </h3>
-                    {item.vendor && (
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-                        by {item.vendor}
-                      </p>
-                    )}
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <p className="text-base sm:text-lg font-semibold text-[#1e5a96] dark:text-[#1eb3e0]">
-                        ৳{(item.price * item.quantity).toLocaleString()}
-                      </p>
-
-                      {/* Quantity Controls */}
-                      <div className="flex items-center gap-2 bg-white dark:bg-gray-900 rounded-lg border border-gray-300 dark:border-gray-600">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() =>
-                            updateQuantity(item.id, item.quantity - 1)
-                          }
-                          disabled={item.quantity <= 1}
-                          className="h-8 w-8 text-gray-600 dark:text-gray-300 hover:text-[#1e5a96] dark:hover:text-[#1eb3e0] disabled:opacity-50"
-                        >
-                          <Minus className="w-3 h-3" />
-                        </Button>
-                        <span className="text-sm font-medium w-8 text-center text-gray-900 dark:text-white">
-                          {item.quantity}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() =>
-                            updateQuantity(item.id, item.quantity + 1)
-                          }
-                          className="h-8 w-8 text-gray-600 dark:text-gray-300 hover:text-[#1e5a96] dark:hover:text-[#1eb3e0]"
-                        >
-                          <Plus className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    </div>
-
-                    {/* Remove Button */}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => removeItem(item.id)}
-                      className="mt-2 text-xs text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 p-1 h-auto"
-                    >
-                      <Trash2 className="w-3 h-3 mr-1" />
-                      Remove
-                    </Button>
+              {/* Stock warning banner */}
+              {hasUnavailableItems && (
+                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 flex gap-3">
+                  <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="font-medium text-amber-900 dark:text-amber-200 text-sm">
+                      Stock Availability Issue
+                    </h4>
+                    <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                      Some items in your cart are out of stock or have limited
+                      availability. Please adjust quantities to proceed with
+                      checkout.
+                    </p>
                   </div>
                 </div>
-              ))}
+              )}
+
+              {cartItems.map((item) => {
+                // Handle both guest and authenticated cart items
+                const isGuestItem = !isAuthenticated;
+                const itemId = isGuestItem ? item.productId : item.id;
+                const itemName = isGuestItem ? item.name : item.product.name;
+                const itemImage = isGuestItem
+                  ? item.thumbnailUrl
+                  : item.product.thumbnailUrl;
+                const itemPrice = isGuestItem
+                  ? item.price
+                  : item.currentPrice ||
+                    item.product.salePrice ||
+                    item.product.price;
+                const itemVendor = isGuestItem
+                  ? item.vendorName
+                  : item.vendorName;
+
+                const isOutOfStock = isGuestItem ? false : !item.isAvailable;
+                const exceedsStock = isGuestItem
+                  ? false
+                  : item.availableStock < item.quantity &&
+                    item.availableStock > 0;
+
+                return (
+                  <div
+                    key={itemId}
+                    className={`flex gap-4 p-3 sm:p-4 rounded-xl border ${
+                      isOutOfStock
+                        ? "border-red-200 dark:border-red-800 bg-red-50/50 dark:bg-red-900/10"
+                        : exceedsStock
+                          ? "border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10"
+                          : "border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50"
+                    } hover:shadow-md transition-shadow`}
+                  >
+                    {/* Product Image */}
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg bg-gray-200 dark:bg-gray-700 shrink-0 overflow-hidden relative">
+                      {itemImage ? (
+                        <img
+                          src={itemImage}
+                          alt={itemName}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <ShoppingBag className="w-8 h-8 text-gray-400" />
+                        </div>
+                      )}
+                      {isOutOfStock && (
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                          <span className="text-white text-xs font-semibold">
+                            Out of Stock
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Product Details */}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-medium text-sm sm:text-base text-gray-900 dark:text-white truncate mb-1">
+                        {itemName}
+                      </h3>
+                      {itemVendor && (
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                          by {itemVendor}
+                        </p>
+                      )}
+
+                      {/* Stock warning */}
+                      {exceedsStock && !isOutOfStock && !isGuestItem && (
+                        <div className="flex items-center gap-1 mb-2">
+                          <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                          <p className="text-xs text-amber-700 dark:text-amber-300">
+                            Only {item.availableStock} available
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <p className="text-base sm:text-lg font-semibold text-[#1e5a96] dark:text-[#1eb3e0]">
+                          ৳
+                          {(
+                            parseFloat(itemPrice) * item.quantity
+                          ).toLocaleString()}
+                        </p>
+
+                        {/* Quantity Controls */}
+                        <div className="flex items-center gap-2 bg-white dark:bg-gray-900 rounded-lg border border-gray-300 dark:border-gray-600">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() =>
+                              isGuestItem
+                                ? handleGuestUpdateQuantity(
+                                    itemId,
+                                    item.quantity - 1,
+                                  )
+                                : updateQuantity(itemId, item.quantity - 1)
+                            }
+                            disabled={
+                              item.quantity <= 1 ||
+                              (!isGuestItem && updateQuantityMutation.isPending)
+                            }
+                            className="h-8 w-8 text-gray-600 dark:text-gray-300 hover:text-[#1e5a96] dark:hover:text-[#1eb3e0] disabled:opacity-50"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </Button>
+                          <span className="text-sm font-medium w-8 text-center text-gray-900 dark:text-white">
+                            {item.quantity}
+                          </span>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() =>
+                              isGuestItem
+                                ? handleGuestUpdateQuantity(
+                                    itemId,
+                                    item.quantity + 1,
+                                  )
+                                : updateQuantity(itemId, item.quantity + 1)
+                            }
+                            disabled={
+                              (!isGuestItem &&
+                                updateQuantityMutation.isPending) ||
+                              (!isGuestItem &&
+                                item.quantity >= item.availableStock)
+                            }
+                            className="h-8 w-8 text-gray-600 dark:text-gray-300 hover:text-[#1e5a96] dark:hover:text-[#1eb3e0] disabled:opacity-50"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Remove Button */}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          isGuestItem
+                            ? handleGuestRemoveItem(itemId)
+                            : removeItem(itemId)
+                        }
+                        disabled={!isGuestItem && removeItemMutation.isPending}
+                        className="mt-2 text-xs text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 p-1 h-auto"
+                      >
+                        <Trash2 className="w-3 h-3 mr-1" />
+                        Remove
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
 
               {/* Clear Cart */}
               {cartItems.length > 0 && (
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={clearCart}
+                  onClick={isAuthenticated ? clearCart : handleGuestClearCart}
+                  disabled={!isAuthenticated && clearCartMutation.isPending}
                   className="w-full text-red-600 dark:text-red-400 border-red-300 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/20"
                 >
                   <Trash2 className="w-4 h-4 mr-2" />
@@ -222,7 +428,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
         </div>
 
         {/* Footer - Summary */}
-        {cartItems.length > 0 && (
+        {cartItems.length > 0 && !isLoading && (
           <div className="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 px-4 sm:px-6 py-4 space-y-3">
             <div className="space-y-2 text-sm">
               <div className="flex justify-between text-gray-600 dark:text-gray-400">
@@ -255,15 +461,26 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
               </div>
             </div>
 
-            <Button
-              className="w-full bg-[#1e5a96] hover:bg-[#1e5a96]/90 text-white h-11 text-base font-semibold"
-              onClick={() => {
-                // Handle checkout
-                window.location.href = "/checkout";
-              }}
-            >
-              Proceed to Checkout
-            </Button>
+            {!isAuthenticated ? (
+              <Link to="/login" className="w-full">
+                <Button className="w-full bg-[#1e5a96] hover:bg-[#1e5a96]/90 text-white h-11 text-base font-semibold">
+                  Sign In to Checkout
+                </Button>
+              </Link>
+            ) : (
+              <Button
+                className="w-full bg-[#1e5a96] hover:bg-[#1e5a96]/90 text-white h-11 text-base font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                onClick={() => {
+                  // Handle checkout
+                  window.location.href = "/checkout";
+                }}
+                disabled={hasUnavailableItems}
+              >
+                {hasUnavailableItems
+                  ? "Fix Cart Issues"
+                  : "Proceed to Checkout"}
+              </Button>
+            )}
 
             <Button
               variant="outline"

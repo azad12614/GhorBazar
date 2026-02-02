@@ -23,6 +23,18 @@ export async function getOrCreateCart(userId: string) {
               stockQuantity: true,
               reservedStock: true,
               status: true,
+              vendorId: true,
+            },
+            with: {
+              vendor: {
+                with: {
+                  vendorProfile: {
+                    columns: {
+                      businessName: true,
+                    },
+                  },
+                },
+              },
             },
           },
         },
@@ -44,7 +56,31 @@ export async function getOrCreateCart(userId: string) {
       with: {
         items: {
           with: {
-            product: true,
+            product: {
+              columns: {
+                id: true,
+                name: true,
+                slug: true,
+                thumbnailUrl: true,
+                price: true,
+                salePrice: true,
+                stockQuantity: true,
+                reservedStock: true,
+                status: true,
+                vendorId: true,
+              },
+              with: {
+                vendor: {
+                  with: {
+                    vendorProfile: {
+                      columns: {
+                        businessName: true,
+                      },
+                    },
+                  },
+                },
+              },
+            },
           },
         },
       },
@@ -245,18 +281,25 @@ export async function getCartWithTotals(userId: string) {
       item.salePriceAtAdd || item.priceAtAdd,
     );
 
+    // Calculate available stock
+    const availableStock =
+      item.product.stockQuantity - (item.product.reservedStock || 0);
+
     const itemTotal = currentPrice * item.quantity;
     subtotal += itemTotal;
 
+    // Check if product is active and has enough stock
     const isAvailable =
-      item.product.status === "active" &&
-      item.product.stockQuantity - (item.product.reservedStock || 0) >=
-        item.quantity;
+      item.product.status === "active" && availableStock >= item.quantity;
 
     const priceChanged = currentPrice !== priceAtAdd;
 
     if (!isAvailable) hasUnavailableItems = true;
     if (priceChanged) hasPriceChanges = true;
+
+    // Get vendor business name
+    const vendorName =
+      item.product.vendor?.vendorProfile?.businessName || "Unknown Vendor";
 
     return {
       ...item,
@@ -264,6 +307,8 @@ export async function getCartWithTotals(userId: string) {
       itemTotal: itemTotal.toFixed(2),
       isAvailable,
       priceChanged,
+      availableStock,
+      vendorName,
     };
   });
 

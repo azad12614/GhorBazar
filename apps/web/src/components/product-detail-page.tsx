@@ -17,6 +17,11 @@ import { StockBadge } from "@/components/stock-badge";
 import { QuantitySelector } from "@/components/quantity-selector";
 import { ProductCard } from "@/components/homepage/product-card";
 import { toast } from "sonner";
+import { client } from "@/utils/orpc";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { authClient } from "@/lib/auth-client";
+import { useNavigate } from "@tanstack/react-router";
+import { addToGuestCart } from "@/utils/guest-cart";
 
 interface ProductImage {
   id: string;
@@ -67,6 +72,9 @@ export function ProductDetailPage({
   product,
   relatedProducts = [],
 }: ProductDetailPageProps) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { data: session } = authClient.useSession();
   const [quantity, setQuantity] = useState(product.minimumOrderQuantity || 1);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -125,13 +133,22 @@ export function ProductDetailPage({
     return parseInt(price).toLocaleString("en-BD");
   };
 
-  interface CartItem {
-    id: string;
-    name: string;
-    imageUrl: string | null;
-    price: string;
-    quantity: number;
-  }
+  // Add to cart mutation
+  const addToCartMutation = useMutation({
+    mutationFn: async (qty: number) => {
+      return await client.cart.addItem({
+        productId: product.id,
+        quantity: qty,
+      });
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["cart"] });
+      toast.success(`${product.name} added to cart!`);
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to add to cart");
+    },
+  });
 
   // Handle add to cart
   const handleAddToCart = () => {
@@ -145,33 +162,37 @@ export function ProductDetailPage({
       return;
     }
 
-    const cart: CartItem[] = JSON.parse(
-      localStorage.getItem("cart") ?? "[]",
-    ) as CartItem[];
-    const existingItem = cart.find((item) => item.id === product.id);
-
-    if (existingItem) {
-      existingItem.quantity += quantity;
-      toast.success(`Updated ${product.name} quantity in cart!`);
-    } else {
-      cart.push({
-        id: product.id,
+    // Check if user is authenticated
+    if (!session?.user) {
+      // Add to guest cart
+      addToGuestCart({
+        productId: product.id,
         name: product.name,
-        imageUrl: product.thumbnailUrl,
         price: effectivePrice,
-        quantity: quantity,
+        thumbnailUrl: product.thumbnailUrl,
+        quantity,
+        vendorName: product.businessName,
       });
       toast.success(`${product.name} added to cart!`);
+      return;
     }
 
-    localStorage.setItem("cart", JSON.stringify(cart));
-    window.dispatchEvent(new CustomEvent("cartUpdated", { detail: { cart } }));
+    addToCartMutation.mutate(quantity);
   };
 
   // Handle buy now
   const handleBuyNow = () => {
+    if (!session?.user) {
+      toast.error("Please sign in to proceed");
+      void navigate({ to: "/login" });
+      return;
+    }
+
     handleAddToCart();
-    toast.success("Added to cart! Checkout coming soon.");
+    // Navigate to checkout after adding to cart
+    setTimeout(() => {
+      window.location.href = "/checkout";
+    }, 1000);
   };
 
   // Handle wishlist toggle
@@ -437,11 +458,11 @@ export function ProductDetailPage({
                   <Button
                     size="lg"
                     onClick={handleAddToCart}
-                    disabled={isOutOfStock}
+                    disabled={isOutOfStock || addToCartMutation.isPending}
                     className="flex-1 h-11 text-base font-bold bg-linear-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 transition-all"
                   >
                     <ShoppingCart className="mr-2 h-4 w-4" />
-                    Add to Cart
+                    {addToCartMutation.isPending ? "Adding..." : "Add to Cart"}
                   </Button>
                   <Button
                     size="lg"

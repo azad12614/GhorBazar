@@ -4,6 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useState } from "react";
 import { toast } from "sonner";
+import { client } from "@/utils/orpc";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { authClient } from "@/lib/auth-client";
+import { addToGuestCart } from "@/utils/guest-cart";
 
 interface ProductCardProps {
   id: string;
@@ -36,6 +40,8 @@ export function ProductCard({
   vendorName,
   stockQuantity = 0,
 }: ProductCardProps) {
+  const queryClient = useQueryClient();
+  const { data: session } = authClient.useSession();
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [showQuickView, setShowQuickView] = useState(false);
   const effectivePrice = salePrice || price;
@@ -50,13 +56,22 @@ export function ProductCard({
     return parseInt(p).toLocaleString("en-BD");
   };
 
-  interface CartItem {
-    id: string;
-    name: string;
-    imageUrl: string | null;
-    price: string;
-    quantity: number;
-  }
+  // Add to cart mutation
+  const addToCartMutation = useMutation({
+    mutationFn: async () => {
+      return await client.cart.addItem({
+        productId: id,
+        quantity: 1,
+      });
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["cart"] });
+      toast.success(`${name} added to cart!`);
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to add to cart");
+    },
+  });
 
   const addToCart = (e?: React.MouseEvent) => {
     if (e) {
@@ -64,39 +79,22 @@ export function ProductCard({
       e.stopPropagation();
     }
 
-    let cart: CartItem[] = [];
-    try {
-      const storedCart = localStorage.getItem("cart");
-      if (storedCart) {
-        cart = JSON.parse(storedCart) as CartItem[];
-      }
-    } catch (error) {
-      console.error("Failed to parse cart from localStorage", error);
-      toast.error("We had trouble loading your cart. Your cart has been reset.");
-      localStorage.removeItem("cart");
-      cart = [];
-    }
-    const existingItem = cart.find((item) => item.id === id);
-
-    if (existingItem) {
-      existingItem.quantity += 1;
-      toast.success(`${name} quantity updated in cart!`);
-    } else {
-      cart.push({
-        id,
+    // Check if user is authenticated
+    if (!session?.user) {
+      // Add to guest cart
+      addToGuestCart({
+        productId: id,
         name,
-        imageUrl,
         price: effectivePrice,
+        thumbnailUrl: imageUrl,
         quantity: 1,
+        vendorName,
       });
       toast.success(`${name} added to cart!`);
+      return;
     }
 
-    localStorage.setItem("cart", JSON.stringify(cart));
-
-    // Dispatch custom event
-    const event = new CustomEvent("cartUpdated", { detail: { cart } });
-    window.dispatchEvent(event);
+    addToCartMutation.mutate();
   };
 
   return (
@@ -258,10 +256,10 @@ export function ProductCard({
             size="sm"
             onClick={(e) => addToCart(e)}
             className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground text-xs md:text-sm h-8 md:h-9 rounded-lg shadow-sm hover:shadow-md transition-shadow"
-            disabled={isOutOfStock}
+            disabled={isOutOfStock || addToCartMutation.isPending}
           >
             <ShoppingCart className="w-3 h-3 md:w-4 md:h-4 mr-1" />
-            Add
+            {addToCartMutation.isPending ? "Adding..." : "Add"}
           </Button>
           <Button
             size="sm"
