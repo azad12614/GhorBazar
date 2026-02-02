@@ -2,10 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { Heart, ShoppingCart, Star, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { client } from "@/utils/orpc";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
 import { addToGuestCart } from "@/utils/guest-cart";
 
@@ -51,6 +51,20 @@ export function ProductCard({
   // Generate slug from name if not provided (for mock data)
   const productSlug = slug || name.toLowerCase().replace(/\s+/g, "-");
 
+  // Check if product is in wishlist
+  const { data: wishlistStatus } = useQuery({
+    queryKey: ["wishlist", "status", id],
+    queryFn: async () => await client.wishlist.isInWishlist({ productId: id }),
+    enabled: !!session?.user,
+  });
+
+  // Update local state when wishlist status changes
+  useEffect(() => {
+    if (wishlistStatus) {
+      setIsWishlisted(wishlistStatus.inWishlist);
+    }
+  }, [wishlistStatus]);
+
   // Format price with commas for Bangladeshi Taka
   const formatPrice = (p: string) => {
     return parseInt(p).toLocaleString("en-BD");
@@ -70,6 +84,27 @@ export function ProductCard({
     },
     onError: (error: Error) => {
       toast.error(error.message || "Failed to add to cart");
+    },
+  });
+
+  // Toggle wishlist mutation
+  const toggleWishlistMutation = useMutation({
+    mutationFn: async () => {
+      return await client.wishlist.toggleWishlist({ productId: id });
+    },
+    onSuccess: (result) => {
+      setIsWishlisted(result.inWishlist);
+      toast.success(
+        result.inWishlist ? "Added to wishlist" : "Removed from wishlist",
+      );
+      void queryClient.invalidateQueries({ queryKey: ["wishlist"] });
+      void queryClient.invalidateQueries({ queryKey: ["wishlist", "count"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["wishlist", "status", id],
+      });
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to update wishlist");
     },
   });
 
@@ -95,6 +130,18 @@ export function ProductCard({
     }
 
     addToCartMutation.mutate();
+  };
+
+  const toggleWishlist = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!session?.user) {
+      toast.error("Please login to add to wishlist");
+      return;
+    }
+
+    toggleWishlistMutation.mutate();
   };
 
   return (
@@ -136,15 +183,13 @@ export function ProductCard({
 
         {/* Wishlist Button */}
         <button
-          onClick={(e) => {
-            e.preventDefault();
-            setIsWishlisted(!isWishlisted);
-          }}
-          className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-card/90 flex items-center justify-center hover:bg-card transition-colors shadow-md hover:shadow-lg"
+          onClick={toggleWishlist}
+          disabled={toggleWishlistMutation.isPending}
+          className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-card/90 flex items-center justify-center hover:bg-card transition-colors shadow-md hover:shadow-lg disabled:opacity-50"
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
         >
           <Heart
-            className={`w-4 h-4 ${isWishlisted ? "fill-destructive text-destructive" : "text-muted-foreground"}`}
+            className={`w-4 h-4 transition-all ${isWishlisted ? "fill-red-500 text-red-500" : "text-muted-foreground"}`}
           />
         </button>
 

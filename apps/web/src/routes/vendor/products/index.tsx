@@ -66,6 +66,8 @@ function VendorProductsList() {
     "all",
   );
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [editingStockId, setEditingStockId] = useState<string | null>(null);
+  const [editStockValue, setEditStockValue] = useState<number>(0);
 
   // Fetch products
   const {
@@ -100,6 +102,45 @@ function VendorProductsList() {
       toast.error("Failed to delete product");
     },
   });
+
+  // Update stock mutation
+  const updateStockMutation = useMutation({
+    mutationFn: async ({
+      productId,
+      stockQuantity,
+    }: {
+      productId: string;
+      stockQuantity: number;
+    }) => {
+      return await client.vendor.updateProduct({ productId, stockQuantity });
+    },
+    onSuccess: () => {
+      toast.success("Stock updated successfully");
+      setEditingStockId(null);
+      void queryClient.invalidateQueries({ queryKey: ["vendor", "products"] });
+    },
+    onError: () => {
+      toast.error("Failed to update stock");
+    },
+  });
+
+  const handleStockEdit = (product: Product) => {
+    setEditingStockId(product.id);
+    setEditStockValue(product.stockQuantity);
+  };
+
+  const handleStockSave = (productId: string) => {
+    if (editStockValue < 0) {
+      toast.error("Stock quantity cannot be negative");
+      return;
+    }
+    updateStockMutation.mutate({ productId, stockQuantity: editStockValue });
+  };
+
+  const handleStockCancel = () => {
+    setEditingStockId(null);
+    setEditStockValue(0);
+  };
 
   const products = (productsData?.products ?? []) as Product[];
   const pagination = productsData?.pagination;
@@ -341,18 +382,106 @@ function VendorProductsList() {
                               </p>
                             )}
                           </td>
-                          <td className="p-4 text-center">
-                            <span
-                              className={`text-sm font-medium ${
-                                product.stockQuantity <= 0
-                                  ? "text-destructive"
-                                  : product.stockQuantity <= 10
-                                    ? "text-warning"
-                                    : "text-foreground"
-                              }`}
-                            >
-                              {product.stockQuantity}
-                            </span>
+                          <td
+                            className="p-4 text-center"
+                            onClick={(e: React.MouseEvent) =>
+                              e.stopPropagation()
+                            }
+                          >
+                            {editingStockId === product.id ? (
+                              <div className="flex items-center justify-center gap-1">
+                                <input
+                                  type="number"
+                                  value={editStockValue}
+                                  onChange={(e) =>
+                                    setEditStockValue(
+                                      parseInt(e.target.value) || 0,
+                                    )
+                                  }
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                      handleStockSave(product.id);
+                                    } else if (e.key === "Escape") {
+                                      handleStockCancel();
+                                    }
+                                  }}
+                                  className="w-16 h-8 px-2 text-center text-sm border rounded focus:outline-none focus:ring-2 focus:ring-primary"
+                                  autoFocus
+                                  min="0"
+                                />
+                                <button
+                                  onClick={() => handleStockSave(product.id)}
+                                  disabled={updateStockMutation.isPending}
+                                  className="p-1 text-green-600 hover:bg-green-50 rounded disabled:opacity-50"
+                                  title="Save (Enter)"
+                                >
+                                  <svg
+                                    className="h-4 w-4"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M5 13l4 4L19 7"
+                                    />
+                                  </svg>
+                                </button>
+                                <button
+                                  onClick={handleStockCancel}
+                                  disabled={updateStockMutation.isPending}
+                                  className="p-1 text-red-600 hover:bg-red-50 rounded disabled:opacity-50"
+                                  title="Cancel (Esc)"
+                                >
+                                  <svg
+                                    className="h-4 w-4"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M6 18L18 6M6 6l12 12"
+                                    />
+                                  </svg>
+                                </button>
+                              </div>
+                            ) : (
+                              <div
+                                className="flex items-center justify-center gap-1 cursor-pointer hover:bg-muted/50 rounded px-2 py-1 group"
+                                onClick={() => handleStockEdit(product)}
+                                title="Click to edit stock"
+                              >
+                                <span
+                                  className={`text-sm font-medium ${
+                                    product.stockQuantity <= 0
+                                      ? "text-destructive"
+                                      : product.stockQuantity <= 10
+                                        ? "text-warning"
+                                        : "text-foreground"
+                                  }`}
+                                >
+                                  {product.stockQuantity}
+                                </span>
+                                <svg
+                                  className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                                  />
+                                </svg>
+                              </div>
+                            )}
                           </td>
                           <td className="p-4 text-center">
                             {getStatusBadge(product.status)}

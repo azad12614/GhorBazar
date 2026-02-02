@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   ShoppingCart,
   Store,
@@ -18,7 +18,7 @@ import { QuantitySelector } from "@/components/quantity-selector";
 import { ProductCard } from "@/components/homepage/product-card";
 import { toast } from "sonner";
 import { client } from "@/utils/orpc";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
 import { useNavigate } from "@tanstack/react-router";
 import { addToGuestCart } from "@/utils/guest-cart";
@@ -78,6 +78,21 @@ export function ProductDetailPage({
   const [quantity, setQuantity] = useState(product.minimumOrderQuantity || 1);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+
+  // Check if product is in wishlist
+  const { data: wishlistStatus } = useQuery({
+    queryKey: ["wishlist", "status", product.id],
+    queryFn: async () =>
+      await client.wishlist.isInWishlist({ productId: product.id }),
+    enabled: !!session?.user,
+  });
+
+  // Update local state when wishlist status changes
+  useEffect(() => {
+    if (wishlistStatus) {
+      setIsWishlisted(wishlistStatus.inWishlist);
+    }
+  }, [wishlistStatus]);
 
   // Build images array from product images or fallback to thumbnail
   const allImages: { url: string; alt: string }[] = [];
@@ -195,10 +210,36 @@ export function ProductDetailPage({
     }, 1000);
   };
 
+  // Toggle wishlist mutation
+  const toggleWishlistMutation = useMutation({
+    mutationFn: async () => {
+      return await client.wishlist.toggleWishlist({ productId: product.id });
+    },
+    onSuccess: (result) => {
+      setIsWishlisted(result.inWishlist);
+      toast.success(
+        result.inWishlist ? "Added to wishlist" : "Removed from wishlist",
+      );
+      void queryClient.invalidateQueries({ queryKey: ["wishlist"] });
+      void queryClient.invalidateQueries({ queryKey: ["wishlist", "count"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["wishlist", "status", product.id],
+      });
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to update wishlist");
+    },
+  });
+
   // Handle wishlist toggle
   const toggleWishlist = () => {
-    setIsWishlisted(!isWishlisted);
-    toast.success(isWishlisted ? "Removed from wishlist" : "Added to wishlist");
+    if (!session?.user) {
+      toast.error("Please login to add to wishlist");
+      void navigate({ to: "/login" });
+      return;
+    }
+
+    toggleWishlistMutation.mutate();
   };
 
   // Handle share

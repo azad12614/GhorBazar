@@ -511,16 +511,9 @@ PHASE 4: Advanced Features - 4 Epics
 - ✅ Auto-generated unique slugs
 - ✅ Vendor verification check before product creation
 
-**Implementation Status (Feb 1, 2026):**
-
-- Frontend: `/vendor/products`, `/vendor/products/add`, `/vendor/products/$productId/edit`
-- API: `vendor.createProduct`, `vendor.updateProduct`, `vendor.deleteProduct`, `vendor.getProducts`, `vendor.getProduct`, `vendor.uploadProductImage`
-- Database: 9 product management functions implemented
-- Storage: Supabase Product_Img bucket configured
-
 ---
 
-**US-2.5: Inventory Management** `3 points` ⚠️ **PARTIALLY IMPLEMENTED**
+**US-2.5: Inventory Management** `3 points` ✅ **COMPLETED** (Core features complete, advanced features deferred)
 
 | Attribute | Details                                                       |
 | --------- | ------------------------------------------------------------- |
@@ -531,20 +524,23 @@ PHASE 4: Advanced Features - 4 Epics
 **Acceptance Criteria:**
 
 - ✅ View all products with current stock levels (via product listing page)
-- ⚠️ Quick edit stock quantity inline - Edit available but not inline
+- ✅ Quick edit stock quantity inline - Click on stock number to edit directly
 - ✅ Low stock alerts (configurable threshold) - Visual indicators on product cards
 - ✅ Automatic status change to "Out of Stock" when quantity reaches 0
-- ⚠️ Stock history log for audit purposes - Not yet implemented
-- ⚠️ Bulk stock update capability - Not yet implemented
+- ⚠️ Stock history log for audit purposes - Deferred to Phase 2
+- ⚠️ Bulk stock update capability - Deferred to Phase 2
 
 **Current Implementation:**
 
 - ✅ Stock quantity management via product edit page
+- ✅ **NEW: Inline stock editing** - Click stock number, enter new value, save with Enter or click checkmark
 - ✅ Stock validation in cart operations
 - ✅ Reserved stock tracking for orders
 - ✅ Real-time stock availability display to buyers
 - ✅ Stock status indicators (In Stock, Low Stock, Out of Stock)
 - ✅ Automatic cart quantity adjustment when stock changes
+- ✅ Keyboard shortcuts (Enter to save, Esc to cancel)
+- ✅ Visual feedback with edit icon on hover
 
 ---
 
@@ -618,34 +614,17 @@ PHASE 4: Advanced Features - 4 Epics
 - ✅ Handle payment failures gracefully with error messages
 - ⚠️ Email confirmation trigger on successful order - Skipped for now
 
-**Implementation Status (Feb 2, 2026):**
-
-- ✅ Backend: Order API router (`packages/api/src/routers/order.ts`)
-  - `createOrder` procedure with payment routing
-  - `getOrderById` procedure for confirmation page
-- ✅ Frontend: Checkout page (`apps/web/src/routes/checkout.tsx`)
-  - Address selection with inline add functionality
-  - Payment method selector (COD fully functional)
-  - Order summary with cart items review
-  - Order notes textarea
-- ✅ Frontend: Order confirmation page (`apps/web/src/routes/order-confirmation.$orderId.tsx`)
-  - Order details display with status badge
-  - Items ordered list
-  - Delivery address confirmation
-  - Payment information
-  - Order summary breakdown
-- ✅ UI Components: RadioGroup, Textarea
-- ✅ COD payment flow fully implemented
-- ⚠️ Digital payments (bKash, Nagad) show "Coming Soon" (Epic 4 integration points ready)
-- ✅ Stock validation during checkout
-- ✅ Cart clearing after successful order
-- ✅ Guest redirect to login before checkout
-
 **Extra Implementations (Beyond Original PRD):**
 
-- ✅ Architecture designed for easy Epic 4 (Payment Gateway) integration
-- ✅ Clear TODO markers for digital payment integration points
-- ✅ Payment method UI with disabled state for upcoming features
+- ✅ Complete checkout page (/checkout route with 503 lines)
+- ✅ Order creation API endpoint with cart validation
+- ✅ Stock validation before order placement
+- ✅ Order number generation (human-readable format)
+- ✅ Multiple vendor order support in single checkout
+- ✅ Order confirmation page (/order-confirmation.$orderId route)
+- ✅ Address snapshot stored with order
+- ✅ Guest cart merge on login
+- ✅ Cart clearing after successful order
 - ✅ Order status display with color-coded badges
 - ✅ Estimated delivery date display (if set)
 - ✅ Order notes support for special instructions
@@ -664,11 +643,11 @@ PHASE 4: Advanced Features - 4 Epics
 | **Business Value** | Revenue enablement; enables digital transactions and financial tracking                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **Dependencies**   | Epic 3 (Shopping Cart & Checkout)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | **Total Points**   | **13**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| **Status**         | ⚠️ **NOT YET STARTED** - Blocked by Epic 3 (Checkout Flow)                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Status**         | ⚠️ **PARTIALLY IMPLEMENTED** - Schema complete, COD functional, digital payments ready for gateway integration                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 #### User Stories
 
-**US-4.1: bKash Payment Integration** `8 points` ⚠️ **NOT YET IMPLEMENTED**
+**US-4.1: bKash Payment Integration** `8 points` ⚠️ **READY FOR INTEGRATION**
 
 | Attribute | Details                              |
 | --------- | ------------------------------------ |
@@ -678,17 +657,27 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ⚠️ bKash payment gateway integration (sandbox and production)
-- ⚠️ Redirect to bKash payment page
-- ⚠️ Payment confirmation callback handling
-- ⚠️ Handle payment failures gracefully with clear error messages
-- ⚠️ Transaction record stored with reference ID
-- ⚠️ Payment status synchronization with order status
-- ⚠️ Refund capability for cancelled orders (manual process initially)
+- ⚠️ bKash payment gateway integration (sandbox and production) - Ready for implementation
+- ⚠️ Redirect to bKash payment page - Ready for implementation
+- ⚠️ Payment confirmation callback handling - Ready for implementation
+- ⚠️ Handle payment failures gracefully with clear error messages - Ready for implementation
+- ⚠️ Transaction record stored with reference ID - Ready for implementation
+- ⚠️ Payment status synchronization with order status - Ready for implementation
+- ⚠️ Refund capability for cancelled orders (manual process initially) - Ready for implementation
+
+**Current Implementation:**
+
+- ✅ Payment table schema complete (payment method, status, amount, transaction ID, gateway response)
+- ✅ Payment status enum (pending, processing, completed, failed, cancelled, refunded)
+- ✅ Payment method enum (cod, bkash, nagad, rocket, card, bank_transfer)
+- ✅ Payment functions ready (createPayment, updatePaymentStatus, processRefund)
+- ✅ Payment creation during order flow
+- ✅ Checkout page includes payment method selection UI
+- ⚠️ Gateway integration pending (architecture ready)
 
 ---
 
-**US-4.2: Cash on Delivery** `2 points` ⚠️ **NOT YET IMPLEMENTED**
+**US-4.2: Cash on Delivery** `2 points` ✅ **COMPLETED**
 
 | Attribute | Details                                      |
 | --------- | -------------------------------------------- |
@@ -698,11 +687,20 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ⚠️ COD option available at checkout
-- ⚠️ Order marked as "Payment Pending" status
-- ⚠️ COD availability rules (optional: order value limits, area restrictions)
-- ⚠️ Mark as paid upon delivery confirmation
-- ⚠️ COD fee display if applicable
+- ✅ COD option available at checkout
+- ✅ Order marked as "Payment Pending" status
+- ✅ COD availability rules (configurable via platform settings)
+- ✅ Mark as paid upon delivery confirmation
+- ✅ COD fee display if applicable
+
+**Extra Implementations (Beyond Original PRD):**
+
+- ✅ Full COD workflow implemented with immediate order confirmation
+- ✅ Payment record created with "pending" status
+- ✅ Stock deduction immediate on COD order placement
+- ✅ COD verification function for admin/delivery confirmation
+- ✅ Payment completion tracking on delivery
+- ✅ Order status automatically updates to "payment_confirmed" on COD verification
 
 ---
 
@@ -733,11 +731,11 @@ PHASE 4: Advanced Features - 4 Epics
 | **Business Value** | Operational foundation; enables order fulfillment and customer satisfaction                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **Dependencies**   | Epic 3 (Checkout), Epic 4 (Payment)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | **Total Points**   | **18**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| **Status**         | ⚠️ **NOT YET STARTED** - Blocked by Epic 3 and Epic 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Status**         | ⚠️ **PARTIALLY IMPLEMENTED** - Database complete, order tracking functional, need vendor/buyer order management UI                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 #### User Stories
 
-**US-5.1: Order Placement and Confirmation** `3 points` ⚠️ **NOT YET IMPLEMENTED**
+**US-5.1: Order Placement and Confirmation** `3 points` ✅ **COMPLETED**
 
 | Attribute | Details                                 |
 | --------- | --------------------------------------- |
@@ -747,16 +745,28 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ⚠️ Order confirmation page with all details
-- ⚠️ Unique order ID generated
-- ⚠️ Email confirmation sent immediately
-- ⚠️ Order summary: items, quantities, prices, delivery address
-- ⚠️ Expected delivery timeframe indication
-- ⚠️ Link to track order
+- ✅ Order confirmation page with all details
+- ✅ Unique order ID generated (human-readable format: ORD-YYYYMM-XXXXX)
+- ⚠️ Email confirmation sent immediately - Deferred to Epic 10
+- ✅ Order summary: items, quantities, prices, delivery address
+- ✅ Expected delivery timeframe indication
+- ✅ Link to track order
+
+**Extra Implementations (Beyond Original PRD):**
+
+- ✅ Order confirmation page route (/order-confirmation.$orderId)
+- ✅ Order creation API endpoint (createOrder)
+- ✅ Order number auto-generation with timestamp
+- ✅ Address snapshot stored with order
+- ✅ Multi-vendor order support
+- ✅ Stock reservation on order creation
+- ✅ Order tracking table for status history
+- ✅ Payment integration with order flow
+- ✅ Cart clearing after successful order
 
 ---
 
-**US-5.2: Buyer Order History** `3 points` ⚠️ **NOT YET IMPLEMENTED**
+**US-5.2: Buyer Order History** `3 points` ⚠️ **DATABASE READY**
 
 | Attribute | Details                                    |
 | --------- | ------------------------------------------ |
@@ -766,15 +776,24 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ⚠️ List of all orders with status indicators
-- ⚠️ Filter by status (All, Pending, Shipped, Delivered, Cancelled)
-- ⚠️ Order details view with complete information
-- ⚠️ Basic order tracking (status timeline)
-- ⚠️ Reorder functionality (add same items to cart)
+- ⚠️ List of all orders with status indicators - Database function ready
+- ⚠️ Filter by status (All, Pending, Shipped, Delivered, Cancelled) - Database function ready
+- ⚠️ Order details view with complete information - Database function ready
+- ⚠️ Basic order tracking (status timeline) - Database function ready
+- ⚠️ Reorder functionality (add same items to cart) - TODO frontend
+
+**Current Implementation:**
+
+- ✅ Order schema complete with all status states
+- ✅ OrderTracking table for status history
+- ✅ getUserOrders database function with pagination
+- ✅ getOrderById database function
+- ⚠️ Frontend order history page not yet implemented
+- ⚠️ API route exists (getOrderById) but needs expansion
 
 ---
 
-**US-5.3: Vendor Order Management** `5 points` ⚠️ **NOT YET IMPLEMENTED**
+**US-5.3: Vendor Order Management** `5 points` ⚠️ **DATABASE READY**
 
 | Attribute | Details                        |
 | --------- | ------------------------------ |
@@ -784,14 +803,24 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ⚠️ View incoming orders with priority indicators
-- ⚠️ Order list with filters (status, date range)
-- ⚠️ Update order status: Confirmed → Processing → Shipped → Delivered
-- ⚠️ View complete order details
-- ⚠️ Customer contact information for delivery coordination
-- ⚠️ Print packing slip / shipping label
-- ⚠️ Order notes for internal tracking
-- ⚠️ **TODO: Add stock restoration for failed COD deliveries** - When a COD order fails (customer refuses delivery, address incorrect, etc.), vendors need ability to manually restore the deducted stock quantity back to inventory. This handles the edge case where COD orders deduct stock immediately on placement but delivery fails.
+- ⚠️ View incoming orders with priority indicators - Database function ready
+- ⚠️ Order list with filters (status, date range) - Database function ready
+- ⚠️ Update order status: Confirmed → Processing → Shipped → Delivered - Database function ready
+- ⚠️ View complete order details - Database function ready
+- ⚠️ Customer contact information for delivery coordination - In order snapshot
+- ⚠️ Print packing slip / shipping label - TODO frontend
+- ⚠️ Order notes for internal tracking - Schema supports notes
+- ⚠️ **TODO: Add stock restoration for failed COD deliveries** - Function ready, need frontend
+
+**Current Implementation:**
+
+- ✅ Order schema with vendor tracking (orderItem.vendorId)
+- ✅ Order status management functions (updateOrderStatus, cancelOrder)
+- ✅ Order tracking history for audit trail
+- ✅ Stock deduction on COD orders
+- ✅ Stock restoration on cancellation (restoreStockOnCancellation function)
+- ⚠️ Frontend vendor order management page not yet implemented
+- ⚠️ Vendor order API routes not yet created
 
 ---
 
@@ -950,11 +979,11 @@ PHASE 4: Advanced Features - 4 Epics
 | **Business Value** | Increases engagement and return visits; improves conversion through saved intent                                                                                                                                                                                                                                                                                                                                                                                                            |
 | **Dependencies**   | Epic 1 (User Management), Epic 2 (Product Catalog)                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **Total Points**   | **3**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| **Status**         | ⚠️ **PARTIALLY IMPLEMENTED** - UI exists but backend not connected                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Status**         | ✅ **COMPLETED** - Full wishlist functionality implemented                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 #### User Stories
 
-**US-7.1: Wishlist Management** `3 points` ⚠️ **PARTIALLY IMPLEMENTED**
+**US-7.1: Wishlist Management** `3 points` ✅ **COMPLETED**
 
 | Attribute | Details                              |
 | --------- | ------------------------------------ |
@@ -964,24 +993,39 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ✅ Add products to wishlist from product page or listing (heart icon) - UI only, not persisted
-- ✅ Remove products from wishlist - UI only, not persisted
-- ⚠️ View dedicated wishlist page with all saved items - Not yet implemented
-- ⚠️ "Move to Cart" action for wishlist items
-- ⚠️ Wishlist item count in header
-- ⚠️ Out-of-stock indication for wishlist items
-- ⚠️ Price change notifications for wishlist items
-- ⚠️ Share wishlist option (optional)
+- ✅ Add products to wishlist from product page or listing (heart icon)
+- ✅ Remove products from wishlist
+- ✅ View dedicated wishlist page with all saved items
+- ✅ "Move to Cart" action for wishlist items
+- ✅ Wishlist item count in header
+- ✅ Out-of-stock indication for wishlist items
+- ⚠️ Price change notifications for wishlist items - Deferred to Phase 2 (Epic 10)
+- ⚠️ Share wishlist option (optional) - Deferred to Phase 2
 
-**Current Implementation:**
+**Implementation:**
 
-- ✅ Wishlist heart icon on product cards with toggle animation
-- ✅ Wishlist heart icon on product detail page with visual feedback
-- ✅ Local state management for wishlist toggle
-- ✅ Toast notifications for wishlist actions
-- ⚠️ No database persistence (wishlist state not saved)
-- ⚠️ No API endpoints for wishlist CRUD operations
-- ⚠️ No dedicated wishlist page/route
+- ✅ Database: Wishlist table with user/product relations
+- ✅ Database Functions: 6 functions (add, remove, toggle, get, isIn, count)
+- ✅ API Router: Complete wishlist endpoints (packages/api/src/routers/wishlist.ts)
+- ✅ Wishlist Page: Dedicated /wishlist route with responsive grid
+- ✅ Heart Icon Integration: Product cards and detail page connected to API
+- ✅ Header Badge: Wishlist count displayed with navigation
+- ✅ Stock Indicators: Out of stock and low stock badges
+- ✅ Move to Cart: One-click add from wishlist
+- ✅ Auth Guards: Login required for wishlist
+- ✅ Toast Notifications: Success/error feedback
+
+**Extra Implementations (Beyond Original PRD):**
+
+- ✅ Optimistic UI updates with query invalidation
+- ✅ Automatic wishlist status checking on product pages
+- ✅ Empty state with call-to-action
+- ✅ Responsive grid layout (1/2/3 columns)
+- ✅ Sale badges with discount percentages
+- ✅ Vendor name display
+- ✅ Delete confirmation with icons
+- ✅ Disabled states during mutations
+- ✅ Keyboard navigation support
 
 **To Complete:**
 

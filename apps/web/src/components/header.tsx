@@ -41,6 +41,14 @@ export default function Header() {
     refetchOnWindowFocus: true,
   });
 
+  // Fetch wishlist count for authenticated users
+  const { data: wishlistData } = useQuery({
+    queryKey: ["wishlist", "count"],
+    queryFn: async () => await client.wishlist.getWishlistCount(),
+    enabled: isClient && !!session?.user,
+    refetchOnWindowFocus: true,
+  });
+
   const [showCategories, setShowCategories] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
@@ -68,6 +76,9 @@ export default function Header() {
   const cartItemCount = session?.user
     ? cartData?.itemCount || 0
     : guestCartCount;
+
+  // Get wishlist count
+  const wishlistCount = wishlistData?.count || 0;
 
   // Sync search query with URL changes
   useEffect(() => {
@@ -220,13 +231,30 @@ export default function Header() {
           {/* Right Section */}
           <div className="flex items-center gap-2">
             {/* Wishlist */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="hidden md:flex rounded-lg hover:bg-white/10 relative text-white cursor-pointer"
-            >
-              <Heart className="w-5 h-5" />
-            </Button>
+            {session?.user ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hidden md:flex rounded-lg hover:bg-white/10 relative text-white cursor-pointer"
+                onClick={() => void navigate({ to: "/wishlist" })}
+              >
+                <Heart className="w-5 h-5" />
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1.5 bg-[#1eb3e0] text-white text-xs font-bold rounded-full flex items-center justify-center shadow-md">
+                    {wishlistCount}
+                  </span>
+                )}
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hidden md:flex rounded-lg hover:bg-white/10 relative text-white cursor-pointer"
+                onClick={() => void navigate({ to: "/login" })}
+              >
+                <Heart className="w-5 h-5" />
+              </Button>
+            )}
 
             {/* Cart */}
             <Button

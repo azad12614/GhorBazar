@@ -8,6 +8,7 @@ import { productRouter } from "./product";
 import { homepageRouter } from "./homepage";
 import { cartRouter } from "./cart";
 import { orderRouter } from "./order";
+import { wishlistRouter } from "./wishlist";
 
 export const appRouter = {
   healthCheck: publicProcedure.handler(() => {
@@ -26,6 +27,7 @@ export const appRouter = {
   homepage: homepageRouter,
   cart: cartRouter,
   order: orderRouter,
+  wishlist: wishlistRouter,
 };
 export type AppRouter = typeof appRouter;
 export type AppRouterClient = RouterClient<typeof appRouter>;
