@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { env } from "@GhorBazar/env/web";
 
 import { authClient } from "@/lib/auth-client";
+import { getGuestCart, clearGuestCart } from "@/utils/guest-cart";
+import { client } from "@/utils/orpc";
 
 import Loader from "./loader";
 import { Button } from "./ui/button";
@@ -44,6 +46,23 @@ export default function SignInForm({
         },
         {
           onSuccess: async () => {
+            // Merge guest cart if exists
+            const guestCart = getGuestCart();
+            if (guestCart.length > 0) {
+              try {
+                await client.cart.mergeGuestCart({
+                  guestCartItems: guestCart.map((item) => ({
+                    productId: item.productId,
+                    quantity: item.quantity,
+                  })),
+                });
+                clearGuestCart(); // Clear guest cart after merge
+              } catch (error) {
+                console.error("Error merging guest cart:", error);
+                // Don't block login if cart merge fails
+              }
+            }
+
             // Fetch session to get user role
             const { data: session } = await authClient.getSession();
 

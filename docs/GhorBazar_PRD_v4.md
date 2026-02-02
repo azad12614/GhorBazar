@@ -383,7 +383,7 @@ PHASE 4: Advanced Features - 4 Epics
 
 #### User Stories
 
-**US-2.1: Homepage / Landing Page** `3 points`
+**US-2.1: Homepage / Landing Page** `3 points` ✅ **COMPLETED**
 
 | Attribute | Details                                                  |
 | --------- | -------------------------------------------------------- |
@@ -393,16 +393,29 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Hero banner/carousel for promotions (admin-managed)
-- Category showcase with icons/images for quick navigation
-- Featured/Popular products section
-- New arrivals section
-- Search bar prominently displayed
-- Responsive layout for all devices
+- ✅ Hero banner/carousel for promotions (admin-managed)
+- ✅ Category showcase with icons/images for quick navigation
+- ✅ Featured/Popular products section
+- ✅ New arrivals section
+- ✅ Search bar prominently displayed
+- ✅ Responsive layout for all devices
+
+**Extra Implementations (Beyond Original PRD):**
+
+- ✅ Dynamic hero carousel with multiple banner positions (hero, side_top, side_bottom)
+- ✅ Side banners alongside main carousel for additional promotions
+- ✅ "Today's Deals" section with countdown timer
+- ✅ Vendor CTA banner encouraging vendor sign-ups
+- ✅ Footer with comprehensive links and information
+- ✅ Product cards with wishlist functionality
+- ✅ Grid layout with responsive design (mobile, tablet, desktop)
+- ✅ API endpoints for homepage data (banners, categories, featured products, new arrivals)
+- ✅ Database functions for homepage content retrieval
+- ✅ Banner positioning system for flexible content management
 
 ---
 
-**US-2.2: Product Search and Filtering** `5 points`
+**US-2.2: Product Search and Filtering** `5 points` ✅ **COMPLETED**
 
 | Attribute | Details                                        |
 | --------- | ---------------------------------------------- |
@@ -412,14 +425,28 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Full-text search by product name, brand, description
-- Category-based browsing and filtering
-- Filter by: Category, Price range, Availability, Brand
-- Sort options: Price (low to high, high to low), Newest, Popularity
-- Clear all filters option
-- Search result count display
-- Responsive search with debouncing
-- Recent searches history (logged-in users)
+- ✅ Full-text search by product name, brand, description
+- ✅ Category-based browsing and filtering
+- ✅ Filter by: Category, Price range, Availability, Brand
+- ✅ Sort options: Price (low to high, high to low), Newest, Popularity
+- ✅ Clear all filters option
+- ✅ Search result count display
+- ✅ Responsive search with debouncing
+- ⚠️ Recent searches history (logged-in users) - Not yet implemented
+
+**Extra Implementations (Beyond Original PRD):**
+
+- ✅ Advanced filter UI with collapsible sections
+- ✅ Real-time search with debouncing in header search bar
+- ✅ Multiple filter options: subcategory, rating, in stock, on sale
+- ✅ Sort by: price, date, popularity, rating
+- ✅ Pagination with page size control (20, 40, 60 items per page)
+- ✅ Product grid view with responsive layout
+- ✅ Filter persistence in URL query parameters
+- ✅ "All Products" page (/products/all) with comprehensive filtering
+- ✅ Category-specific product listing
+- ✅ API endpoint with comprehensive filter support
+- ✅ Empty state handling for no results
 
 ---
 
@@ -493,7 +520,7 @@ PHASE 4: Advanced Features - 4 Epics
 
 ---
 
-**US-2.5: Inventory Management** `3 points`
+**US-2.5: Inventory Management** `3 points` ⚠️ **PARTIALLY IMPLEMENTED**
 
 | Attribute | Details                                                       |
 | --------- | ------------------------------------------------------------- |
@@ -503,12 +530,21 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- View all products with current stock levels
-- Quick edit stock quantity inline
-- Low stock alerts (configurable threshold)
-- Automatic status change to "Out of Stock" when quantity reaches 0
-- Stock history log for audit purposes
-- Bulk stock update capability
+- ✅ View all products with current stock levels (via product listing page)
+- ⚠️ Quick edit stock quantity inline - Edit available but not inline
+- ✅ Low stock alerts (configurable threshold) - Visual indicators on product cards
+- ✅ Automatic status change to "Out of Stock" when quantity reaches 0
+- ⚠️ Stock history log for audit purposes - Not yet implemented
+- ⚠️ Bulk stock update capability - Not yet implemented
+
+**Current Implementation:**
+
+- ✅ Stock quantity management via product edit page
+- ✅ Stock validation in cart operations
+- ✅ Reserved stock tracking for orders
+- ✅ Real-time stock availability display to buyers
+- ✅ Stock status indicators (In Stock, Low Stock, Out of Stock)
+- ✅ Automatic cart quantity adjustment when stock changes
 
 ---
 
@@ -523,7 +559,7 @@ PHASE 4: Advanced Features - 4 Epics
 
 #### User Stories
 
-**US-3.1: Cart Management** `5 points`
+**US-3.1: Cart Management** `5 points` ✅ **COMPLETED**
 
 | Attribute | Details                                         |
 | --------- | ----------------------------------------------- |
@@ -533,20 +569,34 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Add products to cart from product page or listing
-- Remove products from cart
-- Update quantities with stock validation
-- View cart summary with itemized totals
-- Display vendor information for each item
-- Handle out-of-stock scenarios gracefully (warning, disable checkout)
-- Price change notifications if product price changed since adding
-- Persist cart for logged-in users across sessions
-- Guest cart with session storage
-- Cart item count badge in header
+- ✅ Add products to cart from product page or listing
+- ✅ Remove products from cart
+- ✅ Update quantities with stock validation
+- ✅ View cart summary with itemized totals
+- ✅ Display vendor information for each item
+- ✅ Handle out-of-stock scenarios gracefully (warning, disable checkout)
+- ✅ Price change notifications if product price changed since adding
+- ✅ Persist cart for logged-in users across sessions
+- ✅ Guest cart with session storage (localStorage)
+- ✅ Cart item count badge in header
+
+**Extra Implementations (Beyond Original PRD):**
+
+- ✅ Specific error messages for stock issues (e.g., "Only 5 units available" instead of generic errors)
+- ✅ Automatic quantity adjustment when stock becomes limited (displays available stock in counter)
+- ✅ Guest cart merging on login - seamlessly transfers guest cart items to user account
+- ✅ Real-time stock validation with detailed warnings listing specific items with issues
+- ✅ Stock availability badges on product images ("5 Available", "Out of Stock")
+- ✅ Inline stock warnings with item details in cart
+- ✅ Optimistic quantity updates with proper error rollback
+- ✅ Cart sidebar with responsive design and smooth animations
+- ✅ Free shipping threshold display with progress indicator
+- ✅ Multi-vendor cart support with vendor information per item
+- ✅ Smart stock validation (only checks when increasing quantity, allows decreasing)
 
 ---
 
-**US-3.2: Checkout Flow** `8 points`
+**US-3.2: Checkout Flow** `8 points` ⚠️ **NOT YET IMPLEMENTED**
 
 | Attribute | Details                       |
 | --------- | ----------------------------- |
@@ -556,17 +606,25 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Select existing delivery address or add new address
-- Address validation with required fields
-- Choose payment method (bKash, COD)
-- Review complete order summary before placement
-- Itemized breakdown: subtotal, delivery fee, taxes, total
-- Apply coupon/promo code (if available)
-- Place order with confirmation
-- Order confirmation page with order ID and summary
-- Prevent double submission
-- Handle payment failures gracefully with retry option
-- Email confirmation trigger on successful order
+- ⚠️ Select existing delivery address or add new address - Address management exists but checkout not built
+- ⚠️ Address validation with required fields
+- ⚠️ Choose payment method (bKash, COD)
+- ⚠️ Review complete order summary before placement
+- ⚠️ Itemized breakdown: subtotal, delivery fee, taxes, total
+- ⚠️ Apply coupon/promo code (if available)
+- ⚠️ Place order with confirmation
+- ⚠️ Order confirmation page with order ID and summary
+- ⚠️ Prevent double submission
+- ⚠️ Handle payment failures gracefully with retry option
+- ⚠️ Email confirmation trigger on successful order
+
+**Implementation Status:**
+
+- ✅ Cart sidebar with checkout button (placeholder link to /checkout)
+- ✅ Address management system ready for checkout integration
+- ✅ Cart calculations (subtotal, shipping) ready
+- ⚠️ Checkout route/page not yet created
+- ⚠️ Order placement API not yet implemented
 
 ---
 
@@ -578,10 +636,11 @@ PHASE 4: Advanced Features - 4 Epics
 | **Business Value** | Revenue enablement; enables digital transactions and financial tracking                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **Dependencies**   | Epic 3 (Shopping Cart & Checkout)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | **Total Points**   | **13**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Status**         | ⚠️ **NOT YET STARTED** - Blocked by Epic 3 (Checkout Flow)                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 #### User Stories
 
-**US-4.1: bKash Payment Integration** `8 points`
+**US-4.1: bKash Payment Integration** `8 points` ⚠️ **NOT YET IMPLEMENTED**
 
 | Attribute | Details                              |
 | --------- | ------------------------------------ |
@@ -591,17 +650,17 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- bKash payment gateway integration (sandbox and production)
-- Redirect to bKash payment page
-- Payment confirmation callback handling
-- Handle payment failures gracefully with clear error messages
-- Transaction record stored with reference ID
-- Payment status synchronization with order status
-- Refund capability for cancelled orders (manual process initially)
+- ⚠️ bKash payment gateway integration (sandbox and production)
+- ⚠️ Redirect to bKash payment page
+- ⚠️ Payment confirmation callback handling
+- ⚠️ Handle payment failures gracefully with clear error messages
+- ⚠️ Transaction record stored with reference ID
+- ⚠️ Payment status synchronization with order status
+- ⚠️ Refund capability for cancelled orders (manual process initially)
 
 ---
 
-**US-4.2: Cash on Delivery** `2 points`
+**US-4.2: Cash on Delivery** `2 points` ⚠️ **NOT YET IMPLEMENTED**
 
 | Attribute | Details                                      |
 | --------- | -------------------------------------------- |
@@ -611,15 +670,15 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- COD option available at checkout
-- Order marked as "Payment Pending" status
-- COD availability rules (optional: order value limits, area restrictions)
-- Mark as paid upon delivery confirmation
-- COD fee display if applicable
+- ⚠️ COD option available at checkout
+- ⚠️ Order marked as "Payment Pending" status
+- ⚠️ COD availability rules (optional: order value limits, area restrictions)
+- ⚠️ Mark as paid upon delivery confirmation
+- ⚠️ COD fee display if applicable
 
 ---
 
-**US-4.3: Invoice Generation** `3 points`
+**US-4.3: Invoice Generation** `3 points` ⚠️ **NOT YET IMPLEMENTED**
 
 | Attribute | Details                                             |
 | --------- | --------------------------------------------------- |
@@ -629,12 +688,12 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Auto-generate invoice on order completion
-- PDF download option from order details
-- Invoice includes: Order ID, date, items, quantities, prices, taxes, totals
-- Seller information on invoice
-- Buyer information and delivery address
-- Invoice numbering system
+- ⚠️ Auto-generate invoice on order completion
+- ⚠️ PDF download option from order details
+- ⚠️ Invoice includes: Order ID, date, items, quantities, prices, taxes, totals
+- ⚠️ Seller information on invoice
+- ⚠️ Buyer information and delivery address
+- ⚠️ Invoice numbering system
 
 ---
 
@@ -646,10 +705,11 @@ PHASE 4: Advanced Features - 4 Epics
 | **Business Value** | Operational foundation; enables order fulfillment and customer satisfaction                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **Dependencies**   | Epic 3 (Checkout), Epic 4 (Payment)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | **Total Points**   | **18**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Status**         | ⚠️ **NOT YET STARTED** - Blocked by Epic 3 and Epic 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 #### User Stories
 
-**US-5.1: Order Placement and Confirmation** `3 points`
+**US-5.1: Order Placement and Confirmation** `3 points` ⚠️ **NOT YET IMPLEMENTED**
 
 | Attribute | Details                                 |
 | --------- | --------------------------------------- |
@@ -659,16 +719,16 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Order confirmation page with all details
-- Unique order ID generated
-- Email confirmation sent immediately
-- Order summary: items, quantities, prices, delivery address
-- Expected delivery timeframe indication
-- Link to track order
+- ⚠️ Order confirmation page with all details
+- ⚠️ Unique order ID generated
+- ⚠️ Email confirmation sent immediately
+- ⚠️ Order summary: items, quantities, prices, delivery address
+- ⚠️ Expected delivery timeframe indication
+- ⚠️ Link to track order
 
 ---
 
-**US-5.2: Buyer Order History** `3 points`
+**US-5.2: Buyer Order History** `3 points` ⚠️ **NOT YET IMPLEMENTED**
 
 | Attribute | Details                                    |
 | --------- | ------------------------------------------ |
@@ -678,15 +738,15 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- List of all orders with status indicators
-- Filter by status (All, Pending, Shipped, Delivered, Cancelled)
-- Order details view with complete information
-- Basic order tracking (status timeline)
-- Reorder functionality (add same items to cart)
+- ⚠️ List of all orders with status indicators
+- ⚠️ Filter by status (All, Pending, Shipped, Delivered, Cancelled)
+- ⚠️ Order details view with complete information
+- ⚠️ Basic order tracking (status timeline)
+- ⚠️ Reorder functionality (add same items to cart)
 
 ---
 
-**US-5.3: Vendor Order Management** `5 points`
+**US-5.3: Vendor Order Management** `5 points` ⚠️ **NOT YET IMPLEMENTED**
 
 | Attribute | Details                        |
 | --------- | ------------------------------ |
@@ -696,17 +756,17 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- View incoming orders with priority indicators
-- Order list with filters (status, date range)
-- Update order status: Confirmed → Processing → Shipped → Delivered
-- View complete order details
-- Customer contact information for delivery coordination
-- Print packing slip / shipping label
-- Order notes for internal tracking
+- ⚠️ View incoming orders with priority indicators
+- ⚠️ Order list with filters (status, date range)
+- ⚠️ Update order status: Confirmed → Processing → Shipped → Delivered
+- ⚠️ View complete order details
+- ⚠️ Customer contact information for delivery coordination
+- ⚠️ Print packing slip / shipping label
+- ⚠️ Order notes for internal tracking
 
 ---
 
-**US-5.4: Order Cancellation and Refund** `5 points`
+**US-5.4: Order Cancellation and Refund** `5 points` ⚠️ **NOT YET IMPLEMENTED**
 
 | Attribute | Details                              |
 | --------- | ------------------------------------ |
@@ -716,17 +776,17 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Cancel option available before shipping status
-- Cancellation reason selection (required)
-- Automatic refund initiation for paid orders
-- Cancellation confirmation email
-- Order status updated to "Cancelled"
-- Vendor notification of cancellation
-- Refund status tracking
+- ⚠️ Cancel option available before shipping status
+- ⚠️ Cancellation reason selection (required)
+- ⚠️ Automatic refund initiation for paid orders
+- ⚠️ Cancellation confirmation email
+- ⚠️ Order status updated to "Cancelled"
+- ⚠️ Vendor notification of cancellation
+- ⚠️ Refund status tracking
 
 ---
 
-**US-5.5: Category Structure** `2 points`
+**US-5.5: Category Structure** `2 points` ✅ **COMPLETED**
 
 | Attribute | Details                                     |
 | --------- | ------------------------------------------- |
@@ -763,10 +823,11 @@ PHASE 4: Advanced Features - 4 Epics
 | **Business Value** | Operational control; enables platform governance and quality assurance                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **Dependencies**   | Epic 1 (User Management), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | **Total Points**   | **16**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Status**         | ⚠️ **NOT YET STARTED** - Admin role and dashboard not implemented                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 #### User Stories
 
-**US-6.1: Platform Overview** `5 points`
+**US-6.1: Platform Overview** `5 points` ⚠️ **NOT YET IMPLEMENTED**
 
 | Attribute | Details                               |
 | --------- | ------------------------------------- |
@@ -776,16 +837,18 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Total registered users count (buyers and vendors separately)
-- Total orders with status breakdown
-- Revenue overview (daily, weekly, monthly)
-- Recent activity feed (new orders, registrations, issues)
-- Key performance indicators (KPIs) widgets
-- Date range selection for metrics
+- ⚠️ Total registered users count (buyers and vendors separately)
+- ⚠️ Total orders with status breakdown
+- ⚠️ Revenue overview (daily, weekly, monthly)
+- ⚠️ Recent activity feed (new orders, registrations, issues)
+- ⚠️ Key performance indicators (KPIs) widgets
+- ⚠️ Date range selection for metrics
+
+**Note:** Database schema supports admin role, but admin dashboard UI and routes not yet created.
 
 ---
 
-**US-6.2: User and Vendor Management** `5 points`
+**US-6.2: User and Vendor Management** `5 points` ⚠️ **NOT YET IMPLEMENTED**
 
 | Attribute | Details                                           |
 | --------- | ------------------------------------------------- |
@@ -795,17 +858,19 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- View all users with search and filters
-- View all vendors with verification status
-- Approve or reject vendor applications with feedback
-- Suspend or activate user/vendor accounts
-- View user activity history
-- Edit user details if needed
-- Export user data for reporting
+- ⚠️ View all users with search and filters
+- ⚠️ View all vendors with verification status
+- ⚠️ Approve or reject vendor applications with feedback
+- ⚠️ Suspend or activate user/vendor accounts
+- ⚠️ View user activity history
+- ⚠️ Edit user details if needed
+- ⚠️ Export user data for reporting
+
+**Note:** Vendor document verification system exists but no admin UI for approval workflow.
 
 ---
 
-**US-6.3: Order Oversight** `3 points`
+**US-6.3: Order Oversight** `3 points` ⚠️ **NOT YET IMPLEMENTED**
 
 | Attribute | Details                                      |
 | --------- | -------------------------------------------- |
@@ -815,15 +880,15 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- View all orders with comprehensive filters
-- Order detail view with complete history
-- Ability to update order status in exceptional cases
-- Dispute resolution tools
-- Order export for accounting
+- ⚠️ View all orders with comprehensive filters
+- ⚠️ Order detail view with complete history
+- ⚠️ Ability to update order status in exceptional cases
+- ⚠️ Dispute resolution tools
+- ⚠️ Order export for accounting
 
 ---
 
-**US-6.4: Category and Content Management** `3 points`
+**US-6.4: Category and Content Management** `3 points` ⚠️ **PARTIALLY IMPLEMENTED**
 
 | Attribute | Details                                   |
 | --------- | ----------------------------------------- |
@@ -833,11 +898,18 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Manage product categories (link to US-5.5)
-- Update homepage banners and promotional content
-- Site settings configuration (contact info, policies)
-- Featured products management
-- Announcement banner control
+- ✅ Manage product categories (link to US-5.5) - Categories exist, admin UI not built
+- ⚠️ Update homepage banners and promotional content - Banner system exists but no admin UI
+- ⚠️ Site settings configuration (contact info, policies)
+- ⚠️ Featured products management - Featured products work but no admin control
+- ⚠️ Announcement banner control
+
+**Current Status:**
+
+- ✅ Database schema supports banners, categories, featured products
+- ✅ Frontend displays homepage content dynamically
+- ⚠️ No admin interface to manage content
+- ⚠️ Content currently managed via database/seed scripts
 
 ---
 
@@ -849,10 +921,11 @@ PHASE 4: Advanced Features - 4 Epics
 | **Business Value** | Increases engagement and return visits; improves conversion through saved intent                                                                                                                                                                                                                                                                                                                                                                                                            |
 | **Dependencies**   | Epic 1 (User Management), Epic 2 (Product Catalog)                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **Total Points**   | **3**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **Status**         | ⚠️ **PARTIALLY IMPLEMENTED** - UI exists but backend not connected                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 #### User Stories
 
-**US-7.1: Wishlist Management** `3 points`
+**US-7.1: Wishlist Management** `3 points` ⚠️ **PARTIALLY IMPLEMENTED**
 
 | Attribute | Details                              |
 | --------- | ------------------------------------ |
@@ -862,14 +935,32 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- Add products to wishlist from product page or listing (heart icon)
-- Remove products from wishlist
-- View dedicated wishlist page with all saved items
-- "Move to Cart" action for wishlist items
-- Wishlist item count in header
-- Out-of-stock indication for wishlist items
-- Price change notifications for wishlist items
-- Share wishlist option (optional)
+- ✅ Add products to wishlist from product page or listing (heart icon) - UI only, not persisted
+- ✅ Remove products from wishlist - UI only, not persisted
+- ⚠️ View dedicated wishlist page with all saved items - Not yet implemented
+- ⚠️ "Move to Cart" action for wishlist items
+- ⚠️ Wishlist item count in header
+- ⚠️ Out-of-stock indication for wishlist items
+- ⚠️ Price change notifications for wishlist items
+- ⚠️ Share wishlist option (optional)
+
+**Current Implementation:**
+
+- ✅ Wishlist heart icon on product cards with toggle animation
+- ✅ Wishlist heart icon on product detail page with visual feedback
+- ✅ Local state management for wishlist toggle
+- ✅ Toast notifications for wishlist actions
+- ⚠️ No database persistence (wishlist state not saved)
+- ⚠️ No API endpoints for wishlist CRUD operations
+- ⚠️ No dedicated wishlist page/route
+
+**To Complete:**
+
+- Database schema for wishlist table
+- API endpoints: addToWishlist, removeFromWishlist, getWishlist
+- Wishlist page route (/wishlist)
+- Integration with existing UI components
+- Wishlist count in header badge
 
 ---
 

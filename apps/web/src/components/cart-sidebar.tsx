@@ -244,14 +244,60 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
               {hasUnavailableItems && (
                 <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 flex gap-3">
                   <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-                  <div>
+                  <div className="w-full">
                     <h4 className="font-medium text-amber-900 dark:text-amber-200 text-sm">
                       Stock Availability Issue
                     </h4>
-                    <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
-                      Some items in your cart are out of stock or have limited
-                      availability. Please adjust quantities to proceed with
-                      checkout.
+                    <p className="text-sm text-amber-700 dark:text-amber-300 mt-1 mb-2">
+                      The following items have stock issues:
+                    </p>
+                    <ul className="space-y-1.5">
+                      {cartItems
+                        .filter((item) => {
+                          if (isAuthenticated) {
+                            return (
+                              !item.isAvailable ||
+                              item.availableStock < item.quantity
+                            );
+                          }
+                          return false;
+                        })
+                        .map((item) => {
+                          const itemName = isAuthenticated
+                            ? item.product.name
+                            : item.name;
+                          const isOutOfStock = isAuthenticated
+                            ? !item.isAvailable
+                            : false;
+                          const availableStock = isAuthenticated
+                            ? item.availableStock
+                            : 0;
+
+                          return (
+                            <li
+                              key={item.id}
+                              className="text-sm text-amber-700 dark:text-amber-300 flex items-start gap-2"
+                            >
+                              <span className="mt-1">•</span>
+                              <span>
+                                <strong>{itemName}</strong>:{" "}
+                                {isOutOfStock ? (
+                                  <span>
+                                    Out of stock (requested: {item.quantity})
+                                  </span>
+                                ) : (
+                                  <span>
+                                    Only {availableStock} available (requested:{" "}
+                                    {item.quantity})
+                                  </span>
+                                )}
+                              </span>
+                            </li>
+                          );
+                        })}
+                    </ul>
+                    <p className="text-sm text-amber-700 dark:text-amber-300 mt-2">
+                      Please adjust quantities to proceed with checkout.
                     </p>
                   </div>
                 </div>
@@ -274,11 +320,16 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                   ? item.vendorName
                   : item.vendorName;
 
-                const isOutOfStock = isGuestItem ? false : !item.isAvailable;
+                const availableStock = isGuestItem ? 999 : item.availableStock;
+                const isOutOfStock = isGuestItem ? false : availableStock === 0;
                 const exceedsStock = isGuestItem
                   ? false
-                  : item.availableStock < item.quantity &&
-                    item.availableStock > 0;
+                  : availableStock < item.quantity && availableStock > 0;
+
+                // Display available stock instead of requested quantity when stock is limited
+                const displayQuantity = exceedsStock
+                  ? availableStock
+                  : item.quantity;
 
                 return (
                   <div
@@ -304,10 +355,12 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                           <ShoppingBag className="w-8 h-8 text-gray-400" />
                         </div>
                       )}
-                      {isOutOfStock && (
+                      {(isOutOfStock || exceedsStock) && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                          <span className="text-white text-xs font-semibold">
-                            Out of Stock
+                          <span className="text-white text-xs font-semibold text-center px-2">
+                            {isOutOfStock
+                              ? "Out of Stock"
+                              : `${availableStock} Available`}
                           </span>
                         </div>
                       )}
@@ -329,7 +382,8 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                         <div className="flex items-center gap-1 mb-2">
                           <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                           <p className="text-xs text-amber-700 dark:text-amber-300">
-                            Only {item.availableStock} available
+                            Quantity adjusted: Only {availableStock} available
+                            (you requested {item.quantity})
                           </p>
                         </div>
                       )}
@@ -338,7 +392,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                         <p className="text-base sm:text-lg font-semibold text-[#1e5a96] dark:text-[#1eb3e0]">
                           ৳
                           {(
-                            parseFloat(itemPrice) * item.quantity
+                            parseFloat(itemPrice) * displayQuantity
                           ).toLocaleString()}
                         </p>
 
@@ -351,12 +405,12 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                               isGuestItem
                                 ? handleGuestUpdateQuantity(
                                     itemId,
-                                    item.quantity - 1,
+                                    displayQuantity - 1,
                                   )
-                                : updateQuantity(itemId, item.quantity - 1)
+                                : updateQuantity(itemId, displayQuantity - 1)
                             }
                             disabled={
-                              item.quantity <= 1 ||
+                              displayQuantity <= 1 ||
                               (!isGuestItem && updateQuantityMutation.isPending)
                             }
                             className="h-8 w-8 text-gray-600 dark:text-gray-300 hover:text-[#1e5a96] dark:hover:text-[#1eb3e0] disabled:opacity-50"
@@ -364,7 +418,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                             <Minus className="w-3 h-3" />
                           </Button>
                           <span className="text-sm font-medium w-8 text-center text-gray-900 dark:text-white">
-                            {item.quantity}
+                            {displayQuantity}
                           </span>
                           <Button
                             variant="ghost"
@@ -373,15 +427,15 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                               isGuestItem
                                 ? handleGuestUpdateQuantity(
                                     itemId,
-                                    item.quantity + 1,
+                                    displayQuantity + 1,
                                   )
-                                : updateQuantity(itemId, item.quantity + 1)
+                                : updateQuantity(itemId, displayQuantity + 1)
                             }
                             disabled={
                               (!isGuestItem &&
                                 updateQuantityMutation.isPending) ||
                               (!isGuestItem &&
-                                item.quantity >= item.availableStock)
+                                displayQuantity >= availableStock)
                             }
                             className="h-8 w-8 text-gray-600 dark:text-gray-300 hover:text-[#1e5a96] dark:hover:text-[#1eb3e0] disabled:opacity-50"
                           >

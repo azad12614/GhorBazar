@@ -1,5 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { authClient } from "@/lib/auth-client";
+import { getGuestCart, clearGuestCart } from "@/utils/guest-cart";
+import { client } from "@/utils/orpc";
 import {
   FeaturedProducts,
   NewArrivals,
@@ -18,6 +20,23 @@ export const Route = createFileRoute("/")({
       const { data: session } = await authClient.getSession();
 
       if (session?.user) {
+        // Merge guest cart if exists
+        const guestCart = getGuestCart();
+        if (guestCart.length > 0) {
+          try {
+            await client.cart.mergeGuestCart({
+              guestCartItems: guestCart.map((item) => ({
+                productId: item.productId,
+                quantity: item.quantity,
+              })),
+            });
+            clearGuestCart();
+          } catch (error) {
+            console.error("Error merging guest cart:", error);
+            // Don't block redirect if cart merge fails
+          }
+        }
+
         // Override localStorage pendingRole with DB role if user already has a role assigned
         // This handles OAuth callback when user email already exists in DB with a role
         const userRole = session.user.role;

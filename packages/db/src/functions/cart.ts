@@ -197,11 +197,12 @@ export async function updateCartItemQuantity(
     throw new Error("Unauthorized");
   }
 
-  // Check stock availability
+  // Check stock availability only when increasing quantity
+  // Allow decreasing quantity even if current quantity exceeds stock
   const availableStock =
     item.product.stockQuantity - (item.product.reservedStock || 0);
 
-  if (quantity > availableStock) {
+  if (quantity > item.quantity && quantity > availableStock) {
     throw new Error(`Only ${availableStock} units available`);
   }
 
@@ -343,5 +344,85 @@ export async function syncCartPrices(userId: string) {
         updatedAt: new Date(),
       })
       .where(eq(cartItem.id, item.id));
+  }
+}
+
+/**
+ * Merge guest cart items into user cart on login
+ */
+export async function mergeGuestCart(
+  userId: string,
+  guestCartItems: { productId: string; quantity: number }[],
+) {
+  if (!guestCartItems || guestCartItems.length === 0) {
+    return;
+  }
+
+  // Get or create user cart
+  const userCart = await getOrCreateCart(userId);
+
+  if (!userCart) {
+    throw new Error("Failed to create cart");
+  }
+
+  // Merge each guest cart item
+  for (const guestItem of guestCartItems) {
+    try {
+      // Check if item already exists in user cart
+      const existingItem = await db.query.cartItem.findFirst({
+        where: and(
+          eq(cartItem.cartId, userCart.id),
+          eq(cartItem.productId, guestItem.productId),
+        ),
+      });
+
+      // Get product details for validation
+      const productData = await db.query.product.findFirst({
+        where: eq(product.id, guestItem.productId),
+      });
+
+      if (productData?.status !== "active") {
+        continue; // Skip unavailable products
+      }
+
+      const availableStock =
+        productData.stockQuantity - (productData.reservedStock || 0);
+
+      if (existingItem) {
+        // Update existing item quantity (sum guest + user cart quantities)
+        const newQuantity = Math.min(
+          existingItem.quantity + guestItem.quantity,
+          availableStock,
+        );
+
+        await db
+          .update(cartItem)
+          .set({
+            quantity: newQuantity,
+            updatedAt: new Date(),
+          })
+          .where(eq(cartItem.id, existingItem.id));
+      } else {
+        // Add new item from guest cart
+        const quantityToAdd = Math.min(guestItem.quantity, availableStock);
+
+        if (quantityToAdd > 0) {
+          await db.insert(cartItem).values({
+            id: crypto.randomUUID(),
+            cartId: userCart.id,
+            productId: guestItem.productId,
+            quantity: quantityToAdd,
+            priceAtAdd: productData.price,
+            salePriceAtAdd: productData.salePrice,
+          });
+        }
+      }
+    } catch (error) {
+      console.error(
+        `Error merging guest cart item ${guestItem.productId}:`,
+        error,
+      );
+      // Continue with other items even if one fails
+    }
   }
 }

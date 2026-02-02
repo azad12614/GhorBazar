@@ -6,6 +6,7 @@ import {
   removeFromCart,
   clearCart,
   getCartWithTotals,
+  mergeGuestCart,
 } from "@GhorBazar/db";
 import { ORPCError } from "@orpc/server";
 
@@ -18,8 +19,7 @@ export const cartRouter = {
       return cartData;
     } catch (error) {
       console.error("Error fetching cart:", error);
-      throw new ORPCError({
-        code: "INTERNAL_SERVER_ERROR",
+      throw new ORPCError("INTERNAL_SERVER_ERROR", {
         message: "Failed to fetch cart",
       });
     }
@@ -53,26 +53,40 @@ export const cartRouter = {
         console.error("Error adding to cart:", error);
 
         if (error instanceof Error) {
+          // Handle specific error cases with user-friendly messages
+          if (error.message.includes("not found")) {
+            throw new ORPCError("NOT_FOUND", {
+              message: "Product not found",
+            });
+          }
+
+          if (error.message.includes("not available")) {
+            throw new ORPCError("BAD_REQUEST", {
+              message: "This product is currently not available",
+            });
+          }
+
           if (
-            error.message.includes("not found") ||
-            error.message.includes("not available")
+            error.message.includes("Only") &&
+            error.message.includes("units available")
           ) {
-            throw new ORPCError({
-              code: "NOT_FOUND",
+            // Stock limitation error - pass through the specific message
+            throw new ORPCError("BAD_REQUEST", {
               message: error.message,
             });
           }
 
-          if (error.message.includes("available")) {
-            throw new ORPCError({
-              code: "BAD_REQUEST",
+          if (
+            error.message.includes("available") ||
+            error.message.includes("stock")
+          ) {
+            throw new ORPCError("BAD_REQUEST", {
               message: error.message,
             });
           }
         }
 
-        throw new ORPCError({
-          code: "INTERNAL_SERVER_ERROR",
+        throw new ORPCError("INTERNAL_SERVER_ERROR", {
           message: "Failed to add item to cart",
         });
       }
@@ -103,29 +117,25 @@ export const cartRouter = {
 
         if (error instanceof Error) {
           if (error.message.includes("not found")) {
-            throw new ORPCError({
-              code: "NOT_FOUND",
+            throw new ORPCError("NOT_FOUND", {
               message: error.message,
             });
           }
 
           if (error.message.includes("Unauthorized")) {
-            throw new ORPCError({
-              code: "FORBIDDEN",
+            throw new ORPCError("FORBIDDEN", {
               message: "You can only update your own cart items",
             });
           }
 
           if (error.message.includes("available")) {
-            throw new ORPCError({
-              code: "BAD_REQUEST",
+            throw new ORPCError("BAD_REQUEST", {
               message: error.message,
             });
           }
         }
 
-        throw new ORPCError({
-          code: "INTERNAL_SERVER_ERROR",
+        throw new ORPCError("INTERNAL_SERVER_ERROR", {
           message: "Failed to update quantity",
         });
       }
@@ -155,22 +165,19 @@ export const cartRouter = {
 
         if (error instanceof Error) {
           if (error.message.includes("not found")) {
-            throw new ORPCError({
-              code: "NOT_FOUND",
+            throw new ORPCError("NOT_FOUND", {
               message: error.message,
             });
           }
 
           if (error.message.includes("Unauthorized")) {
-            throw new ORPCError({
-              code: "FORBIDDEN",
+            throw new ORPCError("FORBIDDEN", {
               message: "You can only remove your own cart items",
             });
           }
         }
 
-        throw new ORPCError({
-          code: "INTERNAL_SERVER_ERROR",
+        throw new ORPCError("INTERNAL_SERVER_ERROR", {
           message: "Failed to remove item",
         });
       }
@@ -188,10 +195,41 @@ export const cartRouter = {
       };
     } catch (error) {
       console.error("Error clearing cart:", error);
-      throw new ORPCError({
-        code: "INTERNAL_SERVER_ERROR",
+      throw new ORPCError("INTERNAL_SERVER_ERROR", {
         message: "Failed to clear cart",
       });
     }
   }),
+
+  // Merge guest cart on login
+  mergeGuestCart: protectedProcedure
+    .input(
+      z.object({
+        guestCartItems: z.array(
+          z.object({
+            productId: z.string(),
+            quantity: z.number().int().min(1),
+          }),
+        ),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      try {
+        const userId = context.session.user.id;
+        await mergeGuestCart(userId, input.guestCartItems);
+
+        // Return updated cart
+        const cartData = await getCartWithTotals(userId);
+        return {
+          success: true,
+          message: "Cart merged successfully",
+          cart: cartData,
+        };
+      } catch (error) {
+        console.error("Error merging guest cart:", error);
+        throw new ORPCError("INTERNAL_SERVER_ERROR", {
+          message: "Failed to merge cart",
+        });
+      }
+    }),
 };
