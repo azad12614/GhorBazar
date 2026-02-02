@@ -11,7 +11,7 @@ import { client } from "@/utils/orpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import {
   getGuestCart,
@@ -54,6 +54,7 @@ interface CartSidebarProps {
 
 export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { data: session } = authClient.useSession();
   const isAuthenticated = !!session?.user;
 
@@ -556,8 +557,8 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
               <Button
                 className="w-full bg-[#1e5a96] hover:bg-[#1e5a96]/90 text-white h-11 text-base font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={() => {
-                  // Handle checkout
-                  window.location.href = "/checkout";
+                  onClose();
+                  void navigate({ to: "/checkout" });
                 }}
                 disabled={hasUnavailableItems}
               >

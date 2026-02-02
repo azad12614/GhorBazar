@@ -7,6 +7,7 @@ import { authOtpRouter } from "./auth-otp";
 import { productRouter } from "./product";
 import { homepageRouter } from "./homepage";
 import { cartRouter } from "./cart";
+import { orderRouter } from "./order";
 
 export const appRouter = {
   healthCheck: publicProcedure.handler(() => {
@@ -24,6 +25,7 @@ export const appRouter = {
   product: productRouter,
   homepage: homepageRouter,
   cart: cartRouter,
+  order: orderRouter,
 };
 export type AppRouter = typeof appRouter;
 export type AppRouterClient = RouterClient<typeof appRouter>;

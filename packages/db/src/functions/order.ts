@@ -162,7 +162,7 @@ export async function createOrderFromCart(
 
     const orderId = newOrder[0]!.id;
 
-    // Create order items and reserve stock
+    // Create order items and handle stock
     for (const itemData of orderItemsData) {
       await tx.insert(orderItem).values({
         id: crypto.randomUUID(),
@@ -172,13 +172,25 @@ export async function createOrderFromCart(
         stockReservedAt: new Date(),
       });
 
-      // Reserve stock
-      await tx
-        .update(product)
-        .set({
-          reservedStock: sql`${product.reservedStock} + ${itemData.quantity}`,
-        })
-        .where(eq(product.id, itemData.productId));
+      // For COD: Deduct stock immediately (payment commitment made)
+      // For digital payments: Only reserve stock (payment not confirmed yet)
+      if (paymentMethod === "cod") {
+        // Deduct from actual stock for COD
+        await tx
+          .update(product)
+          .set({
+            stockQuantity: sql`GREATEST(0, ${product.stockQuantity} - ${itemData.quantity})`,
+          })
+          .where(eq(product.id, itemData.productId));
+      } else {
+        // Reserve stock for digital payment orders
+        await tx
+          .update(product)
+          .set({
+            reservedStock: sql`${product.reservedStock} + ${itemData.quantity}`,
+          })
+          .where(eq(product.id, itemData.productId));
+      }
     }
 
     // Create initial tracking entry
