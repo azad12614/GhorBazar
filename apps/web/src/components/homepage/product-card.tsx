@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, ShoppingCart, Star, Eye } from "lucide-react";
+import { Heart, ShoppingCart, Star, Eye, Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useState, useEffect } from "react";
@@ -7,7 +7,11 @@ import { toast } from "sonner";
 import { client } from "@/utils/orpc";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
-import { addToGuestCart } from "@/utils/guest-cart";
+import {
+  addToGuestCart,
+  getGuestCart,
+  updateGuestCartQuantity,
+} from "@/utils/guest-cart";
 
 interface ProductCardProps {
   id: string;
@@ -44,12 +48,46 @@ export function ProductCard({
   const { data: session } = authClient.useSession();
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [showQuickView, setShowQuickView] = useState(false);
+  const [guestCartQuantity, setGuestCartQuantity] = useState(0);
   const effectivePrice = salePrice || price;
   const hasDiscount = !!salePrice && salePrice !== price;
   const isOutOfStock = stockQuantity === 0;
 
   // Generate slug from name if not provided (for mock data)
   const productSlug = slug || name.toLowerCase().replace(/\s+/g, "-");
+
+  // Fetch cart data for authenticated users
+  const { data: cartData } = useQuery({
+    queryKey: ["cart"],
+    queryFn: async () => await client.cart.getCart(),
+    enabled: !!session?.user,
+  });
+
+  // Get quantity of this product in cart
+  const cartItem = cartData?.cart?.items?.find(
+    (item: { product: { id: string } }) => item.product.id === id,
+  );
+  const cartQuantity = cartItem?.quantity || 0;
+
+  // Load guest cart quantity
+  useEffect(() => {
+    if (!session?.user) {
+      const guestCart = getGuestCart();
+      const guestItem = guestCart.find((item) => item.productId === id);
+      setGuestCartQuantity(guestItem?.quantity || 0);
+    }
+
+    // Listen for guest cart updates
+    const handleGuestCartUpdate = () => {
+      const guestCart = getGuestCart();
+      const guestItem = guestCart.find((item) => item.productId === id);
+      setGuestCartQuantity(guestItem?.quantity || 0);
+    };
+
+    window.addEventListener("guestCartUpdated", handleGuestCartUpdate);
+    return () =>
+      window.removeEventListener("guestCartUpdated", handleGuestCartUpdate);
+  }, [id, session?.user]);
 
   // Check if product is in wishlist
   const { data: wishlistStatus } = useQuery({
@@ -70,7 +108,7 @@ export function ProductCard({
     return parseInt(p).toLocaleString("en-BD");
   };
 
-  // Add to cart mutation
+  // Add to cart mutation with optimistic update
   const addToCartMutation = useMutation({
     mutationFn: async () => {
       return await client.cart.addItem({
@@ -78,12 +116,109 @@ export function ProductCard({
         quantity: 1,
       });
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["cart"] });
+    onMutate: async () => {
+      // Cancel any outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ["cart"] });
+
+      // Snapshot the previous value
+      const previousCart = queryClient.getQueryData(["cart"]);
+
+      // Optimistically update to the new value
+      queryClient.setQueryData(["cart"], (old: unknown) => {
+        if (!old || typeof old !== "object") return old;
+
+        const oldCart = old as { cart?: { items?: unknown[] } };
+
+        // Create optimistic cart item
+        const newItem = {
+          id: `temp-${Date.now()}`,
+          quantity: 1,
+          product: {
+            id,
+            name,
+            thumbnailUrl: imageUrl,
+            price: effectivePrice,
+            salePrice,
+          },
+          currentPrice: effectivePrice,
+          isAvailable: true,
+          availableStock: stockQuantity,
+          vendorName,
+        };
+
+        return {
+          ...oldCart,
+          cart: {
+            ...oldCart.cart,
+            items: [...(oldCart.cart?.items || []), newItem],
+          },
+        };
+      });
+
+      // Show success toast immediately
       toast.success(`${name} added to cart!`);
+
+      // Return context with previous value
+      return { previousCart };
     },
-    onError: (error: Error) => {
+    onError: (error: Error, variables, context) => {
+      // Rollback on error
+      queryClient.setQueryData(["cart"], context?.previousCart);
       toast.error(error.message || "Failed to add to cart");
+    },
+    onSettled: () => {
+      // Refetch to ensure we have the correct data
+      void queryClient.invalidateQueries({ queryKey: ["cart"] });
+    },
+  });
+
+  // Update cart quantity mutation with optimistic update
+  const updateQuantityMutation = useMutation({
+    mutationFn: async ({ quantity }: { quantity: number }) => {
+      if (!cartItem?.id) return;
+      return await client.cart.updateQuantity({
+        cartItemId: cartItem.id,
+        quantity,
+      });
+    },
+    onMutate: async ({ quantity }) => {
+      // Cancel any outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ["cart"] });
+
+      // Snapshot the previous value
+      const previousCart = queryClient.getQueryData(["cart"]);
+
+      // Optimistically update to the new value
+      queryClient.setQueryData(["cart"], (old: unknown) => {
+        if (!old || typeof old !== "object") return old;
+
+        const oldCart = old as {
+          cart?: { items?: { product: { id: string }; quantity: number }[] };
+        };
+        if (!oldCart.cart?.items) return old;
+
+        return {
+          ...oldCart,
+          cart: {
+            ...oldCart.cart,
+            items: oldCart.cart.items.map((item) =>
+              item.product.id === id ? { ...item, quantity } : item,
+            ),
+          },
+        };
+      });
+
+      // Return context with previous value
+      return { previousCart };
+    },
+    onError: (error: Error, variables, context) => {
+      // Rollback on error
+      queryClient.setQueryData(["cart"], context?.previousCart);
+      toast.error(error.message || "Failed to update quantity");
+    },
+    onSettled: () => {
+      // Refetch to ensure we have the correct data
+      void queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
   });
 
@@ -131,6 +266,28 @@ export function ProductCard({
 
     addToCartMutation.mutate();
   };
+
+  const updateQuantity = (newQuantity: number, e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    if (newQuantity < 1) return;
+
+    // Check if user is authenticated
+    if (!session?.user) {
+      // Update guest cart
+      updateGuestCartQuantity(id, newQuantity);
+      return;
+    }
+
+    // Update authenticated cart
+    updateQuantityMutation.mutate({ quantity: newQuantity });
+  };
+
+  const currentQuantity = session?.user ? cartQuantity : guestCartQuantity;
+  const isInCart = currentQuantity > 0;
 
   const toggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -297,15 +454,48 @@ export function ProductCard({
 
         {/* Action Buttons */}
         <div className="flex gap-2 pt-1 mt-auto">
-          <Button
-            size="sm"
-            onClick={(e) => addToCart(e)}
-            className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground text-xs md:text-sm h-8 md:h-9 rounded-lg shadow-sm hover:shadow-md transition-shadow"
-            disabled={isOutOfStock || addToCartMutation.isPending}
-          >
-            <ShoppingCart className="w-3 h-3 md:w-4 md:h-4 mr-1" />
-            {addToCartMutation.isPending ? "Adding..." : "Add"}
-          </Button>
+          {isInCart ? (
+            /* Quantity Counter when item is in cart */
+            <div className="flex-1 flex items-center justify-center gap-2 bg-primary/10 border-2 border-primary rounded-lg h-8 md:h-9 px-2">
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={(e) => updateQuantity(currentQuantity - 1, e)}
+                disabled={
+                  currentQuantity <= 1 || updateQuantityMutation.isPending
+                }
+                className="h-6 w-6 rounded-md hover:bg-primary hover:text-primary-foreground transition-colors"
+              >
+                <Minus className="w-3 h-3" />
+              </Button>
+              <span className="text-sm md:text-base font-bold text-primary min-w-[24px] text-center">
+                {currentQuantity}
+              </span>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={(e) => updateQuantity(currentQuantity + 1, e)}
+                disabled={
+                  updateQuantityMutation.isPending ||
+                  currentQuantity >= stockQuantity
+                }
+                className="h-6 w-6 rounded-md hover:bg-primary hover:text-primary-foreground transition-colors"
+              >
+                <Plus className="w-3 h-3" />
+              </Button>
+            </div>
+          ) : (
+            /* Add button when item is not in cart */
+            <Button
+              size="sm"
+              onClick={(e) => addToCart(e)}
+              className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground text-xs md:text-sm h-8 md:h-9 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+              disabled={isOutOfStock || addToCartMutation.isPending}
+            >
+              <ShoppingCart className="w-3 h-3 md:w-4 md:h-4 mr-1" />
+              {addToCartMutation.isPending ? "Adding..." : "Add"}
+            </Button>
+          )}
           <Button
             size="sm"
             variant="outline"

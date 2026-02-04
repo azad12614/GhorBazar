@@ -420,7 +420,8 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center justify-between gap-4">
+                        {/* Price */}
                         <p className="text-base sm:text-lg font-semibold text-[#1e5a96] dark:text-[#1eb3e0]">
                           ৳
                           {(
@@ -428,69 +429,74 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                           ).toLocaleString()}
                         </p>
 
-                        {/* Quantity Controls */}
-                        <div className="flex items-center gap-2 bg-white dark:bg-gray-900 rounded-lg border border-gray-300 dark:border-gray-600">
+                        {/* Quantity Controls and Remove Button */}
+                        <div className="flex flex-col items-end gap-2">
+                          <div className="flex items-center gap-2 bg-white dark:bg-gray-900 rounded-lg border border-gray-300 dark:border-gray-600">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() =>
+                                isGuestItem
+                                  ? handleGuestUpdateQuantity(
+                                      itemId,
+                                      displayQuantity - 1,
+                                    )
+                                  : updateQuantity(itemId, displayQuantity - 1)
+                              }
+                              disabled={
+                                displayQuantity <= 1 ||
+                                (!isGuestItem &&
+                                  updateQuantityMutation.isPending)
+                              }
+                              className="h-8 w-8 text-gray-600 dark:text-gray-300 hover:text-[#1e5a96] dark:hover:text-[#1eb3e0] disabled:opacity-50"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </Button>
+                            <span className="text-sm font-medium w-8 text-center text-gray-900 dark:text-white">
+                              {displayQuantity}
+                            </span>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() =>
+                                isGuestItem
+                                  ? handleGuestUpdateQuantity(
+                                      itemId,
+                                      displayQuantity + 1,
+                                    )
+                                  : updateQuantity(itemId, displayQuantity + 1)
+                              }
+                              disabled={
+                                (!isGuestItem &&
+                                  updateQuantityMutation.isPending) ||
+                                (!isGuestItem &&
+                                  displayQuantity >= availableStock)
+                              }
+                              className="h-8 w-8 text-gray-600 dark:text-gray-300 hover:text-[#1e5a96] dark:hover:text-[#1eb3e0] disabled:opacity-50"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </Button>
+                          </div>
+
+                          {/* Remove Button */}
                           <Button
                             variant="ghost"
-                            size="icon"
+                            size="sm"
                             onClick={() =>
                               isGuestItem
-                                ? handleGuestUpdateQuantity(
-                                    itemId,
-                                    displayQuantity - 1,
-                                  )
-                                : updateQuantity(itemId, displayQuantity - 1)
+                                ? handleGuestRemoveItem(itemId)
+                                : removeItem(itemId)
                             }
                             disabled={
-                              displayQuantity <= 1 ||
-                              (!isGuestItem && updateQuantityMutation.isPending)
+                              !isGuestItem && removeItemMutation.isPending
                             }
-                            className="h-8 w-8 text-gray-600 dark:text-gray-300 hover:text-[#1e5a96] dark:hover:text-[#1eb3e0] disabled:opacity-50"
+                            className="text-xs text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 p-1 h-auto"
                           >
-                            <Minus className="w-3 h-3" />
-                          </Button>
-                          <span className="text-sm font-medium w-8 text-center text-gray-900 dark:text-white">
-                            {displayQuantity}
-                          </span>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() =>
-                              isGuestItem
-                                ? handleGuestUpdateQuantity(
-                                    itemId,
-                                    displayQuantity + 1,
-                                  )
-                                : updateQuantity(itemId, displayQuantity + 1)
-                            }
-                            disabled={
-                              (!isGuestItem &&
-                                updateQuantityMutation.isPending) ||
-                              (!isGuestItem &&
-                                displayQuantity >= availableStock)
-                            }
-                            className="h-8 w-8 text-gray-600 dark:text-gray-300 hover:text-[#1e5a96] dark:hover:text-[#1eb3e0] disabled:opacity-50"
-                          >
-                            <Plus className="w-3 h-3" />
+                            <Trash2 className="w-3 h-3 mr-1" />
+                            Remove
                           </Button>
                         </div>
                       </div>
-
-                      {/* Remove Button */}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          isGuestItem
-                            ? handleGuestRemoveItem(itemId)
-                            : removeItem(itemId)
-                        }
-                        disabled={!isGuestItem && removeItemMutation.isPending}
-                        className="mt-2 text-xs text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 p-1 h-auto"
-                      >
-                        <Trash2 className="w-3 h-3 mr-1" />
-                        Remove
-                      </Button>
                     </div>
                   </div>
                 );

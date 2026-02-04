@@ -56,7 +56,7 @@ function RootDocument() {
         <main className="pt-16 md:pt-28">
           <Outlet />
         </main>
-        <Toaster richColors />
+        <Toaster richColors expand visibleToasts={5} position="bottom-right" />
         <TanStackRouterDevtools position="bottom-left" />
         <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
         <Scripts />
