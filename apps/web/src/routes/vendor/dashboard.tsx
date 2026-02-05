@@ -41,6 +41,24 @@ function VendorDashboard() {
     },
   });
 
+  const { data: totalOrdersData } = useQuery({
+    queryKey: ["vendor", "orders", "total"],
+    queryFn: async () => {
+      return await client.vendor.getOrders({ page: 1, limit: 1 });
+    },
+  });
+
+  const { data: pendingOrdersData } = useQuery({
+    queryKey: ["vendor", "orders", "pending"],
+    queryFn: async () => {
+      return await client.vendor.getOrders({
+        page: 1,
+        limit: 1,
+        status: "payment_confirmed",
+      });
+    },
+  });
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-soft">
@@ -206,11 +224,22 @@ function VendorDashboard() {
               <CardDescription className="text-xs uppercase tracking-wider">
                 Total Orders
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">0</CardTitle>
+              <CardTitle className="text-3xl font-bold">
+                {totalOrdersData?.pagination?.totalCount ?? 0}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-xs text-muted-foreground">
-                No orders received yet
+                {totalOrdersData?.pagination?.totalCount ? (
+                  <Link
+                    to="/vendor/orders"
+                    className="text-primary hover:underline"
+                  >
+                    View all orders →
+                  </Link>
+                ) : (
+                  "No orders received yet"
+                )}
               </p>
             </CardContent>
           </Card>
@@ -232,10 +261,16 @@ function VendorDashboard() {
               <CardDescription className="text-xs uppercase tracking-wider">
                 Pending Orders
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">0</CardTitle>
+              <CardTitle className="text-3xl font-bold">
+                {pendingOrdersData?.pagination?.totalCount ?? 0}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-xs text-muted-foreground">No pending orders</p>
+              <p className="text-xs text-muted-foreground">
+                {pendingOrdersData?.pagination?.totalCount
+                  ? "Orders awaiting your action"
+                  : "No pending orders"}
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -311,22 +346,27 @@ function VendorDashboard() {
               <Button
                 className="h-auto py-4 flex flex-col items-center gap-2"
                 variant="outline"
-                disabled
+                asChild
               >
-                <svg
-                  className="h-6 w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
+                <Link
+                  to="/vendor/orders"
+                  className="w-auto flex flex-col text-center items-center gap-2"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                  />
-                </svg>
-                <span>View Analytics</span>
+                  <svg
+                    className="h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                    />
+                  </svg>
+                  <span>View Orders</span>
+                </Link>
               </Button>
             </div>
           </CardContent>

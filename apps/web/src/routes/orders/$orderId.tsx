@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -121,6 +122,73 @@ function OrderDetailPage() {
     },
   });
 
+  // ── Cancel order ────────────────────────────────────
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
+
+  const cancelMutation = useMutation({
+    mutationFn: async () => {
+      return await client.order.cancelOrder({
+        orderId,
+        reason: cancelReason,
+      });
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["order", orderId] });
+      if (order?.payment?.status === "completed") {
+        const t = order ? parseFloat(order.total) : 0;
+        const df = order ? parseFloat(order.deliveryFee) : 0;
+        const preShip = [
+          "pending",
+          "payment_pending",
+          "payment_confirmed",
+          "processing",
+          "ready_to_ship",
+        ];
+        const amt = preShip.includes(order?.status ?? "")
+          ? t
+          : Math.max(0, t - 2 * df);
+        toast.success(
+          `Order cancelled. Refund of ৳${amt.toFixed(2)} is pending vendor confirmation.`,
+        );
+      } else {
+        toast.success("Order cancelled.");
+      }
+      setShowCancelConfirm(false);
+      setCancelReason("");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to cancel order");
+    },
+  });
+
+  // ── Request refund (post-ship) ──────────────────────
+  const [showRefundConfirm, setShowRefundConfirm] = useState(false);
+  const [refundReason, setRefundReason] = useState("");
+
+  const refundMutation = useMutation({
+    mutationFn: async () => {
+      return await client.order.requestRefund({
+        orderId,
+        reason: refundReason,
+      });
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["order", orderId] });
+      const t = order ? parseFloat(order.total) : 0;
+      const df = order ? parseFloat(order.deliveryFee) : 0;
+      const refundAmt = Math.max(0, t - 2 * df);
+      toast.success(
+        `Refund of ৳${refundAmt.toFixed(2)} requested – pending vendor confirmation.`,
+      );
+      setShowRefundConfirm(false);
+      setRefundReason("");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to submit refund request");
+    },
+  });
+
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -157,6 +225,32 @@ function OrderDetailPage() {
   const discount = parseFloat(order.discount);
   const total = parseFloat(order.total);
   const tracking = order.tracking || [];
+
+  const CANCELLABLE = [
+    "pending",
+    "payment_pending",
+    "payment_confirmed",
+    "processing",
+    "ready_to_ship",
+    "shipped",
+  ];
+  const canCancel = CANCELLABLE.includes(order.status);
+  // Cancel refund preview: full before shipped, partial at shipped
+  const PRE_SHIP = [
+    "pending",
+    "payment_pending",
+    "payment_confirmed",
+    "processing",
+    "ready_to_ship",
+  ];
+  const cancelRefundPreview = PRE_SHIP.includes(order.status)
+    ? total
+    : Math.max(0, total - 2 * deliveryFee);
+  // Request Refund only once the order is past cancellation window
+  const POST_SHIP = ["in_transit", "out_for_delivery", "delivered"];
+  const canRequestRefund =
+    POST_SHIP.includes(order.status) && order.payment?.status === "completed";
+  const refundPreview = Math.max(0, total - 2 * deliveryFee);
 
   return (
     <div className="min-h-screen bg-gradient-soft">
@@ -469,6 +563,136 @@ function OrderDetailPage() {
                     <p className="text-sm text-muted-foreground">
                       {order.notes}
                     </p>
+                  </div>
+                )}
+
+                {/* ── Cancel Order ─────────────────────── */}
+                {canCancel && !showCancelConfirm && !showRefundConfirm && (
+                  <Button
+                    variant="outline"
+                    className="w-full border-red-200 text-red-600 hover:bg-red-50"
+                    onClick={() => setShowCancelConfirm(true)}
+                  >
+                    Cancel Order
+                  </Button>
+                )}
+                {showCancelConfirm && (
+                  <div className="p-3 bg-red-50 border border-red-200 rounded-lg space-y-3">
+                    <p className="text-sm font-semibold text-red-900">
+                      Cancel this order?
+                    </p>
+                    <p className="text-xs text-red-700">
+                      This cannot be undone.
+                      {order.payment?.status === "completed" && (
+                        <span className="font-medium">
+                          {" "}
+                          A refund of ৳{cancelRefundPreview.toFixed(2)} will be
+                          requested from the vendor.
+                          {order.status === "shipped" && (
+                            <span> (shipping fee deducted)</span>
+                          )}
+                        </span>
+                      )}
+                    </p>
+                    <textarea
+                      value={cancelReason}
+                      onChange={(e) => setCancelReason(e.target.value)}
+                      placeholder="Why are you cancelling?"
+                      className="w-full text-sm border border-red-300 rounded-md p-2 resize-none bg-white focus:outline-none focus:ring-2 focus:ring-red-400"
+                      rows={2}
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => void cancelMutation.mutateAsync()}
+                        disabled={
+                          cancelMutation.isPending || !cancelReason.trim()
+                        }
+                      >
+                        {cancelMutation.isPending && (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
+                        )}
+                        Confirm Cancel
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setShowCancelConfirm(false);
+                          setCancelReason("");
+                        }}
+                      >
+                        Back
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {/* ── Request Refund (after shipped) ─── */}
+                {canRequestRefund &&
+                  !showCancelConfirm &&
+                  !showRefundConfirm && (
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => setShowRefundConfirm(true)}
+                    >
+                      Request Refund
+                    </Button>
+                  )}
+                {showRefundConfirm && (
+                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg space-y-3">
+                    <p className="text-sm font-semibold text-amber-900">
+                      Request a refund?
+                    </p>
+                    <div className="text-xs text-amber-800 space-y-1">
+                      <p>
+                        Refund amount:{" "}
+                        <span className="font-semibold">
+                          ৳{refundPreview.toFixed(2)}
+                        </span>
+                      </p>
+                      {deliveryFee > 0 && (
+                        <p>
+                          Return shipping deduction: ৳
+                          {(2 * deliveryFee).toFixed(2)}
+                        </p>
+                      )}
+                    </div>
+                    <textarea
+                      value={refundReason}
+                      onChange={(e) => setRefundReason(e.target.value)}
+                      placeholder="Reason for refund…"
+                      className="w-full text-sm border border-amber-300 rounded-md p-2 resize-none bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+                      rows={2}
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => void refundMutation.mutateAsync()}
+                        disabled={
+                          refundMutation.isPending || !refundReason.trim()
+                        }
+                      >
+                        {refundMutation.isPending && (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
+                        )}
+                        Submit Request
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setShowRefundConfirm(false);
+                          setRefundReason("");
+                        }}
+                      >
+                        Back
+                      </Button>
+                    </div>
                   </div>
                 )}
 

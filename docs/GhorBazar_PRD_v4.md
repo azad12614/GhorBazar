@@ -754,7 +754,7 @@ PHASE 4: Advanced Features - 4 Epics
 | **Business Value** | Operational foundation; enables order fulfillment and customer satisfaction                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **Dependencies**   | Epic 3 (Checkout), Epic 4 (Payment)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | **Total Points**   | **18**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| **Status**         | ⚠️ **PARTIALLY IMPLEMENTED** - Database complete, order tracking functional, need vendor/buyer order management UI                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Status**         | ✅ **COMPLETED** - Full order management with buyer/vendor UIs, cancel/refund flows, payment confirmation, and stock management                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 #### User Stories
 
@@ -826,7 +826,7 @@ PHASE 4: Advanced Features - 4 Epics
 
 ---
 
-**US-5.3: Vendor Order Management** `5 points` ⚠️ **DATABASE READY**
+**US-5.3: Vendor Order Management** `5 points` ✅ **COMPLETED**
 
 | Attribute | Details                        |
 | --------- | ------------------------------ |
@@ -836,28 +836,38 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ⚠️ View incoming orders with priority indicators - Database function ready
-- ⚠️ Order list with filters (status, date range) - Database function ready
-- ⚠️ Update order status: Confirmed → Processing → Shipped → Delivered - Database function ready
-- ⚠️ View complete order details - Database function ready
-- ⚠️ Customer contact information for delivery coordination - In order snapshot
-- ⚠️ Print packing slip / shipping label - TODO frontend
-- ⚠️ Order notes for internal tracking - Schema supports notes
-- ⚠️ **TODO: Add stock restoration for failed COD deliveries** - Function ready, need frontend
+- ✅ View incoming orders with status grouping
+- ✅ Order list with comprehensive filters (11 status filters: All, Pending, Payment Pending, Processing, Ready to Ship, Shipped, In Transit, Delivered, Cancelled, Refund Requested, Refunded)
+- ✅ Update order status through workflow: Pending/Payment Pending → Processing → Ready to Ship → Shipped → Delivered
+- ✅ View complete order details with full timeline and tracking history
+- ✅ Customer contact information for delivery coordination (snapshot in order)
+- ✅ Order notes display for customer special instructions
+- ✅ Payment verification for online payments (bKash/Nagad with transaction ID confirmation)
+- ✅ Stock restoration on cancellation (handles both COD and digital payment methods correctly)
+- ⚠️ Print packing slip / shipping label - Deferred to Phase 2
 
-**Current Implementation:**
+**Implementation:**
 
-- ✅ Order schema with vendor tracking (orderItem.vendorId)
-- ✅ Order status management functions (updateOrderStatus, cancelOrder)
-- ✅ Order tracking history for audit trail
-- ✅ Stock deduction on COD orders
-- ✅ Stock restoration on cancellation (restoreStockOnCancellation function)
-- ⚠️ Frontend vendor order management page not yet implemented
-- ⚠️ Vendor order API routes not yet created
+- ✅ Vendor order list page (`/vendor/orders`) with status filter pills and pagination
+- ✅ Vendor order detail page (`/vendor/orders/$orderId`) with 2-column responsive layout
+- ✅ Order timeline visualization with status history, notes, and timestamps
+- ✅ Payment verification card for pending online payments (displays transaction ID, payer phone, amount)
+- ✅ **"Confirm Payment Received" button** for bKash/Nagad orders awaiting verification
+- ✅ Order status progression buttons with clear labels (e.g., "Mark Ready to Ship", "Mark as Delivered")
+- ✅ Vendor cancel capability (restricted to orders where payment not yet completed)
+- ✅ **Refund confirmation workflow** - "Confirm Refund Sent" button when buyer requests refund
+- ✅ Delivery address card with complete customer contact details
+- ✅ Payment information card showing method, status, and transaction details
+- ✅ Vendor subtotal calculation (filters to only their items in multi-vendor orders)
+- ✅ Stock management integration:
+  - `reservedStock` tracking for online payments (shown as "available/total" in products page)
+  - Immediate `stockQuantity` deduction for COD orders
+  - Proper stock restoration on cancellation based on payment method
+- ✅ API endpoints: `getOrders`, `getVendorOrder`, `updateVendorOrderStatus`, `cancelVendorOrder`, `confirmVendorPayment`, `confirmRefund`
 
 ---
 
-**US-5.4: Order Cancellation and Refund** `5 points` ⚠️ **NOT YET IMPLEMENTED**
+**US-5.4: Order Cancellation and Refund** `5 points` ✅ **COMPLETED**
 
 | Attribute | Details                              |
 | --------- | ------------------------------------ |
@@ -867,13 +877,56 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ⚠️ Cancel option available before shipping status
-- ⚠️ Cancellation reason selection (required)
-- ⚠️ Automatic refund initiation for paid orders
-- ⚠️ Cancellation confirmation email
-- ⚠️ Order status updated to "Cancelled"
-- ⚠️ Vendor notification of cancellation
-- ⚠️ Refund status tracking
+- ✅ Cancel option available before order enters `in_transit` status (cancellable statuses: `pending`, `payment_pending`, `payment_confirmed`, `processing`, `ready_to_ship`, `shipped`)
+- ✅ Cancellation reason input (required text field with validation)
+- ✅ **Refund policy implementation:**
+  - **Buyer cancel before shipped (pre-ship):** Full refund = order total
+  - **Buyer cancel after shipped:** Partial refund = total − 2 × delivery fee (buyer bears return shipping)
+  - **Vendor cancel:** Full refund to buyer (only allowed when payment not yet completed)
+- ✅ **Two-step refund workflow:**
+  1. Buyer cancels → order status set to `refund_requested` (if payment completed)
+  2. Vendor confirms refund sent → order status set to `refunded`
+- ✅ Order status updated to `cancelled` then `refund_requested` (if payment was completed)
+- ✅ Refund amount calculation and tracking with clear display to both buyer and vendor
+- ✅ Stock restoration on cancellation:
+  - COD orders: restore `stockQuantity` (was deducted at order creation)
+  - Digital payment orders: release `reservedStock` (was reserved at order creation)
+- ⚠️ Email notifications to vendor/buyer - Deferred to Epic 10
+
+**Implementation:**
+
+**Buyer Side:**
+
+- ✅ Cancel button on order detail page (conditionally shown based on order status)
+- ✅ Cancel confirmation card with reason textarea and refund amount preview
+- ✅ Refund amount calculation and display:
+  - Shows full amount for pre-ship cancellations
+  - Shows partial amount with "shipping fee deducted" note for post-ship (`shipped` status)
+- ✅ **"Request Refund" option** for orders in post-cancel window (`in_transit`, `out_for_delivery`, `delivered`)
+- ✅ Dynamic messaging: "pending vendor confirmation" when payment was completed
+- ✅ Toast notifications with refund details and next steps
+
+**Vendor Side:**
+
+- ✅ **"Refund Pending" card** when order status is `refund_requested`
+  - Displays calculated refund amount based on policy
+  - Shows whether refund is full (pre-ship/vendor-cancel) or partial (post-ship)
+  - **"Confirm Refund Sent" button** to complete workflow
+- ✅ Vendor cancel option with confirmation card (only when payment not completed)
+- ✅ Cancel reason input with validation
+
+**Backend:**
+
+- ✅ `cancelOrder` API endpoint (buyer) - validates cancellable status, calculates refund amount, sets order to `refund_requested` if payment completed
+- ✅ `requestRefund` API endpoint (buyer) - for post-cancel-window refund requests on shipped/delivered orders
+- ✅ `cancelVendorOrder` API endpoint (vendor) - restricted to orders where `payment.status !== "completed"`, no refund logic
+- ✅ `confirmRefund` API endpoint (vendor) - calls `processRefund` then updates order status to `refunded`
+- ✅ Stock restoration logic in `updateOrderStatus`:
+  - Detects payment method (COD vs digital)
+  - COD: restores `stockQuantity`
+  - Digital: releases `reservedStock`
+- ✅ Payment refund tracking: `refundedAmount`, `refundReason`, `refundedAt`, `refundedBy` fields
+- ✅ `skipOrderUpdate` flag on `processRefund` to prevent overwriting terminal order status (e.g., `cancelled`) with `refunded`
 
 ---
 

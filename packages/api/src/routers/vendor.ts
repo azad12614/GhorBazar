@@ -758,4 +758,357 @@ export const vendorRouter = {
     const count = await getVendorProductCount(context.session.user.id);
     return { count };
   }),
+
+  // =====================================
+  // VENDOR ORDER MANAGEMENT ENDPOINTS
+  // =====================================
+
+  // Get vendor's orders grouped by order with pagination
+  getOrders: protectedProcedure
+    .input(
+      z.object({
+        page: z.number().int().min(1).optional().default(1),
+        limit: z.number().int().min(1).max(50).optional().default(10),
+        status: z
+          .enum([
+            "pending",
+            "payment_pending",
+            "payment_confirmed",
+            "processing",
+            "ready_to_ship",
+            "shipped",
+            "in_transit",
+            "out_for_delivery",
+            "delivered",
+            "cancelled",
+            "refund_requested",
+            "refunded",
+            "failed",
+          ])
+          .optional(),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      const { getVendorOrders } = await import("@GhorBazar/db");
+      const result = await getVendorOrders(
+        context.session.user.id,
+        1,
+        500,
+        input.status,
+      );
+
+      // Group flat item rows into per-order objects
+      const orderMap = new Map<
+        string,
+        {
+          id: string;
+          orderNumber: string;
+          status: string;
+          createdAt: Date;
+          vendorSubtotal: number;
+          items: {
+            id: string;
+            productName: string;
+            quantity: number;
+            subtotal: string;
+            status: string;
+          }[];
+        }
+      >();
+
+      for (const item of result.items) {
+        if (!orderMap.has(item.orderId)) {
+          orderMap.set(item.orderId, {
+            id: item.orderId,
+            orderNumber: item.orderNumber,
+            status: item.orderStatus,
+            createdAt: item.orderCreatedAt,
+            vendorSubtotal: 0,
+            items: [],
+          });
+        }
+        const entry = orderMap.get(item.orderId)!;
+        entry.items.push({
+          id: item.itemId,
+          productName: item.productName,
+          quantity: item.quantity,
+          subtotal: item.subtotal,
+          status: item.itemStatus,
+        });
+        entry.vendorSubtotal += parseFloat(item.subtotal);
+      }
+
+      const orders = Array.from(orderMap.values());
+      const totalCount = orders.length;
+      const start = (input.page - 1) * input.limit;
+      const paginated = orders.slice(start, start + input.limit);
+
+      return {
+        orders: paginated,
+        pagination: {
+          totalCount,
+          totalPages: Math.ceil(totalCount / input.limit),
+          currentPage: input.page,
+          pageSize: input.limit,
+        },
+      };
+    }),
+
+  // Get single order for vendor (items filtered to this vendor only)
+  getVendorOrder: protectedProcedure
+    .input(z.object({ orderId: z.string() }))
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      const vendorId = context.session.user.id;
+      const { getOrderById: fetchOrder } = await import("@GhorBazar/db");
+      const orderData = await fetchOrder(input.orderId);
+
+      // Only expose items belonging to this vendor
+      const vendorItems = orderData.items.filter(
+        (item: { vendorId: string }) => item.vendorId === vendorId,
+      );
+      if (vendorItems.length === 0) {
+        throw new ORPCError("NOT_FOUND", { message: "Order not found" });
+      }
+
+      return { ...orderData, items: vendorItems };
+    }),
+
+  // Advance order to its next status (vendor action)
+  updateVendorOrderStatus: protectedProcedure
+    .input(
+      z.object({
+        orderId: z.string(),
+        status: z.enum(["processing", "ready_to_ship", "shipped", "delivered"]),
+        notes: z.string().optional(),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      const vendorId = context.session.user.id;
+      const { getOrderById: fetchOrder, updateOrderStatus: setStatus } =
+        await import("@GhorBazar/db");
+      const orderData = await fetchOrder(input.orderId);
+
+      // Verify vendor has items in this order
+      const hasItems = orderData.items.some(
+        (item: { vendorId: string }) => item.vendorId === vendorId,
+      );
+      if (!hasItems) {
+        throw new ORPCError("NOT_FOUND", { message: "Order not found" });
+      }
+
+      // Enforce valid status transitions
+      const validTransitions: Record<string, string[]> = {
+        payment_pending: ["processing"],
+        payment_confirmed: ["processing"],
+        processing: ["ready_to_ship"],
+        ready_to_ship: ["shipped"],
+        shipped: ["delivered"],
+      };
+
+      const allowed = validTransitions[orderData.status];
+      if (!allowed?.includes(input.status)) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: `Cannot transition order from "${orderData.status}" to "${input.status}"`,
+        });
+      }
+
+      await setStatus(input.orderId, input.status, input.notes, vendorId);
+
+      return { success: true };
+    }),
+
+  // Cancel order (vendor-initiated – always full refund to buyer)
+  cancelVendorOrder: protectedProcedure
+    .input(
+      z.object({
+        orderId: z.string(),
+        reason: z.string().min(1),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      const vendorId = context.session.user.id;
+      const {
+        getOrderById: fetchOrder,
+        updateOrderStatus: setStatus,
+        getPaymentByOrderId,
+      } = await import("@GhorBazar/db");
+
+      const orderData = await fetchOrder(input.orderId);
+
+      // Verify vendor owns at least one item in this order
+      const hasItems = orderData.items.some(
+        (item: { vendorId: string }) => item.vendorId === vendorId,
+      );
+      if (!hasItems) {
+        throw new ORPCError("NOT_FOUND", { message: "Order not found" });
+      }
+
+      // Vendor may only cancel while payment has NOT been completed
+      const paymentData = await getPaymentByOrderId(input.orderId);
+      if (paymentData?.status === "completed") {
+        throw new ORPCError("BAD_REQUEST", {
+          message:
+            "Cannot cancel – payment has already been received. Contact support if needed.",
+        });
+      }
+
+      // Cancel (no refund needed – buyer never paid)
+      await setStatus(
+        input.orderId,
+        "cancelled",
+        `Cancelled by vendor: ${input.reason}`,
+        vendorId,
+      );
+
+      return { success: true };
+    }),
+
+  // Vendor confirms they have sent the refund – system records it
+  confirmRefund: protectedProcedure
+    .input(z.object({ orderId: z.string() }))
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      const vendorId = context.session.user.id;
+      const {
+        getOrderById: fetchOrder,
+        getPaymentByOrderId,
+        processRefund,
+        updateOrderStatus: setStatus,
+      } = await import("@GhorBazar/db");
+
+      const orderData = await fetchOrder(input.orderId);
+
+      const hasItems = orderData.items.some(
+        (item: { vendorId: string }) => item.vendorId === vendorId,
+      );
+      if (!hasItems) {
+        throw new ORPCError("NOT_FOUND", { message: "Order not found" });
+      }
+
+      if (orderData.status !== "refund_requested") {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Order is not in refund-requested status",
+        });
+      }
+
+      const paymentData = await getPaymentByOrderId(input.orderId);
+      if (paymentData?.status !== "completed") {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Payment not completed – nothing to refund",
+        });
+      }
+
+      // Derive refund amount from order + tracking history
+      const total = Number.parseFloat(orderData.total);
+      const deliveryFee = Number.parseFloat(orderData.deliveryFee);
+      const tracking: { status: string; notes: string | null }[] =
+        orderData.tracking || [];
+
+      const wasShipped = tracking.some((t) =>
+        ["shipped", "in_transit", "out_for_delivery", "delivered"].includes(
+          t.status,
+        ),
+      );
+      const cancelEntry = tracking.find((t) => t.status === "cancelled");
+      const isVendorCancel =
+        cancelEntry?.notes?.includes("Cancelled by vendor") ?? false;
+
+      const refundAmount =
+        isVendorCancel || !wasShipped
+          ? total
+          : Math.max(0, total - 2 * deliveryFee);
+
+      // Record the refund on the payment (skip auto order-update)
+      await processRefund(
+        paymentData.id,
+        refundAmount,
+        `Refund confirmed by vendor`,
+        vendorId,
+        true, // skipOrderUpdate – we set it explicitly below
+      );
+
+      // Mark order as refunded
+      await setStatus(
+        input.orderId,
+        "refunded",
+        `Refund ৳${refundAmount.toFixed(2)} confirmed and processed by vendor`,
+        vendorId,
+      );
+
+      return { success: true, refundAmount };
+    }),
+
+  // Vendor confirms online payment (bKash / Nagad) has been received
+  confirmVendorPayment: protectedProcedure
+    .input(z.object({ orderId: z.string() }))
+    .handler(async ({ input, context }) => {
+      const userRole = context.session?.user?.role;
+      if (userRole !== "vendor") {
+        throw new ORPCError("FORBIDDEN");
+      }
+
+      const vendorId = context.session.user.id;
+      const {
+        getOrderById: fetchOrder,
+        getPaymentByOrderId,
+        updatePaymentStatus,
+      } = await import("@GhorBazar/db");
+
+      const orderData = await fetchOrder(input.orderId);
+
+      const hasItems = orderData.items.some(
+        (item: { vendorId: string }) => item.vendorId === vendorId,
+      );
+      if (!hasItems) {
+        throw new ORPCError("NOT_FOUND", { message: "Order not found" });
+      }
+
+      if (orderData.status !== "pending") {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Order is not awaiting payment verification",
+        });
+      }
+
+      const paymentData = await getPaymentByOrderId(input.orderId);
+      if (!paymentData) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Payment record not found",
+        });
+      }
+
+      if (paymentData.status !== "processing") {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Payment is not pending verification",
+        });
+      }
+
+      // Mark payment completed → updatePaymentStatus auto-transitions order to payment_confirmed
+      await updatePaymentStatus(paymentData.id, "completed");
+
+      return { success: true };
+    }),
 };

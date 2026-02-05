@@ -19,6 +19,10 @@ export const auth = betterAuth({
         defaultValue: "buyer",
         input: false, // Don't allow setting via signup
       },
+      image: {
+        type: "string",
+        required: false,
+      },
     },
   },
   emailAndPassword: {

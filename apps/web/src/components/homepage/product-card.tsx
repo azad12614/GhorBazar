@@ -36,7 +36,7 @@ export function ProductCard({
   imageUrl,
   price,
   salePrice,
-  rating = 4.5,
+  rating = 0,
   reviewCount = 0,
   discountPercentage,
   isFreeShipping,
@@ -317,7 +317,9 @@ export function ProductCard({
 
         {/* Sale Badge */}
         {hasDiscount && (
-          <div className="absolute top-10 left-2 z-10 bg-orange-500 text-white px-2 py-0.5 rounded-md text-[10px] font-semibold shadow-md">
+          <div
+            className={`absolute ${discountPercentage ? "top-10" : "top-2"} left-2 z-10 bg-orange-500 text-white px-2 py-0.5 rounded-md text-[10px] font-semibold shadow-md`}
+          >
             Sale
           </div>
         )}
@@ -400,25 +402,25 @@ export function ProductCard({
         </Link>
 
         {/* Rating */}
-        {rating > 0 && (
-          <div className="flex items-center gap-1.5">
-            <div className="flex items-center">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  className={`w-3 h-3 md:w-3.5 md:h-3.5 ${
-                    i < Math.floor(rating)
-                      ? "fill-yellow-400 text-yellow-400"
-                      : "fill-muted text-muted-foreground/30"
-                  }`}
-                />
-              ))}
-            </div>
-            <span className="text-[10px] md:text-xs text-muted-foreground">
-              {rating.toFixed(1)} ({reviewCount.toLocaleString()})
-            </span>
+        <div className="flex items-center gap-1.5">
+          <div className="flex items-center">
+            {[...Array(5)].map((_, i) => (
+              <Star
+                key={i}
+                className={`w-3 h-3 md:w-3.5 md:h-3.5 ${
+                  i < Math.floor(rating)
+                    ? "fill-yellow-400 text-yellow-400"
+                    : "fill-muted text-muted-foreground/30"
+                }`}
+              />
+            ))}
           </div>
-        )}
+          <span className="text-[10px] md:text-xs text-muted-foreground">
+            {reviewCount > 0
+              ? `${rating.toFixed(1)} (${reviewCount.toLocaleString()})`
+              : "No ratings yet"}
+          </span>
+        </div>
 
         {/* Vendor Name */}
         {vendorName && (

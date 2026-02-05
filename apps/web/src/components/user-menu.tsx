@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-misused-promises */
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { User, Settings, LayoutDashboard, LogOut, Store } from "lucide-react";
+import { Settings, LayoutDashboard, LogOut, Store } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +16,14 @@ import { Button } from "./ui/button";
 import { toast } from "sonner";
 
 interface UserMenuProps {
-  session: { user: { name: string; email: string; role?: string | null } };
+  session: {
+    user: {
+      name: string;
+      email: string;
+      role?: string | null;
+      image?: string | null;
+    };
+  };
 }
 
 export default function UserMenu({ session }: UserMenuProps) {
@@ -26,15 +33,35 @@ export default function UserMenu({ session }: UserMenuProps) {
   const isVendor = session.user.role === "vendor";
   const dashboardLink = isVendor ? "/vendor/dashboard" : "/dashboard";
 
+  // Get user initials for fallback
+  const getInitials = (name: string) => {
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
           size="icon"
-          className="rounded-full bg-white/10 hover:bg-white/20 text-white h-10 w-10"
+          className="rounded-full bg-white/10 hover:bg-white/20 text-white h-10 w-10 p-0 overflow-hidden"
         >
-          <User className="w-5 h-5" />
+          {session.user.image ? (
+            <img
+              src={session.user.image}
+              alt={session.user.name}
+              className="h-10 w-10 rounded-full object-cover"
+            />
+          ) : (
+            <div className="h-10 w-10 rounded-full bg-[#1eb3e0] text-white font-semibold flex items-center justify-center">
+              {getInitials(session.user.name)}
+            </div>
+          )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

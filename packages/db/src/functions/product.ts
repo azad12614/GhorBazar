@@ -285,6 +285,7 @@ export async function getVendorProducts(options: VendorProductsOptions) {
       price: product.price,
       salePrice: product.salePrice,
       stockQuantity: product.stockQuantity,
+      reservedStock: product.reservedStock,
       status: product.status,
       categoryName: category.name,
       createdAt: product.createdAt,

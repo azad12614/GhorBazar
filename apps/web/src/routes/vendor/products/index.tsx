@@ -53,6 +53,7 @@ interface Product {
   price: string;
   salePrice: string | null;
   stockQuantity: number;
+  reservedStock: number;
   status: string;
   categoryName: string;
   createdAt: string;
@@ -455,15 +456,25 @@ function VendorProductsList() {
                               >
                                 <span
                                   className={`text-sm font-medium ${
-                                    product.stockQuantity <= 0
+                                    product.stockQuantity -
+                                      product.reservedStock <=
+                                    0
                                       ? "text-destructive"
-                                      : product.stockQuantity <= 10
+                                      : product.stockQuantity -
+                                            product.reservedStock <=
+                                          10
                                         ? "text-warning"
                                         : "text-foreground"
                                   }`}
                                 >
-                                  {product.stockQuantity}
+                                  {product.stockQuantity -
+                                    product.reservedStock}
                                 </span>
+                                {product.reservedStock > 0 && (
+                                  <span className="text-xs text-muted-foreground">
+                                    /{product.stockQuantity}
+                                  </span>
+                                )}
                                 <svg
                                   className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
                                   fill="none"

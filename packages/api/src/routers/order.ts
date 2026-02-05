@@ -5,6 +5,9 @@ import {
   getOrderById,
   createPayment,
   getUserOrders,
+  cancelOrder as cancelOrderInDb,
+  getPaymentByOrderId,
+  updateOrderStatus,
 } from "@GhorBazar/db";
 import { ORPCError } from "@orpc/server";
 
@@ -183,6 +186,127 @@ export const orderRouter = {
         console.error("Error fetching orders:", error);
         throw new ORPCError("INTERNAL_SERVER_ERROR", {
           message: "Failed to fetch orders",
+        });
+      }
+    }),
+
+  /**
+   * Cancel order (buyer)
+   * Allowed only before ready_to_ship.  Full refund if payment was completed.
+   */
+  cancelOrder: protectedProcedure
+    .input(
+      z.object({
+        orderId: z.string().min(1),
+        reason: z.string().min(1),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userId = context.session.user.id;
+
+      try {
+        // Snapshot order data BEFORE cancelling so we can calculate the refund
+        const orderData = await getOrderById(input.orderId);
+        if (orderData.userId !== userId) {
+          throw new ORPCError("FORBIDDEN");
+        }
+
+        const total = Number.parseFloat(orderData.total);
+        const deliveryFee = Number.parseFloat(orderData.deliveryFee);
+        // Pre-ship → full refund; at "shipped" → partial (buyer bears return shipping)
+        const preShip = [
+          "pending",
+          "payment_pending",
+          "payment_confirmed",
+          "processing",
+          "ready_to_ship",
+        ];
+        const refundAmount = preShip.includes(orderData.status)
+          ? total
+          : Math.max(0, total - 2 * deliveryFee);
+
+        // Cancel (validates status, restores stock)
+        await cancelOrderInDb(input.orderId, userId, input.reason);
+
+        // If payment was already completed → set to refund_requested for vendor
+        const paymentData = await getPaymentByOrderId(input.orderId);
+        if (paymentData?.status === "completed") {
+          await updateOrderStatus(
+            input.orderId,
+            "refund_requested",
+            `Buyer cancelled. Refund ৳${refundAmount.toFixed(2)} pending vendor confirmation.`,
+            userId,
+          );
+        }
+
+        return { success: true, refundAmount };
+      } catch (error) {
+        if (error instanceof ORPCError) throw error;
+        if (error instanceof Error) {
+          throw new ORPCError("BAD_REQUEST", { message: error.message });
+        }
+        throw new ORPCError("INTERNAL_SERVER_ERROR");
+      }
+    }),
+
+  /**
+   * Request refund after order has shipped
+   * Refund amount = total paid − 2 × delivery fee (buyer bears return shipping)
+   */
+  requestRefund: protectedProcedure
+    .input(
+      z.object({
+        orderId: z.string().min(1),
+        reason: z.string().min(1),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userId = context.session.user.id;
+
+      try {
+        const orderData = await getOrderById(input.orderId);
+
+        if (orderData.userId !== userId) {
+          throw new ORPCError("FORBIDDEN");
+        }
+
+        const postShipStatuses = [
+          "shipped",
+          "in_transit",
+          "out_for_delivery",
+          "delivered",
+        ];
+        if (!postShipStatuses.includes(orderData.status)) {
+          throw new ORPCError("BAD_REQUEST", {
+            message:
+              "Refund can only be requested for shipped or delivered orders",
+          });
+        }
+
+        const paymentData = await getPaymentByOrderId(input.orderId);
+        if (paymentData?.status !== "completed") {
+          throw new ORPCError("BAD_REQUEST", {
+            message: "Payment must be completed before requesting a refund",
+          });
+        }
+
+        const total = Number.parseFloat(paymentData.amount);
+        const deliveryFee = Number.parseFloat(orderData.deliveryFee);
+        const refundAmount = Math.max(0, total - 2 * deliveryFee);
+
+        // Mark order as refund_requested – vendor will confirm and process the refund
+        await updateOrderStatus(
+          input.orderId,
+          "refund_requested",
+          `Refund ৳${refundAmount.toFixed(2)} requested by buyer: ${input.reason}. Pending vendor confirmation.`,
+          userId,
+        );
+
+        return { success: true, refundAmount };
+      } catch (error) {
+        if (error instanceof ORPCError) throw error;
+        throw new ORPCError("INTERNAL_SERVER_ERROR", {
+          message: "Failed to process refund request",
         });
       }
     }),

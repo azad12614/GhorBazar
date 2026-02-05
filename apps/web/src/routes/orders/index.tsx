@@ -18,11 +18,16 @@ export const Route = createFileRoute("/orders/")({
 
 const STATUS_FILTERS = [
   { label: "All", value: "" },
-  { label: "Pending", value: "payment_pending" },
+  { label: "Pending", value: "pending" },
+  { label: "Payment Pending", value: "payment_pending" },
   { label: "Processing", value: "processing" },
+  { label: "Ready to Ship", value: "ready_to_ship" },
   { label: "Shipped", value: "shipped" },
+  { label: "In Transit", value: "in_transit" },
   { label: "Delivered", value: "delivered" },
   { label: "Cancelled", value: "cancelled" },
+  { label: "Refund Requested", value: "refund_requested" },
+  { label: "Refunded", value: "refunded" },
 ];
 
 const STATUS_LABELS: Record<string, string> = {

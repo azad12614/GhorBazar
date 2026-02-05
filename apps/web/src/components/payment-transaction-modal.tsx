@@ -70,7 +70,12 @@ export function PaymentTransactionModal({
       return;
     }
 
-    if (payerPhone && !validatePhoneNumber(payerPhone)) {
+    if (!payerPhone.trim()) {
+      setError("Phone number is required for refund verification");
+      return;
+    }
+
+    if (!validatePhoneNumber(payerPhone)) {
       setError(
         "Invalid phone number. It should be 11 digits starting with 01 (e.g., 01712345678)",
       );
@@ -158,10 +163,10 @@ export function PaymentTransactionModal({
             </p>
           </div>
 
-          {/* Optional: Payer Phone */}
+          {/* Payer Phone */}
           <div className="space-y-2">
             <Label htmlFor="payerPhone" className="text-sm sm:text-base">
-              Your Phone Number (Optional)
+              Your Phone Number <span className="text-destructive">*</span>
             </Label>
             <Input
               id="payerPhone"
@@ -173,7 +178,7 @@ export function PaymentTransactionModal({
               className="text-sm sm:text-base"
             />
             <p className="text-[10px] sm:text-xs text-muted-foreground">
-              Helps us verify your payment faster
+              Required for refund verification
             </p>
           </div>
 

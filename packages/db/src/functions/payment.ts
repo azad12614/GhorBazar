@@ -118,6 +118,7 @@ export async function processRefund(
   refundAmount: number,
   refundReason: string,
   refundedBy: string,
+  skipOrderUpdate = false,
 ) {
   const paymentData = await db.query.payment.findFirst({
     where: eq(payment.id, paymentId),
@@ -155,8 +156,8 @@ export async function processRefund(
     .where(eq(payment.id, paymentId))
     .returning();
 
-  // Update order status
-  if (newStatus === "refunded") {
+  // Update order status (skip when caller already set a terminal status, e.g. cancelled)
+  if (!skipOrderUpdate && newStatus === "refunded") {
     await updateOrderStatus(
       paymentData.orderId,
       "refunded",

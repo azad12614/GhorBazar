@@ -7,6 +7,7 @@ import {
   type orderStatusEnum,
 } from "../schema/order";
 import { product } from "../schema/products";
+import { payment } from "../schema/payment";
 import { cart, cartItem } from "../schema/cart";
 import { buyerAddress } from "../schema/auth";
 
@@ -381,29 +382,44 @@ export async function updateOrderStatus(
       updatedBy,
     });
 
-    // If cancelled, release reserved stock
+    // If cancelled / failed, restore stock correctly for both COD and digital
     if (newStatus === "cancelled" || newStatus === "failed") {
       const items = await tx.query.orderItem.findMany({
         where: eq(orderItem.orderId, orderId),
       });
 
+      // COD deducted stockQuantity directly; digital only incremented reservedStock
+      const paymentRow = await tx.query.payment.findFirst({
+        where: eq(payment.orderId, orderId),
+      });
+      const isCOD = paymentRow?.paymentMethod === "cod";
+
       for (const item of items) {
-        if (item.stockReservedAt && !item.stockReleasedAt) {
+        if (isCOD) {
+          // Restore stock that was deducted at order creation
+          await tx
+            .update(product)
+            .set({
+              stockQuantity: sql`${product.stockQuantity} + ${item.quantity}`,
+            })
+            .where(eq(product.id, item.productId));
+        } else if (item.stockReservedAt && !item.stockReleasedAt) {
+          // Release reservation made for digital-payment orders
           await tx
             .update(product)
             .set({
               reservedStock: sql`GREATEST(0, ${product.reservedStock} - ${item.quantity})`,
             })
             .where(eq(product.id, item.productId));
-
-          await tx
-            .update(orderItem)
-            .set({
-              stockReleasedAt: new Date(),
-              status: "cancelled",
-            })
-            .where(eq(orderItem.id, item.id));
         }
+
+        await tx
+          .update(orderItem)
+          .set({
+            stockReleasedAt: new Date(),
+            status: "cancelled",
+          })
+          .where(eq(orderItem.id, item.id));
       }
     }
 
@@ -444,12 +460,14 @@ export async function cancelOrder(
 ) {
   const orderData = await getOrderById(orderId, userId);
 
-  // Only allow cancellation if order is in early stages
+  // Buyer may cancel any time before the order enters in_transit
   const cancellableStatuses = [
     "pending",
     "payment_pending",
     "payment_confirmed",
     "processing",
+    "ready_to_ship",
+    "shipped",
   ];
 
   if (!cancellableStatuses.includes(orderData.status)) {
