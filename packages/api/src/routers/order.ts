@@ -19,6 +19,7 @@ const checkoutSchema = z.object({
     "bank_transfer",
   ]),
   notes: z.string().optional(),
+  transactionId: z.string().optional(), // For manual payment verification (bKash/Nagad)
   payerPhone: z.string().optional(),
   payerEmail: z.string().optional(),
 });
@@ -53,6 +54,7 @@ export const orderRouter = {
           input.paymentMethod,
           input.payerPhone,
           input.payerEmail,
+          input.transactionId, // Pass transaction ID for manual verification
         );
 
         // 3. Handle payment method routing

@@ -647,33 +647,56 @@ PHASE 4: Advanced Features - 4 Epics
 
 #### User Stories
 
-**US-4.1: bKash Payment Integration** `8 points` ⚠️ **READY FOR INTEGRATION**
+**US-4.1: bKash/Nagad Manual Payment with Transaction ID** `5 points` ✅ **COMPLETED**
 
-| Attribute | Details                              |
-| --------- | ------------------------------------ |
-| As a      | Buyer                                |
-| I want to | Pay using bKash                      |
-| So that   | I can complete my purchase digitally |
+| Attribute | Details                                                        |
+| --------- | -------------------------------------------------------------- |
+| As a      | Buyer                                                          |
+| I want to | Pay using bKash/Nagad and provide my transaction ID            |
+| So that   | I can complete my purchase digitally without automated gateway |
 
 **Acceptance Criteria:**
 
-- ⚠️ bKash payment gateway integration (sandbox and production) - Ready for implementation
-- ⚠️ Redirect to bKash payment page - Ready for implementation
-- ⚠️ Payment confirmation callback handling - Ready for implementation
-- ⚠️ Handle payment failures gracefully with clear error messages - Ready for implementation
-- ⚠️ Transaction record stored with reference ID - Ready for implementation
-- ⚠️ Payment status synchronization with order status - Ready for implementation
-- ⚠️ Refund capability for cancelled orders (manual process initially) - Ready for implementation
+- ✅ Payment method selection (bKash/Nagad) enabled on checkout page
+- ✅ Modal form appears when user clicks "Place Order" with bKash/Nagad selected
+- ✅ Modal displays clear step-by-step payment instructions:
+  - **Step 1:** Open your bKash/Nagad mobile app
+  - **Step 2:** Send payment to merchant number: [DISPLAY_MERCHANT_NUMBER]
+  - **Step 3:** Amount to pay: [DISPLAY_ORDER_TOTAL] BDT
+  - **Step 4:** Complete the payment in your app
+  - **Step 5:** Enter the Transaction ID you received from bKash/Nagad below
+- ✅ Transaction ID input field in modal with validation (alphanumeric, 10-20 characters)
+- ✅ Optional: Customer phone number field for payment verification (with Bangladesh format validation)
+- ✅ Submit button to create order with transaction ID
+- ✅ Transaction ID stored in payment record
+- ✅ Order created with "processing" payment status for bKash/Nagad
+- ✅ Confirmation message displayed to user after order placement
+- ✅ Handle form errors gracefully (empty transaction ID, invalid format, invalid phone)
+- ✅ Transaction ID displayed in order confirmation page with verification message
+- ✅ Payment status synchronization with order status (processing → pending manual verification by seller)
 
 **Current Implementation:**
 
-- ✅ Payment table schema complete (payment method, status, amount, transaction ID, gateway response)
+- ✅ Payment table schema complete with `transactionId` field
 - ✅ Payment status enum (pending, processing, completed, failed, cancelled, refunded)
-- ✅ Payment method enum (cod, bkash, nagad, rocket, card, bank_transfer)
-- ✅ Payment functions ready (createPayment, updatePaymentStatus, processRefund)
-- ✅ Payment creation during order flow
-- ✅ Checkout page includes payment method selection UI
-- ⚠️ Gateway integration pending (architecture ready)
+- ✅ Payment method enum includes bkash and nagad
+- ✅ Payment functions support optional `transactionId` parameter in createPayment()
+- ✅ Payment creation during order flow with transaction ID storage
+- ✅ Checkout page includes payment method selection UI with cursor pointer
+- ✅ Modal form with step-by-step instructions and transaction ID input (responsive design)
+- ✅ bKash/Nagad payment methods enabled on checkout with visual feedback
+- ✅ Phone number validation (Bangladesh format: 01[0-9]{9})
+- ✅ Transaction ID validation (10-20 alphanumeric characters)
+- ✅ Payment status set to "processing" for digital payments (bKash/Nagad)
+- ✅ Transaction ID displayed in order confirmation page with verification message
+
+**Implementation Notes:**
+
+- This is a **manual payment verification** approach, not automated gateway integration
+- Transaction ID is the unique identifier provided by bKash/Nagad app after successful payment
+- Vendor/admin will manually verify payment using the transaction ID
+- Payment status is "processing" until vendor confirms payment
+- Future enhancement: Integrate with bKash/Nagad API for automated verification
 
 ---
 

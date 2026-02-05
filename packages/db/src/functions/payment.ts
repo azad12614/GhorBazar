@@ -17,6 +17,7 @@ export async function createPayment(
   paymentMethod: (typeof paymentMethodEnum.enumValues)[number],
   payerPhone?: string,
   payerEmail?: string,
+  transactionId?: string,
 ) {
   // Get order
   const orderData = await db.query.order.findFirst({
@@ -52,6 +53,7 @@ export async function createPayment(
       status: paymentMethod === "cod" ? "pending" : "processing",
       payerPhone,
       payerEmail,
+      transactionId, // Store transaction ID for manual payment verification
     })
     .returning();
 

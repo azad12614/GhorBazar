@@ -23,7 +23,7 @@ function OrderConfirmationPage() {
 
   // Fetch order details
   const {
-    data: order,
+    data: orderData,
     isLoading,
     error,
   } = useQuery({
@@ -33,6 +33,25 @@ function OrderConfirmationPage() {
     },
     retry: 1,
   });
+
+  // Type assertion for the API response
+  const order = orderData as typeof orderData & {
+    items: {
+      id: string;
+      quantity: number;
+      unitPrice: string;
+      subtotal: string;
+      product: {
+        name: string;
+        thumbnailUrl: string | null;
+      };
+    }[];
+    payment: {
+      paymentMethod: string;
+      status: string;
+      transactionId?: string | null;
+    } | null;
+  };
 
   if (isLoading) {
     return (
@@ -156,44 +175,32 @@ function OrderConfirmationPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {order.items.map(
-                  (
-                    item: {
-                      id: string;
-                      thumbnailUrl: string | null;
-                      productName: string;
-                      quantity: number;
-                      unitPrice: string;
-                      subtotal: string;
-                    },
-                    index: number,
-                  ) => (
-                    <div key={item.id}>
-                      {index > 0 && <Separator className="my-4" />}
-                      <div className="flex gap-4">
-                        <img
-                          src={item.thumbnailUrl || "/placeholder.png"}
-                          alt={item.productName}
-                          className="h-20 w-20 object-cover rounded"
-                        />
-                        <div className="flex-1">
-                          <h4 className="font-medium">{item.productName}</h4>
-                          <p className="text-sm text-muted-foreground mt-1">
-                            Quantity: {item.quantity}
-                          </p>
-                          <p className="text-sm text-muted-foreground">
-                            Price: ৳{parseFloat(item.unitPrice).toFixed(2)} each
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="font-semibold">
-                            ৳{parseFloat(item.subtotal).toFixed(2)}
-                          </p>
-                        </div>
+                {order.items.map((item, index) => (
+                  <div key={item.id}>
+                    {index > 0 && <Separator className="my-4" />}
+                    <div className="flex gap-4">
+                      <img
+                        src={item.product.thumbnailUrl || "/placeholder.png"}
+                        alt={item.product.name}
+                        className="h-20 w-20 object-cover rounded"
+                      />
+                      <div className="flex-1">
+                        <h4 className="font-medium">{item.product.name}</h4>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          Quantity: {item.quantity}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          Price: ৳{parseFloat(item.unitPrice).toFixed(2)} each
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold">
+                          ৳{parseFloat(item.subtotal).toFixed(2)}
+                        </p>
                       </div>
                     </div>
-                  ),
-                )}
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>
@@ -260,6 +267,21 @@ function OrderConfirmationPage() {
                     delivery
                   </p>
                 )}
+                {(order.payment?.paymentMethod === "bkash" ||
+                  order.payment?.paymentMethod === "nagad") &&
+                  order.payment?.transactionId && (
+                    <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                      <p className="text-sm font-medium text-blue-900 mb-1">
+                        Transaction ID
+                      </p>
+                      <p className="text-sm font-mono text-blue-700">
+                        {order.payment.transactionId}
+                      </p>
+                      <p className="text-xs text-blue-600 mt-1">
+                        Your payment will be verified by the seller shortly
+                      </p>
+                    </div>
+                  )}
               </div>
             </CardContent>
           </Card>
@@ -335,7 +357,7 @@ function OrderConfirmationPage() {
                 <Button
                   variant="outline"
                   className="w-full"
-                  onClick={() => void navigate({ to: "/products/all" })}
+                  onClick={() => (window.location.href = "/products/all")}
                 >
                   Continue Shopping
                 </Button>

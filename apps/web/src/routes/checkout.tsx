@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { AddressFormModal } from "@/components/address-form-modal";
 import { Breadcrumb } from "@/components/breadcrumb";
+import { PaymentTransactionModal } from "@/components/payment-transaction-modal";
 
 export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
@@ -55,6 +56,9 @@ function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<string>("cod");
   const [notes, setNotes] = useState("");
   const [showAddressModal, setShowAddressModal] = useState(false);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [transactionId, setTransactionId] = useState<string | undefined>();
+  const [payerPhone, setPayerPhone] = useState<string | undefined>();
 
   // Fetch session
   const { data: session, isLoading: sessionLoading } = useQuery({
@@ -118,6 +122,8 @@ function CheckoutPage() {
           | "card"
           | "bank_transfer",
         notes: notes || undefined,
+        transactionId,
+        payerPhone,
       });
     },
     onSuccess: (data) => {
@@ -323,7 +329,7 @@ function CheckoutPage() {
                 <div className="space-y-3">
                   {/* COD - Fully functional */}
                   <div
-                    className={`flex items-start space-x-3 p-4 rounded-lg border ${
+                    className={`flex items-start space-x-3 p-4 rounded-lg border cursor-pointer ${
                       paymentMethod === "cod"
                         ? "border-primary bg-primary/5"
                         : "border-border"
@@ -340,39 +346,38 @@ function CheckoutPage() {
                     </Label>
                   </div>
 
-                  {/* Digital payments - Disabled with Epic 4 notice */}
-                  <div className="opacity-50 pointer-events-none">
-                    <div className="flex items-start space-x-3 p-4 rounded-lg border border-border">
-                      <RadioGroupItem value="bkash" id="bkash" disabled />
-                      <Label htmlFor="bkash" className="flex-1">
-                        <div className="font-semibold flex items-center gap-2">
-                          bKash
-                          <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded">
-                            Coming Soon
-                          </span>
-                        </div>
-                        <div className="text-sm text-muted-foreground mt-1">
-                          Mobile wallet payment (Integration in progress)
-                        </div>
-                      </Label>
-                    </div>
+                  {/* bKash - Enabled with manual transaction ID */}
+                  <div
+                    className={`flex items-start space-x-3 p-4 rounded-lg border cursor-pointer ${
+                      paymentMethod === "bkash"
+                        ? "border-primary bg-primary/5"
+                        : "border-border"
+                    }`}
+                  >
+                    <RadioGroupItem value="bkash" id="bkash" />
+                    <Label htmlFor="bkash" className="flex-1 cursor-pointer">
+                      <div className="font-semibold">bKash</div>
+                      <div className="text-sm text-muted-foreground mt-1">
+                        Pay via bKash mobile wallet
+                      </div>
+                    </Label>
                   </div>
 
-                  <div className="opacity-50 pointer-events-none">
-                    <div className="flex items-start space-x-3 p-4 rounded-lg border border-border">
-                      <RadioGroupItem value="nagad" id="nagad" disabled />
-                      <Label htmlFor="nagad" className="flex-1">
-                        <div className="font-semibold flex items-center gap-2">
-                          Nagad
-                          <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded">
-                            Coming Soon
-                          </span>
-                        </div>
-                        <div className="text-sm text-muted-foreground mt-1">
-                          Mobile wallet payment (Integration in progress)
-                        </div>
-                      </Label>
-                    </div>
+                  {/* Nagad - Enabled with manual transaction ID */}
+                  <div
+                    className={`flex items-start space-x-3 p-4 rounded-lg border cursor-pointer ${
+                      paymentMethod === "nagad"
+                        ? "border-primary bg-primary/5"
+                        : "border-border"
+                    }`}
+                  >
+                    <RadioGroupItem value="nagad" id="nagad" />
+                    <Label htmlFor="nagad" className="flex-1 cursor-pointer">
+                      <div className="font-semibold">Nagad</div>
+                      <div className="text-sm text-muted-foreground mt-1">
+                        Pay via Nagad mobile wallet
+                      </div>
+                    </Label>
                   </div>
                 </div>
               </RadioGroup>
@@ -471,7 +476,14 @@ function CheckoutPage() {
                   cartItems.length === 0 ||
                   createOrderMutation.isPending
                 }
-                onClick={() => createOrderMutation.mutate()}
+                onClick={() => {
+                  // Show payment modal for bKash/Nagad, direct submission for COD
+                  if (paymentMethod === "bkash" || paymentMethod === "nagad") {
+                    setShowPaymentModal(true);
+                  } else {
+                    createOrderMutation.mutate();
+                  }
+                }}
               >
                 {createOrderMutation.isPending ? (
                   <>
@@ -498,6 +510,25 @@ function CheckoutPage() {
           onClose={() => setShowAddressModal(false)}
         />
       )}
+
+      {/* Payment Transaction Modal */}
+      {showPaymentModal &&
+        (paymentMethod === "bkash" || paymentMethod === "nagad") && (
+          <PaymentTransactionModal
+            isOpen={showPaymentModal}
+            onClose={() => setShowPaymentModal(false)}
+            onSubmit={(txId, phone) => {
+              setTransactionId(txId);
+              setPayerPhone(phone);
+              setShowPaymentModal(false);
+              // Trigger order creation with transaction ID
+              createOrderMutation.mutate();
+            }}
+            paymentMethod={paymentMethod as "bkash" | "nagad"}
+            orderTotal={total}
+            isLoading={createOrderMutation.isPending}
+          />
+        )}
     </div>
   );
 }
