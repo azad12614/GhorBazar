@@ -789,7 +789,7 @@ PHASE 4: Advanced Features - 4 Epics
 
 ---
 
-**US-5.2: Buyer Order History** `3 points` ⚠️ **DATABASE READY**
+**US-5.2: Buyer Order History** `3 points` ✅ **COMPLETED**
 
 | Attribute | Details                                    |
 | --------- | ------------------------------------------ |
@@ -799,20 +799,30 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ⚠️ List of all orders with status indicators - Database function ready
-- ⚠️ Filter by status (All, Pending, Shipped, Delivered, Cancelled) - Database function ready
-- ⚠️ Order details view with complete information - Database function ready
-- ⚠️ Basic order tracking (status timeline) - Database function ready
-- ⚠️ Reorder functionality (add same items to cart) - TODO frontend
+- ✅ List of all orders with status indicators
+- ✅ Filter by status (All, Pending, Shipped, Delivered, Cancelled)
+- ✅ Order details view with complete information
+- ✅ Basic order tracking (status timeline)
+- ✅ Reorder functionality (add same items to cart)
 
-**Current Implementation:**
+**Extra Implementations (Beyond Original PRD):**
 
-- ✅ Order schema complete with all status states
-- ✅ OrderTracking table for status history
-- ✅ getUserOrders database function with pagination
-- ✅ getOrderById database function
-- ⚠️ Frontend order history page not yet implemented
-- ⚠️ API route exists (getOrderById) but needs expansion
+- ✅ Pill-style status filter tabs with active state highlighting
+- ✅ Paginated order list (10 per page) with Previous / Next controls
+- ✅ Order cards showing item count, date with Clock icon, chevron navigation
+- ✅ Full order detail page with 2-column layout (main content + sticky sidebar)
+- ✅ Order timeline with visual connector dots, status labels, and timestamps
+- ✅ Delivery address card with full address snapshot from order
+- ✅ Payment information card with method and status badge
+- ✅ Sticky order summary sidebar — subtotal, delivery fee, tax, discount breakdown
+- ✅ Reorder button adds all previous order items back to cart with toast feedback
+- ✅ Estimated delivery date display when available
+- ✅ Order notes support
+- ✅ Product thumbnails in order item rows with sale-price indication
+- ✅ Distinct empty states for "no orders" vs "no orders match filter"
+- ✅ Breadcrumb navigation (Dashboard → My Orders)
+- ✅ Dashboard integration — recent orders widget (last 3) + total order count
+- ✅ Error / not-found state for invalid or unauthorised order IDs
 
 ---
 

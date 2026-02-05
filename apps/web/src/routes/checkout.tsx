@@ -129,6 +129,7 @@ function CheckoutPage() {
     onSuccess: (data) => {
       // Clear cart cache
       void queryClient.invalidateQueries({ queryKey: ["cart"] });
+      void queryClient.invalidateQueries({ queryKey: ["orders"] });
 
       // Navigate to order confirmation
       toast.success(data.message);

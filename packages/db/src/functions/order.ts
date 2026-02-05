@@ -211,11 +211,20 @@ export async function createOrderFromCart(
 /**
  * Get user's orders with pagination
  */
-export async function getUserOrders(userId: string, page = 1, limit = 10) {
+export async function getUserOrders(
+  userId: string,
+  page = 1,
+  limit = 10,
+  status?: string,
+) {
   const offset = (page - 1) * limit;
 
+  const whereClause = status
+    ? and(eq(order.userId, userId), eq(order.status, status as any))
+    : eq(order.userId, userId);
+
   const orders = await db.query.order.findMany({
-    where: eq(order.userId, userId),
+    where: whereClause,
     with: {
       items: {
         with: {
@@ -237,7 +246,7 @@ export async function getUserOrders(userId: string, page = 1, limit = 10) {
   const totalCount = await db
     .select({ count: sql<number>`cast(count(*) as integer)` })
     .from(order)
-    .where(eq(order.userId, userId));
+    .where(whereClause);
 
   return {
     orders,

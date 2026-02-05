@@ -23,7 +23,7 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: false, // We'll handle OTP verification manually
+    requireEmailVerification: false,
   },
   socialProviders: {
     google: {

@@ -20,10 +20,12 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductsIndexRouteImport } from './routes/products/index'
+import { Route as OrdersIndexRouteImport } from './routes/orders/index'
 import { Route as VendorOnboardingRouteImport } from './routes/vendor/onboarding'
 import { Route as VendorDashboardRouteImport } from './routes/vendor/dashboard'
 import { Route as ProductsAllRouteImport } from './routes/products/all'
 import { Route as ProductsProductSlugRouteImport } from './routes/products/$productSlug'
+import { Route as OrdersOrderIdRouteImport } from './routes/orders/$orderId'
 import { Route as OrderConfirmationOrderIdRouteImport } from './routes/order-confirmation.$orderId'
 import { Route as VendorProductsIndexRouteImport } from './routes/vendor/products/index'
 import { Route as VendorProductsAddRouteImport } from './routes/vendor/products/add'
@@ -84,6 +86,11 @@ const ProductsIndexRoute = ProductsIndexRouteImport.update({
   path: '/products/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrdersIndexRoute = OrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VendorOnboardingRoute = VendorOnboardingRouteImport.update({
   id: '/vendor/onboarding',
   path: '/vendor/onboarding',
@@ -102,6 +109,11 @@ const ProductsAllRoute = ProductsAllRouteImport.update({
 const ProductsProductSlugRoute = ProductsProductSlugRouteImport.update({
   id: '/products/$productSlug',
   path: '/products/$productSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
+  id: '/orders/$orderId',
+  path: '/orders/$orderId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrderConfirmationOrderIdRoute =
@@ -139,10 +151,12 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof VerifyEmailRoute
   '/wishlist': typeof WishlistRoute
   '/order-confirmation/$orderId': typeof OrderConfirmationOrderIdRoute
+  '/orders/$orderId': typeof OrdersOrderIdRoute
   '/products/$productSlug': typeof ProductsProductSlugRoute
   '/products/all': typeof ProductsAllRoute
   '/vendor/dashboard': typeof VendorDashboardRoute
   '/vendor/onboarding': typeof VendorOnboardingRoute
+  '/orders/': typeof OrdersIndexRoute
   '/products/': typeof ProductsIndexRoute
   '/vendor/products/add': typeof VendorProductsAddRoute
   '/vendor/products/': typeof VendorProductsIndexRoute
@@ -160,10 +174,12 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/wishlist': typeof WishlistRoute
   '/order-confirmation/$orderId': typeof OrderConfirmationOrderIdRoute
+  '/orders/$orderId': typeof OrdersOrderIdRoute
   '/products/$productSlug': typeof ProductsProductSlugRoute
   '/products/all': typeof ProductsAllRoute
   '/vendor/dashboard': typeof VendorDashboardRoute
   '/vendor/onboarding': typeof VendorOnboardingRoute
+  '/orders': typeof OrdersIndexRoute
   '/products': typeof ProductsIndexRoute
   '/vendor/products/add': typeof VendorProductsAddRoute
   '/vendor/products': typeof VendorProductsIndexRoute
@@ -182,10 +198,12 @@ export interface FileRoutesById {
   '/verify-email': typeof VerifyEmailRoute
   '/wishlist': typeof WishlistRoute
   '/order-confirmation/$orderId': typeof OrderConfirmationOrderIdRoute
+  '/orders/$orderId': typeof OrdersOrderIdRoute
   '/products/$productSlug': typeof ProductsProductSlugRoute
   '/products/all': typeof ProductsAllRoute
   '/vendor/dashboard': typeof VendorDashboardRoute
   '/vendor/onboarding': typeof VendorOnboardingRoute
+  '/orders/': typeof OrdersIndexRoute
   '/products/': typeof ProductsIndexRoute
   '/vendor/products/add': typeof VendorProductsAddRoute
   '/vendor/products/': typeof VendorProductsIndexRoute
@@ -205,10 +223,12 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/wishlist'
     | '/order-confirmation/$orderId'
+    | '/orders/$orderId'
     | '/products/$productSlug'
     | '/products/all'
     | '/vendor/dashboard'
     | '/vendor/onboarding'
+    | '/orders/'
     | '/products/'
     | '/vendor/products/add'
     | '/vendor/products/'
@@ -226,10 +246,12 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/wishlist'
     | '/order-confirmation/$orderId'
+    | '/orders/$orderId'
     | '/products/$productSlug'
     | '/products/all'
     | '/vendor/dashboard'
     | '/vendor/onboarding'
+    | '/orders'
     | '/products'
     | '/vendor/products/add'
     | '/vendor/products'
@@ -247,10 +269,12 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/wishlist'
     | '/order-confirmation/$orderId'
+    | '/orders/$orderId'
     | '/products/$productSlug'
     | '/products/all'
     | '/vendor/dashboard'
     | '/vendor/onboarding'
+    | '/orders/'
     | '/products/'
     | '/vendor/products/add'
     | '/vendor/products/'
@@ -269,10 +293,12 @@ export interface RootRouteChildren {
   VerifyEmailRoute: typeof VerifyEmailRoute
   WishlistRoute: typeof WishlistRoute
   OrderConfirmationOrderIdRoute: typeof OrderConfirmationOrderIdRoute
+  OrdersOrderIdRoute: typeof OrdersOrderIdRoute
   ProductsProductSlugRoute: typeof ProductsProductSlugRoute
   ProductsAllRoute: typeof ProductsAllRoute
   VendorDashboardRoute: typeof VendorDashboardRoute
   VendorOnboardingRoute: typeof VendorOnboardingRoute
+  OrdersIndexRoute: typeof OrdersIndexRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
   VendorProductsAddRoute: typeof VendorProductsAddRoute
   VendorProductsIndexRoute: typeof VendorProductsIndexRoute
@@ -358,6 +384,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/orders/': {
+      id: '/orders/'
+      path: '/orders'
+      fullPath: '/orders/'
+      preLoaderRoute: typeof OrdersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vendor/onboarding': {
       id: '/vendor/onboarding'
       path: '/vendor/onboarding'
@@ -384,6 +417,13 @@ declare module '@tanstack/react-router' {
       path: '/products/$productSlug'
       fullPath: '/products/$productSlug'
       preLoaderRoute: typeof ProductsProductSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders/$orderId': {
+      id: '/orders/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/orders/$orderId'
+      preLoaderRoute: typeof OrdersOrderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/order-confirmation/$orderId': {
@@ -429,10 +469,12 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyEmailRoute: VerifyEmailRoute,
   WishlistRoute: WishlistRoute,
   OrderConfirmationOrderIdRoute: OrderConfirmationOrderIdRoute,
+  OrdersOrderIdRoute: OrdersOrderIdRoute,
   ProductsProductSlugRoute: ProductsProductSlugRoute,
   ProductsAllRoute: ProductsAllRoute,
   VendorDashboardRoute: VendorDashboardRoute,
   VendorOnboardingRoute: VendorOnboardingRoute,
+  OrdersIndexRoute: OrdersIndexRoute,
   ProductsIndexRoute: ProductsIndexRoute,
   VendorProductsAddRoute: VendorProductsAddRoute,
   VendorProductsIndexRoute: VendorProductsIndexRoute,

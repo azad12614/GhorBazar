@@ -185,11 +185,8 @@ function VendorProductsList() {
               Manage your product listings
             </p>
           </div>
-          <Button
-            asChild
-            className="bg-gradient-hero hover:opacity-90 transition-opacity"
-          >
-            <Link to="/vendor/products/add">
+          <Link to="/vendor/products/add">
+            <Button className="bg-gradient-hero hover:opacity-90 transition-opacity">
               <svg
                 className="h-4 w-4 mr-2"
                 fill="none"
@@ -204,8 +201,8 @@ function VendorProductsList() {
                 />
               </svg>
               Add New Product
-            </Link>
-          </Button>
+            </Button>
+          </Link>
         </div>
 
         {/* Filters */}

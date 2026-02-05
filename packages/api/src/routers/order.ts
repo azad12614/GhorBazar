@@ -4,6 +4,7 @@ import {
   createOrderFromCart,
   getOrderById,
   createPayment,
+  getUserOrders,
 } from "@GhorBazar/db";
 import { ORPCError } from "@orpc/server";
 
@@ -154,6 +155,34 @@ export const orderRouter = {
         console.error("Error fetching order:", error);
         throw new ORPCError("INTERNAL_SERVER_ERROR", {
           message: "Failed to fetch order details",
+        });
+      }
+    }),
+  /**
+   * Get user's orders with pagination and optional status filter
+   */
+  getOrders: protectedProcedure
+    .input(
+      z.object({
+        page: z.number().int().min(1).default(1),
+        limit: z.number().int().min(1).max(50).default(10),
+        status: z.string().optional(),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const userId = context.session.user.id;
+
+      try {
+        return await getUserOrders(
+          userId,
+          input.page,
+          input.limit,
+          input.status,
+        );
+      } catch (error) {
+        console.error("Error fetching orders:", error);
+        throw new ORPCError("INTERNAL_SERVER_ERROR", {
+          message: "Failed to fetch orders",
         });
       }
     }),

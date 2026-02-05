@@ -257,7 +257,7 @@ export function AllProducts({ data, isLoading, search }: AllProductsProps) {
                   pageSize={data.pagination.pageSize}
                   hasNextPage={data.pagination.hasNextPage}
                   hasPreviousPage={data.pagination.hasPreviousPage}
-                  onPageChange={(_page) => scrollToTop()}
+                  onPageChange={() => scrollToTop()}
                   showPageSizeSelector={true}
                 />
               </div>

@@ -50,6 +50,13 @@
       "when": 1769928543577,
       "tag": "0006_gorgeous_thaddeus_ross",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1770266136837,
+      "tag": "0007_polite_cloak",
+      "breakpoints": true
     }
   ]
 }

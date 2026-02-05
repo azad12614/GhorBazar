@@ -35,23 +35,42 @@ function OrderConfirmationPage() {
   });
 
   // Type assertion for the API response
-  const order = orderData as typeof orderData & {
-    items: {
-      id: string;
-      quantity: number;
-      unitPrice: string;
-      subtotal: string;
-      product: {
-        name: string;
-        thumbnailUrl: string | null;
-      };
-    }[];
-    payment: {
-      paymentMethod: string;
-      status: string;
-      transactionId?: string | null;
-    } | null;
-  };
+  const order = orderData as
+    | {
+        orderNumber: string;
+        status: string;
+        total: string;
+        subtotal: string;
+        deliveryFee: string;
+        tax: string;
+        discount: string;
+        createdAt: Date | string;
+        deliveryFullName: string;
+        deliveryPhoneNumber: string;
+        deliveryAddressLine1: string;
+        deliveryAddressLine2?: string | null;
+        deliveryCity: string;
+        deliveryDistrict: string;
+        deliveryPostalCode?: string | null;
+        notes?: string | null;
+        estimatedDeliveryDate?: string | Date | null;
+        items: {
+          id: string;
+          quantity: number;
+          unitPrice: string;
+          subtotal: string;
+          product: {
+            name: string;
+            thumbnailUrl: string | null;
+          };
+        }[];
+        payment: {
+          paymentMethod: string;
+          status: string;
+          transactionId?: string | null;
+        } | null;
+      }
+    | undefined;
 
   if (isLoading) {
     return (
@@ -350,14 +369,29 @@ function OrderConfirmationPage() {
               <div className="space-y-2">
                 <Button
                   className="w-full"
-                  onClick={() => void navigate({ to: "/dashboard" })}
+                  onClick={() =>
+                    void navigate({
+                      to: "/orders/$orderId",
+                      params: { orderId },
+                    })
+                  }
                 >
-                  View Order Status
+                  View Order Details
                 </Button>
                 <Button
                   variant="outline"
                   className="w-full"
-                  onClick={() => (window.location.href = "/products/all")}
+                  onClick={() =>
+                    void navigate({
+                      to: "/products/all",
+                      search: {
+                        page: 1,
+                        limit: 20,
+                        sortBy: "createdAt",
+                        sortOrder: "desc",
+                      },
+                    })
+                  }
                 >
                   Continue Shopping
                 </Button>
