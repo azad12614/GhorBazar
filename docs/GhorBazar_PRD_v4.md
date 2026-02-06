@@ -846,25 +846,6 @@ PHASE 4: Advanced Features - 4 Epics
 - ✅ Stock restoration on cancellation (handles both COD and digital payment methods correctly)
 - ⚠️ Print packing slip / shipping label - Deferred to Phase 2
 
-**Implementation:**
-
-- ✅ Vendor order list page (`/vendor/orders`) with status filter pills and pagination
-- ✅ Vendor order detail page (`/vendor/orders/$orderId`) with 2-column responsive layout
-- ✅ Order timeline visualization with status history, notes, and timestamps
-- ✅ Payment verification card for pending online payments (displays transaction ID, payer phone, amount)
-- ✅ **"Confirm Payment Received" button** for bKash/Nagad orders awaiting verification
-- ✅ Order status progression buttons with clear labels (e.g., "Mark Ready to Ship", "Mark as Delivered")
-- ✅ Vendor cancel capability (restricted to orders where payment not yet completed)
-- ✅ **Refund confirmation workflow** - "Confirm Refund Sent" button when buyer requests refund
-- ✅ Delivery address card with complete customer contact details
-- ✅ Payment information card showing method, status, and transaction details
-- ✅ Vendor subtotal calculation (filters to only their items in multi-vendor orders)
-- ✅ Stock management integration:
-  - `reservedStock` tracking for online payments (shown as "available/total" in products page)
-  - Immediate `stockQuantity` deduction for COD orders
-  - Proper stock restoration on cancellation based on payment method
-- ✅ API endpoints: `getOrders`, `getVendorOrder`, `updateVendorOrderStatus`, `cancelVendorOrder`, `confirmVendorPayment`, `confirmRefund`
-
 ---
 
 **US-5.4: Order Cancellation and Refund** `5 points` ✅ **COMPLETED**
@@ -892,41 +873,6 @@ PHASE 4: Advanced Features - 4 Epics
   - COD orders: restore `stockQuantity` (was deducted at order creation)
   - Digital payment orders: release `reservedStock` (was reserved at order creation)
 - ⚠️ Email notifications to vendor/buyer - Deferred to Epic 10
-
-**Implementation:**
-
-**Buyer Side:**
-
-- ✅ Cancel button on order detail page (conditionally shown based on order status)
-- ✅ Cancel confirmation card with reason textarea and refund amount preview
-- ✅ Refund amount calculation and display:
-  - Shows full amount for pre-ship cancellations
-  - Shows partial amount with "shipping fee deducted" note for post-ship (`shipped` status)
-- ✅ **"Request Refund" option** for orders in post-cancel window (`in_transit`, `out_for_delivery`, `delivered`)
-- ✅ Dynamic messaging: "pending vendor confirmation" when payment was completed
-- ✅ Toast notifications with refund details and next steps
-
-**Vendor Side:**
-
-- ✅ **"Refund Pending" card** when order status is `refund_requested`
-  - Displays calculated refund amount based on policy
-  - Shows whether refund is full (pre-ship/vendor-cancel) or partial (post-ship)
-  - **"Confirm Refund Sent" button** to complete workflow
-- ✅ Vendor cancel option with confirmation card (only when payment not completed)
-- ✅ Cancel reason input with validation
-
-**Backend:**
-
-- ✅ `cancelOrder` API endpoint (buyer) - validates cancellable status, calculates refund amount, sets order to `refund_requested` if payment completed
-- ✅ `requestRefund` API endpoint (buyer) - for post-cancel-window refund requests on shipped/delivered orders
-- ✅ `cancelVendorOrder` API endpoint (vendor) - restricted to orders where `payment.status !== "completed"`, no refund logic
-- ✅ `confirmRefund` API endpoint (vendor) - calls `processRefund` then updates order status to `refunded`
-- ✅ Stock restoration logic in `updateOrderStatus`:
-  - Detects payment method (COD vs digital)
-  - COD: restores `stockQuantity`
-  - Digital: releases `reservedStock`
-- ✅ Payment refund tracking: `refundedAmount`, `refundReason`, `refundedAt`, `refundedBy` fields
-- ✅ `skipOrderUpdate` flag on `processRefund` to prevent overwriting terminal order status (e.g., `cancelled`) with `refunded`
 
 ---
 
@@ -1112,14 +1058,6 @@ PHASE 4: Advanced Features - 4 Epics
 - ✅ Delete confirmation with icons
 - ✅ Disabled states during mutations
 - ✅ Keyboard navigation support
-
-**To Complete:**
-
-- Database schema for wishlist table
-- API endpoints: addToWishlist, removeFromWishlist, getWishlist
-- Wishlist page route (/wishlist)
-- Integration with existing UI components
-- Wishlist count in header badge
 
 ---
 

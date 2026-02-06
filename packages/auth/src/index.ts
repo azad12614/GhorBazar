@@ -119,4 +119,4 @@ export const auth = betterAuth({
 });
 
 export * from "./email-service";
-export * from "./storage-service";
+export * from "./storage-service-s3";

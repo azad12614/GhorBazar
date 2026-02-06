@@ -7,7 +7,9 @@ import {
   featuredProduct,
   user,
   vendorProfile,
+  vendorDocument,
   account,
+  session,
   productImage,
   buyerProfile,
   buyerAddress,
@@ -41,15 +43,16 @@ async function resetAndSeed() {
   await db.delete(product);
   await db.delete(subcategory);
   await db.delete(category);
+  await db.delete(vendorDocument);
   await db.delete(vendorProfile);
+  await db.delete(session);
   await db.delete(account);
   await db.delete(user);
 
-  console.log("✅ Cleared all existing data");
-  console.log("");
+  console.log("✅ Cleared all existing data\n");
 
   // Now run the seed
-  const { seed } = await import("./seed.js");
+  const { seed } = await import("./seed");
   await seed();
 }
 
