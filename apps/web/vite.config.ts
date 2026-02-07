@@ -7,7 +7,7 @@ import tsconfigPaths from "vite-tsconfig-paths";
 export default defineConfig(({ mode }) => {
   // Load env file based on `mode` in the current working directory.
   // Load all env vars including those without VITE_ prefix for SSR
-  const env = loadEnv(mode, process.cwd(), "");
+  const env = loadEnv(mode, process.cwd(), "VITE_");
 
   return {
     plugins: [tsconfigPaths(), tailwindcss(), tanstackStart(), viteReact()],

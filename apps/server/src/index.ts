@@ -89,7 +89,53 @@ app.use("/*", async (c, next) => {
   await next();
 });
 
-app.get("/api-docs/spec.json", async (c) => {
+const API_DOCS_RATE_LIMIT_WINDOW_MS = 60_000; // 1 minute
+const API_DOCS_RATE_LIMIT_MAX_REQUESTS = 60; // max requests per window per client
+interface RateLimitState {
+  count: number;
+  resetTime: number;
+}
+const apiDocsRateLimitStore = new Map<string, RateLimitState>();
+
+const getClientIdentifier = (c: HonoContext): string => {
+  // Prefer common proxy headers, fall back to a stable identifier
+  return (
+    c.req.header("x-forwarded-for") ||
+    c.req.header("x-real-ip") ||
+    c.req.raw.headers.get("cf-connecting-ip") ||
+    c.req.raw.headers.get("x-client-ip") ||
+    c.req.raw.headers.get("forwarded") ||
+    "unknown"
+  );
+};
+
+const apiDocsRateLimiter = async (
+  c: HonoContext,
+  next: () => Promise<void>,
+) => {
+  const key = getClientIdentifier(c);
+  const now = Date.now();
+  const existing = apiDocsRateLimitStore.get(key);
+  if (!existing || existing.resetTime <= now) {
+    apiDocsRateLimitStore.set(key, {
+      count: 1,
+      resetTime: now + API_DOCS_RATE_LIMIT_WINDOW_MS,
+    });
+    await next();
+    return;
+  }
+  if (existing.count >= API_DOCS_RATE_LIMIT_MAX_REQUESTS) {
+    const retryAfterSeconds = Math.ceil((existing.resetTime - now) / 1000);
+    return c.text("Too Many Requests", 429, {
+      "Retry-After": String(retryAfterSeconds),
+    });
+  }
+  existing.count += 1;
+  apiDocsRateLimitStore.set(key, existing);
+  await next();
+};
+
+app.get("/api-docs/spec.json", apiDocsRateLimiter, async (c) => {
   const spec = await openAPIGenerator.generate(appRouter, {
     info: {
       title: "GhorBazar API",
@@ -102,7 +148,7 @@ app.get("/api-docs/spec.json", async (c) => {
   return c.json(spec);
 });
 
-app.get("/api-docs", (c) => {
+app.get("/api-docs", apiDocsRateLimiter, (c) => {
   const html = `
     <!doctype html>
     <html>

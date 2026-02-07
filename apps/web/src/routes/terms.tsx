@@ -113,9 +113,7 @@ function TermsPage() {
       </div>
 
       <div className="mt-8 pt-6 border-t">
-        <p className="text-sm text-gray-500">
-          Last updated: {new Date().toLocaleDateString()}
-        </p>
+        <p className="text-sm text-gray-500">Last updated: Jan 2026</p>
       </div>
     </div>
   );

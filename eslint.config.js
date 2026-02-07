@@ -29,8 +29,26 @@ export default tseslint.config(
       },
     },
   },
+  // General rules for all files
   {
     files: ["**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"],
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+        },
+      ],
+      "@typescript-eslint/prefer-nullish-coalescing": "off",
+      "@typescript-eslint/no-floating-promises": "warn",
+      "@typescript-eslint/only-throw-error": "off",
+      "@typescript-eslint/no-unnecessary-type-assertion": "off",
+    },
+  },
+  // React-specific rules only for web app
+  {
+    files: ["**/apps/web/**/*.{js,jsx,ts,tsx}"],
     plugins: {
       react,
       "react-hooks": reactHooks,
@@ -45,17 +63,6 @@ export default tseslint.config(
         { allowConstantExport: true },
       ],
       "react/prop-types": "off",
-      "@typescript-eslint/no-unused-vars": [
-        "error",
-        {
-          argsIgnorePattern: "^_",
-          varsIgnorePattern: "^_",
-        },
-      ],
-      "@typescript-eslint/prefer-nullish-coalescing": "off",
-      "@typescript-eslint/no-floating-promises": "warn",
-      "@typescript-eslint/only-throw-error": "off",
-      "@typescript-eslint/no-unnecessary-type-assertion": "off",
     },
     settings: {
       react: {

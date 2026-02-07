@@ -47,7 +47,9 @@ export function ProductsGrid({
   if (products.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
-        <div className="text-6xl mb-4">🔍</div>
+        <div className="text-6xl mb-4" aria-hidden="true">
+          🔍
+        </div>
         <h3 className="text-lg font-semibold mb-2">No products found</h3>
         <p className="text-muted-foreground text-sm">
           Try adjusting your filters or search query

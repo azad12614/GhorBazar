@@ -24,8 +24,8 @@ interface PaymentTransactionModalProps {
 
 // TODO: Replace with actual merchant numbers from environment variables
 const MERCHANT_NUMBERS = {
-  bkash: "01XXXXXXXXX",
-  nagad: "01XXXXXXXXX",
+  bkash: "01630440005",
+  nagad: "01630440005",
 };
 
 export function PaymentTransactionModal({
@@ -95,7 +95,14 @@ export function PaymentTransactionModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleClose}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) {
+          handleClose();
+        }
+      }}
+    >
       <DialogContent className="max-w-[95vw] sm:max-w-[550px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl sm:text-2xl">
