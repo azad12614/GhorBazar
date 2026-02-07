@@ -1,15 +1,19 @@
 import { env } from "@GhorBazar/env/server";
 import { S3Client } from "bun";
+import {
+  StorageBucket,
+  UploadType,
+  getBucketForUploadType,
+  getMaxFileSize,
+  validateFileType,
+} from "./storage-constants";
 
-// Storage buckets for different file types (must match Supabase bucket names)
-export type StorageBucket =
-  | "User_Profile"
-  | "Product_Img"
-  | "Vendor_Doc"
-  | "Site_Img";
+// Re-export for backward compatibility
+export { StorageBucket, UploadType, getBucketForUploadType };
 
 /**
  * Create S3 client for a specific bucket
+ * @param bucket - Storage bucket enum value
  */
 function getS3Client(bucket: StorageBucket): S3Client {
   return new S3Client({
@@ -22,41 +26,8 @@ function getS3Client(bucket: StorageBucket): S3Client {
 }
 
 /**
- * Get max file size in bytes for a bucket
- */
-function getMaxFileSize(bucket: StorageBucket): number {
-  switch (bucket) {
-    case "User_Profile":
-      return 15 * 1024 * 1024; // 15MB
-    case "Product_Img":
-    case "Vendor_Doc":
-      return 20 * 1024 * 1024; // 20MB
-    case "Site_Img":
-      return 10 * 1024 * 1024; // 10MB
-    default:
-      return 10 * 1024 * 1024; // 10MB default
-  }
-}
-
-/**
- * Validate file type for a bucket
- */
-function validateFileType(bucket: StorageBucket, contentType: string): boolean {
-  switch (bucket) {
-    case "Vendor_Doc":
-      return contentType === "application/pdf";
-    case "Product_Img":
-    case "User_Profile":
-    case "Site_Img":
-      return contentType.startsWith("image/");
-    default:
-      return false;
-  }
-}
-
-/**
  * Upload a file to S3-compatible Supabase Storage using Bun's S3 client
- * @param bucket - Storage bucket name
+ * @param bucket - Storage bucket enum value
  * @param path - File path in the bucket
  * @param file - File buffer or base64 string
  * @param contentType - MIME type of the file
@@ -68,9 +39,11 @@ export async function uploadFile(
   file: Buffer | string,
   contentType: string,
 ): Promise<string> {
-  // Validate file type
+  // Validate file type using centralized validation
   if (!validateFileType(bucket, contentType)) {
-    throw new Error(`Invalid file type ${contentType} for bucket ${bucket}`);
+    throw new Error(
+      `Invalid file type "${contentType}" for bucket "${bucket}". This bucket does not accept this file type.`,
+    );
   }
 
   // Convert base64 to buffer if necessary
@@ -99,14 +72,13 @@ export async function uploadFile(
       type: contentType,
     });
 
-    // Construct public URL
-    // Format: {SUPABASE_URL}/storage/v1/object/public/{bucket}/{path}
+    // Construct public URL Format: {SUPABASE_URL}/storage/v1/object/public/{bucket}/{path}
     const baseUrl = env.S3_ENDPOINT.replace("/storage/v1/s3", "");
     const publicUrl = `${baseUrl}/storage/v1/object/public/${bucket}/${path}`;
 
     return publicUrl;
   } catch (error) {
-    console.error("S3 upload error:", error);
+    console.error(`[S3 Upload Error] Bucket: ${bucket}, Path: ${path}`, error);
     throw new Error(
       `Failed to upload file: ${error instanceof Error ? error.message : "Unknown error"}`,
     );

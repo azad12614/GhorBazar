@@ -259,7 +259,10 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                 Add items to get started
               </p>
               <Button
-                onClick={onClose}
+                onClick={() => {
+                  onClose();
+                  setTimeout(() => navigate({ to: "/" }), 100);
+                }}
                 className="bg-[#1e5a96] hover:bg-[#1e5a96]/90 text-white"
               >
                 Continue Shopping
@@ -577,7 +580,10 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
             <Button
               variant="outline"
               className="w-full border-[#1e5a96] text-[#1e5a96] hover:bg-[#1e5a96]/5"
-              onClick={onClose}
+              onClick={() => {
+                onClose();
+                setTimeout(() => navigate({ to: "/" }), 100);
+              }}
             >
               Continue Shopping
             </Button>

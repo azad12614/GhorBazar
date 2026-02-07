@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 
 interface FilterState {
   categoryId?: string;
+  subcategoryId?: string;
   brand?: string;
   priceMin?: number;
   priceMax?: number;
@@ -19,6 +20,7 @@ interface FilterState {
 interface ProductFiltersProps {
   filters: FilterState;
   onFilterChange: (filters: FilterState) => void;
+  onClearAll?: () => void;
   onClose?: () => void;
   isOpen?: boolean;
 }
@@ -41,6 +43,7 @@ const ratingOptions = [
 export function ProductFilters({
   filters,
   onFilterChange,
+  onClearAll,
   onClose,
   isOpen = true,
 }: ProductFiltersProps) {
@@ -48,12 +51,22 @@ export function ProductFilters({
   const [sliderMin, setSliderMin] = useState(localFilters.priceMin || 0);
   const [sliderMax, setSliderMax] = useState(localFilters.priceMax || 50000);
 
-  // Sync with external filter changes (e.g., when "All Products" is clicked)
+  // Sync with external filter changes (e.g., when URL query params change)
   useEffect(() => {
     setLocalFilters(filters);
     setSliderMin(filters.priceMin ?? 0);
     setSliderMax(filters.priceMax ?? 50000);
-  }, [filters]);
+  }, [
+    filters.categoryId,
+    filters.subcategoryId,
+    filters.brand,
+    filters.priceMin,
+    filters.priceMax,
+    filters.rating,
+    filters.freeShipping,
+    filters.inStock,
+    filters.onSale,
+  ]);
 
   const updateFilter = (
     key: keyof FilterState,
@@ -65,11 +78,21 @@ export function ProductFilters({
   };
 
   const clearAllFilters = () => {
-    const emptyFilters: FilterState = {};
-    setLocalFilters(emptyFilters);
-    setSliderMin(0);
-    setSliderMax(50000);
-    onFilterChange(emptyFilters);
+    if (onClearAll) {
+      // Use atomic clear if provided (single navigation)
+      onClearAll();
+      // Reset local UI state
+      setLocalFilters({});
+      setSliderMin(0);
+      setSliderMax(50000);
+    } else {
+      // Fallback to legacy behavior
+      const emptyFilters: FilterState = {};
+      setLocalFilters(emptyFilters);
+      setSliderMin(0);
+      setSliderMax(50000);
+      onFilterChange(emptyFilters);
+    }
   };
 
   const hasActiveFilters = Object.keys(localFilters).length > 0;

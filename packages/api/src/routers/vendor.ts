@@ -10,7 +10,12 @@ import {
   updateVendorDocument,
   deleteVendorDocument,
 } from "@GhorBazar/db";
-import { auth, uploadFile, generateFilePath } from "@GhorBazar/auth";
+import {
+  auth,
+  uploadFile,
+  generateFilePath,
+  StorageBucket,
+} from "@GhorBazar/auth";
 import {
   generateOTP,
   sendVerificationOTP,
@@ -215,7 +220,7 @@ export const vendorRouter = {
           input.fileName,
         );
         const publicUrl = await uploadFile(
-          "Vendor_Doc",
+          StorageBucket.VENDOR_DOC,
           filePath,
           input.fileData,
           input.contentType,
@@ -466,7 +471,7 @@ export const vendorRouter = {
         // Generate unique file path
         const filePath = `${vendorId}/${Date.now()}-${input.fileName}`;
         const publicUrl = await uploadFile(
-          "Product_Img",
+          StorageBucket.PRODUCT_IMG,
           filePath,
           input.fileData,
           input.contentType,

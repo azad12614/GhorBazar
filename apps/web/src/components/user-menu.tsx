@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-misused-promises */
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Settings, LayoutDashboard, LogOut, Store } from "lucide-react";
 import {
@@ -12,7 +12,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
-import { Button } from "./ui/button";
 import { toast } from "sonner";
 
 interface UserMenuProps {
@@ -45,24 +44,19 @@ export default function UserMenu({ session }: UserMenuProps) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-full bg-white/10 hover:bg-white/20 text-white h-10 w-10 p-0 overflow-hidden"
-        >
-          {session.user.image ? (
-            <img
-              src={session.user.image}
-              alt={session.user.name}
-              className="h-10 w-10 rounded-full object-cover"
-            />
-          ) : (
-            <div className="h-10 w-10 rounded-full bg-[#1eb3e0] text-white font-semibold flex items-center justify-center">
-              {getInitials(session.user.name)}
-            </div>
-          )}
-        </Button>
+      <DropdownMenuTrigger className="rounded-full bg-white/10 hover:bg-white/20 text-white h-10 w-10 p-0 overflow-hidden outline-none">
+        {session.user.image ? (
+          <img
+            src={`${session.user.image}${session.user.image.includes("?") ? "&" : "?"}t=${Date.now()}`}
+            alt={session.user.name}
+            className="h-10 w-10 rounded-full object-cover"
+            key={session.user.image}
+          />
+        ) : (
+          <div className="h-10 w-10 rounded-full bg-[#1eb3e0] text-white font-semibold flex items-center justify-center">
+            {getInitials(session.user.name)}
+          </div>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent
         className="w-64 bg-card border-border shadow-lg rounded-lg p-2"
@@ -82,27 +76,23 @@ export default function UserMenu({ session }: UserMenuProps) {
         </DropdownMenuGroup>
         <DropdownMenuSeparator className="my-1" />
         <DropdownMenuGroup>
-          <DropdownMenuItem asChild>
-            <Link
-              to={dashboardLink}
-              className="cursor-pointer flex items-center rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent"
-            >
-              {isVendor ? (
-                <Store className="mr-3 h-4 w-4 text-muted-foreground" />
-              ) : (
-                <LayoutDashboard className="mr-3 h-4 w-4 text-muted-foreground" />
-              )}
-              <span>{isVendor ? "Vendor Dashboard" : "Dashboard"}</span>
-            </Link>
+          <DropdownMenuItem
+            className="cursor-pointer"
+            onClick={() => void navigate({ to: dashboardLink })}
+          >
+            {isVendor ? (
+              <Store className="mr-3 h-4 w-4 text-muted-foreground" />
+            ) : (
+              <LayoutDashboard className="mr-3 h-4 w-4 text-muted-foreground" />
+            )}
+            <span>{isVendor ? "Vendor Dashboard" : "Dashboard"}</span>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link
-              to="/settings"
-              className="cursor-pointer flex items-center rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent"
-            >
-              <Settings className="mr-3 h-4 w-4 text-muted-foreground" />
-              <span>Settings</span>
-            </Link>
+          <DropdownMenuItem
+            className="cursor-pointer"
+            onClick={() => void navigate({ to: "/settings" })}
+          >
+            <Settings className="mr-3 h-4 w-4 text-muted-foreground" />
+            <span>Settings</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator className="my-1" />

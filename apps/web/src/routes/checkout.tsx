@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { client } from "@/utils/orpc";
-import { authClient } from "@/lib/auth-client";
+import { requireAuth } from "@/lib/auth-guards";
 import { toast } from "sonner";
 import { Loader2, Plus, MapPin, CreditCard, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,9 +13,21 @@ import { Textarea } from "@/components/ui/textarea";
 import { AddressFormModal } from "@/components/address-form-modal";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { PaymentTransactionModal } from "@/components/payment-transaction-modal";
+import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
+  beforeLoad: async (opts) => {
+    const session = await requireAuth({ context: opts.context });
+
+    // Vendors cannot checkout - must use buyer profile
+    if (session.user.role === "vendor") {
+      toast.error("Please use a buyer account to checkout");
+      throw redirect({ to: "/vendor/dashboard" });
+    }
+
+    return { session };
+  },
 });
 
 interface Address {

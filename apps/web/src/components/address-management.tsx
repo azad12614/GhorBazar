@@ -24,7 +24,7 @@ export function AddressManagement() {
 
   // Fetch addresses
   const { data: profile, isLoading } = useQuery({
-    queryKey: ["buyer-profile"],
+    queryKey: ["buyer", "profile"],
     queryFn: async () => {
       const result = await client.buyer.getProfile();
       return result;
@@ -39,7 +39,7 @@ export function AddressManagement() {
       await client.buyer.addresses.delete({ addressId });
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["buyer-profile"] });
+      void queryClient.invalidateQueries({ queryKey: ["buyer", "profile"] });
       toast.success("Address deleted successfully");
     },
     onError: (error: Error) => {
@@ -53,7 +53,7 @@ export function AddressManagement() {
       await client.buyer.addresses.setDefault({ addressId });
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["buyer-profile"] });
+      void queryClient.invalidateQueries({ queryKey: ["buyer", "profile"] });
       toast.success("Default address updated");
     },
     onError: (error: Error) => {

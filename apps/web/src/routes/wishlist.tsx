@@ -1,7 +1,7 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
-import { authClient } from "@/lib/auth-client";
+import { requireAuth } from "@/lib/auth-guards";
 import { client } from "@/utils/orpc";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,13 +15,8 @@ import { ProductCard } from "@/components/homepage/product-card";
 
 export const Route = createFileRoute("/wishlist")({
   component: WishlistPage,
-  beforeLoad: async () => {
-    const { data: session } = await authClient.getSession();
-
-    if (!session?.user) {
-      throw redirect({ to: "/login" });
-    }
-
+  beforeLoad: async (opts) => {
+    const session = await requireAuth({ context: opts.context });
     return { session };
   },
 });

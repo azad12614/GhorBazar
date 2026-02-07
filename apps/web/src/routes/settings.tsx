@@ -1,19 +1,14 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { getUser } from "@/functions/get-user";
+import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guards";
 import { ProfileForm } from "@/components/profile-form";
 import { PasswordChangeForm } from "@/components/password-change-form";
 import { AddressManagement } from "@/components/address-management";
 
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,
-  beforeLoad: async () => {
-    const session = await getUser();
+  beforeLoad: async (opts) => {
+    const session = await requireAuth({ context: opts.context });
     return { session };
-  },
-  loader: ({ context }) => {
-    if (!context.session) {
-      throw redirect({ to: "/login" });
-    }
   },
 });
 

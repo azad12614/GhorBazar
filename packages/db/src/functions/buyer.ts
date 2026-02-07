@@ -20,16 +20,20 @@ export async function updateBuyerProfile(
     email?: string;
     phoneNumber?: string;
     dateOfBirth?: Date;
-    profilePicture?: string;
+    profilePicture?: string | null;
   },
 ) {
-  // Update user table (name, email)
-  if (data.name || data.email) {
+  // Update user table (name, email, profilePicture -> image)
+  if (data.name || data.email || data.profilePicture !== undefined) {
     await db
       .update(user)
       .set({
         ...(data.name && { name: data.name }),
         ...(data.email && { email: data.email }),
+        // Allow null to clear the image
+        ...(data.profilePicture !== undefined && {
+          image: data.profilePicture || null,
+        }),
         updatedAt: new Date(),
       })
       .where(eq(user.id, userId));
@@ -48,8 +52,9 @@ export async function updateBuyerProfile(
           phoneNumber: data.phoneNumber,
         }),
         ...(data.dateOfBirth && { dateOfBirth: data.dateOfBirth }),
+        // Allow null to clear the profile picture
         ...(data.profilePicture !== undefined && {
-          profilePicture: data.profilePicture,
+          profilePicture: data.profilePicture || null,
         }),
         updatedAt: new Date(),
       })
@@ -60,7 +65,7 @@ export async function updateBuyerProfile(
       userId,
       phoneNumber: data.phoneNumber,
       dateOfBirth: data.dateOfBirth,
-      profilePicture: data.profilePicture,
+      profilePicture: data.profilePicture || null,
     });
   }
 }

@@ -1,7 +1,13 @@
 import { z } from "zod";
 import { protectedProcedure, publicProcedure } from "../index";
 import * as buyerFunctions from "@GhorBazar/db";
-import { auth } from "@GhorBazar/auth";
+import {
+  auth,
+  uploadFile,
+  deleteFile,
+  generateFilePath,
+  StorageBucket,
+} from "@GhorBazar/auth";
 import {
   generateOTP,
   sendVerificationOTP,
@@ -21,8 +27,8 @@ export const updateProfileSchema = z.object({
   phoneNumber: z
     .string()
     .regex(
-      /^01[3-9]\d{8}$/,
-      "Invalid Bangladesh phone number (e.g., 01712345678)",
+      /^(\+?880|0)?1[3-9]\d{8}$/,
+      "Invalid Bangladesh phone number (e.g., 01712345678 or +8801712345678)",
     )
     .optional()
     .or(z.literal("")),
@@ -236,24 +242,119 @@ export const buyerRouter = {
         name?: string;
         phoneNumber?: string;
         dateOfBirth?: Date;
-        profilePicture?: string;
+        profilePicture?: string | null;
       } = {
         name: input.name,
       };
 
       if (input.phoneNumber && input.phoneNumber !== "") {
-        updateData.phoneNumber = input.phoneNumber;
+        // Normalize phone number to 01XXXXXXXXX format
+        let normalizedPhone = input.phoneNumber.replace(/\s+/g, ""); // Remove spaces
+        if (normalizedPhone.startsWith("+880")) {
+          normalizedPhone = "0" + normalizedPhone.substring(4);
+        } else if (normalizedPhone.startsWith("880")) {
+          normalizedPhone = "0" + normalizedPhone.substring(3);
+        }
+        updateData.phoneNumber = normalizedPhone;
       }
 
       if (input.dateOfBirth) {
         updateData.dateOfBirth = new Date(input.dateOfBirth);
       }
 
+      // Handle profile picture updates
       if (input.profilePicture !== undefined) {
-        // Convert empty string or set the profile picture
-        // Empty string means remove the picture, so we pass undefined to not update it
-        if (input.profilePicture !== "") {
-          updateData.profilePicture = input.profilePicture;
+        // Get current profile to check for old profile picture
+        const currentProfile = await buyerFunctions.getBuyerProfile(userId);
+        const oldProfilePicture = currentProfile?.image;
+
+        // Helper function to extract file path from S3 URL
+        const extractS3Path = (url: string): string | null => {
+          try {
+            // Match pattern: .../storage/v1/object/public/User_Profile/{path}
+            const match = url.match(
+              /\/storage\/v1\/object\/public\/User_Profile\/(.+)$/,
+            );
+            return match?.[1] ?? null;
+          } catch {
+            return null;
+          }
+        };
+
+        // If empty string, user wants to remove the profile picture
+        if (input.profilePicture === "") {
+          // Delete old picture from storage if it exists
+          if (oldProfilePicture) {
+            const oldPath = extractS3Path(oldProfilePicture);
+            if (oldPath) {
+              try {
+                await deleteFile(StorageBucket.USER_PROFILE, oldPath);
+                console.log(`[Profile Update] Deleted old picture: ${oldPath}`);
+              } catch (error) {
+                console.error("Failed to delete old profile picture:", error);
+                // Continue anyway - don't fail the update
+              }
+            }
+          }
+          updateData.profilePicture = null as any; // Set to null to remove from DB
+        }
+        // If it's a new base64 image, upload it
+        else if (input.profilePicture.startsWith("data:")) {
+          try {
+            // Extract content type from data URI (e.g., "data:image/png;base64,...")
+            const matches = input.profilePicture.match(/^data:(.+?);base64,/);
+            const contentType = matches?.[1] || "image/jpeg";
+
+            // Validate image type
+            if (!contentType.startsWith("image/")) {
+              throw new ORPCError("BAD_REQUEST", {
+                message: "Profile picture must be an image",
+              });
+            }
+
+            // Delete old picture from storage before uploading new one
+            if (oldProfilePicture) {
+              const oldPath = extractS3Path(oldProfilePicture);
+              if (oldPath) {
+                try {
+                  await deleteFile(StorageBucket.USER_PROFILE, oldPath);
+                  console.log(
+                    `[Profile Update] Deleted old picture: ${oldPath}`,
+                  );
+                } catch (error) {
+                  console.error("Failed to delete old profile picture:", error);
+                  // Continue anyway - upload new picture
+                }
+              }
+            }
+
+            // Generate unique file path
+            const filePath = generateFilePath(
+              userId,
+              `profile-${Date.now()}.${contentType.split("/")[1]}`,
+            );
+
+            // Upload to S3
+            const publicUrl = await uploadFile(
+              StorageBucket.USER_PROFILE,
+              filePath,
+              input.profilePicture,
+              contentType,
+            );
+
+            // Save the S3 public URL instead of base64
+            updateData.profilePicture = publicUrl;
+          } catch (error) {
+            console.error("Profile picture upload error:", error);
+            throw new ORPCError("INTERNAL_SERVER_ERROR", {
+              message: `Failed to upload profile picture: ${
+                error instanceof Error ? error.message : "Unknown error"
+              }`,
+            });
+          }
+        } else {
+          // It's already a URL (from previous uploads), keep it as is
+          updateData.profilePicture = input.profilePicture ?? null;
         }
       }
 

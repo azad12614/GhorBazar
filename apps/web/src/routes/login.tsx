@@ -7,8 +7,8 @@ import { redirectIfAuthenticated } from "@/lib/auth-guards";
 
 export const Route = createFileRoute("/login")({
   component: RouteComponent,
-  beforeLoad: async () => {
-    await redirectIfAuthenticated();
+  beforeLoad: async (opts) => {
+    await redirectIfAuthenticated({ context: opts.context });
   },
 });
 

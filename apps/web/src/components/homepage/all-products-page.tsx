@@ -17,6 +17,7 @@ import { useQuery } from "@tanstack/react-query";
 
 interface FilterState {
   categoryId?: string;
+  subcategoryId?: string;
   brand?: string;
   priceMin?: number;
   priceMax?: number;
@@ -73,6 +74,7 @@ export function AllProductsPage() {
 
   const filters: FilterState = {
     categoryId: searchParams?.categoryId,
+    subcategoryId: searchParams?.subcategoryId,
     brand: searchParams?.brand,
     priceMin: searchParams?.priceMin,
     priceMax: searchParams?.priceMax,
@@ -89,6 +91,7 @@ export function AllProductsPage() {
         page: currentPage,
         limit: itemsPerPage,
         categoryId: filters.categoryId,
+        subcategoryId: filters.subcategoryId,
         priceMin: filters.priceMin,
         priceMax: filters.priceMax,
         rating: filters.rating,
@@ -119,16 +122,38 @@ export function AllProductsPage() {
   );
 
   const handleFilterChange = (newFilters: FilterState) => {
-    // Remove undefined values to prevent them from staying in URL
-    const cleanFilters = Object.fromEntries(
-      Object.entries(newFilters).filter(([_, v]) => v !== undefined),
-    );
+    void navigate({
+      search: (prev) => {
+        // Start with non-filter params (page, limit, sortBy, sortOrder, search)
+        const base = {
+          page: 1, // Reset to page 1 when filters change
+          limit: prev.limit,
+          sortBy: prev.sortBy,
+          sortOrder: prev.sortOrder,
+          search: prev.search,
+        };
 
+        // Add only non-undefined filter values
+        const filters = Object.fromEntries(
+          Object.entries(newFilters).filter(
+            ([_, v]) => v !== undefined && v !== null && v !== "",
+          ),
+        );
+
+        return { ...base, ...filters };
+      },
+    });
+  };
+
+  const handleClearAll = () => {
+    // Atomic clear - navigate to base URL preserving only core params
     void navigate({
       search: (prev) => ({
-        ...prev,
-        ...cleanFilters,
-        page: 1, // Reset to page 1 when filters change
+        page: 1,
+        limit: prev.limit,
+        sortBy: prev.sortBy,
+        sortOrder: prev.sortOrder,
+        // Explicitly do NOT include search or any filter params
       }),
     });
   };
@@ -203,6 +228,7 @@ export function AllProductsPage() {
             <ProductFilters
               filters={filters}
               onFilterChange={handleFilterChange}
+              onClearAll={handleClearAll}
               isOpen={true}
             />
           </div>
@@ -281,6 +307,7 @@ export function AllProductsPage() {
                 <ProductFilters
                   filters={filters}
                   onFilterChange={handleFilterChange}
+                  onClearAll={handleClearAll}
                   isOpen={showFilters}
                   onClose={() => setShowFilters(false)}
                 />

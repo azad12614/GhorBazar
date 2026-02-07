@@ -242,6 +242,9 @@ export function Footer() {
                 bKash
               </div>
               <div className="px-3 py-1 border rounded bg-background text-xs font-semibold">
+                Nagad
+              </div>
+              <div className="px-3 py-1 border rounded bg-background text-xs font-semibold">
                 Cash on Delivery
               </div>
             </div>

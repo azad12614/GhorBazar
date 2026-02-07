@@ -1,15 +1,10 @@
-import {
-  createFileRoute,
-  useNavigate,
-  Link,
-  redirect,
-} from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useForm } from "@tanstack/react-form";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
 
-import { authClient } from "@/lib/auth-client";
+import { requireVendor } from "@/lib/auth-guards";
 import { client, queryClient } from "@/utils/orpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,17 +19,8 @@ import {
 
 export const Route = createFileRoute("/vendor/products/$productId/edit")({
   component: EditProduct,
-  beforeLoad: async () => {
-    const { data: session } = await authClient.getSession();
-
-    if (!session?.user) {
-      throw redirect({ to: "/login" });
-    }
-
-    if (session.user.role !== "vendor") {
-      throw redirect({ to: "/dashboard" });
-    }
-
+  beforeLoad: async (opts) => {
+    const session = await requireVendor({ context: opts.context });
     return { session };
   },
 });

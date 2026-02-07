@@ -25,8 +25,8 @@ type OrderStatus =
 
 export const Route = createFileRoute("/vendor/orders/")({
   component: VendorOrdersPage,
-  beforeLoad: async () => {
-    await requireVendor();
+  beforeLoad: async (opts) => {
+    await requireVendor({ context: opts.context });
   },
 });
 

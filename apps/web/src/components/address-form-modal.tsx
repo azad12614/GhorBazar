@@ -37,7 +37,7 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
 
   // Fetch buyer profile to get phone number
   const { data: profile, isLoading: profileLoading } = useQuery({
-    queryKey: ["buyer-profile-for-address"],
+    queryKey: ["buyer", "profile-for-address"],
     queryFn: async () => {
       return await client.buyer.getProfile();
     },
@@ -60,7 +60,7 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
     if (!isEditing && session?.data?.user && profile) {
       setFormData((prev) => ({
         ...prev,
-        fullName: session.data.user.name || "",
+        fullName: session.data?.user.name || "",
         phoneNumber: (profile.buyerProfile?.phoneNumber as string) || "",
       }));
     }
@@ -74,7 +74,7 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
       await client.buyer.addresses.create(data);
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["buyer-profile"] });
+      void queryClient.invalidateQueries({ queryKey: ["buyer", "profile"] });
       toast.success("Address added successfully");
       onClose();
     },
@@ -89,7 +89,7 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
       await client.buyer.addresses.update(data);
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["buyer-profile"] });
+      void queryClient.invalidateQueries({ queryKey: ["buyer", "profile"] });
       toast.success("Address updated successfully");
       onClose();
     },
@@ -109,7 +109,10 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
       newErrors.fullName = "Please update your name in profile settings";
     }
 
-    if (!formData.phoneNumber || !/^01[3-9]\d{8}$/.test(formData.phoneNumber)) {
+    if (
+      !formData.phoneNumber ||
+      !/^(\+?880|0)?1[3-9]\d{8}$/.test(formData.phoneNumber)
+    ) {
       newErrors.phoneNumber =
         "Please update your phone number in profile settings";
     }
@@ -124,6 +127,12 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
 
     if (!formData.district) {
       newErrors.district = "District is required";
+    }
+
+    if (formData.postalCode && formData.postalCode.trim()) {
+      if (!/^\d{4}$/.test(formData.postalCode.trim())) {
+        newErrors.postalCode = "Postal code must be exactly 4 digits";
+      }
     }
 
     setErrors(newErrors);
@@ -337,8 +346,16 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
                 setFormData({ ...formData, postalCode: e.target.value })
               }
               placeholder="e.g., 1200 (optional)"
-              className="w-full h-8 px-2 text-sm border border-input rounded bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              maxLength={4}
+              className={`w-full h-8 px-2 text-sm border rounded bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring ${
+                errors.postalCode ? "border-destructive" : "border-input"
+              }`}
             />
+            {errors.postalCode && (
+              <p className="text-sm text-destructive mt-1">
+                {errors.postalCode}
+              </p>
+            )}
           </div>
 
           {/* Set as Default */}

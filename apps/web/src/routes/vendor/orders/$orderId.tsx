@@ -19,8 +19,8 @@ import { Separator } from "@/components/ui/separator";
 
 export const Route = createFileRoute("/vendor/orders/$orderId")({
   component: VendorOrderDetailPage,
-  beforeLoad: async () => {
-    await requireVendor();
+  beforeLoad: async (opts) => {
+    await requireVendor({ context: opts.context });
   },
 });
 

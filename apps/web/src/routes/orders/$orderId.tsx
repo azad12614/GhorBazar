@@ -20,8 +20,8 @@ import { Separator } from "@/components/ui/separator";
 
 export const Route = createFileRoute("/orders/$orderId")({
   component: OrderDetailPage,
-  beforeLoad: async () => {
-    const session = await requireBuyer();
+  beforeLoad: async (opts) => {
+    const session = await requireBuyer({ context: opts.context });
     return { session };
   },
 });

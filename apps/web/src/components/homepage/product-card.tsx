@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Heart, ShoppingCart, Star, Eye, Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,6 +27,7 @@ interface ProductCardProps {
   isPlatformChoice?: boolean;
   vendorName?: string;
   stockQuantity?: number;
+  minimumOrderQuantity?: number;
 }
 
 export function ProductCard({
@@ -43,7 +44,9 @@ export function ProductCard({
   isPlatformChoice,
   vendorName,
   stockQuantity = 0,
+  minimumOrderQuantity = 1,
 }: ProductCardProps) {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: session } = authClient.useSession();
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -113,7 +116,7 @@ export function ProductCard({
     mutationFn: async () => {
       return await client.cart.addItem({
         productId: id,
-        quantity: 1,
+        quantity: minimumOrderQuantity,
       });
     },
     onMutate: async () => {
@@ -132,7 +135,7 @@ export function ProductCard({
         // Create optimistic cart item
         const newItem = {
           id: `temp-${Date.now()}`,
-          quantity: 1,
+          quantity: minimumOrderQuantity,
           product: {
             id,
             name,
@@ -161,7 +164,7 @@ export function ProductCard({
       // Return context with previous value
       return { previousCart };
     },
-    onError: (error: Error, variables, context) => {
+    onError: (error: Error, _variables, context) => {
       // Rollback on error
       queryClient.setQueryData(["cart"], context?.previousCart);
       toast.error(error.message || "Failed to add to cart");
@@ -211,7 +214,7 @@ export function ProductCard({
       // Return context with previous value
       return { previousCart };
     },
-    onError: (error: Error, variables, context) => {
+    onError: (error: Error, _variables, context) => {
       // Rollback on error
       queryClient.setQueryData(["cart"], context?.previousCart);
       toast.error(error.message || "Failed to update quantity");
@@ -249,6 +252,17 @@ export function ProductCard({
       e.stopPropagation();
     }
 
+    // Check stock
+    if (isOutOfStock) {
+      toast.error("This product is out of stock");
+      return;
+    }
+
+    if (minimumOrderQuantity > stockQuantity) {
+      toast.error(`Only ${stockQuantity} items available`);
+      return;
+    }
+
     // Check if user is authenticated
     if (!session?.user) {
       // Add to guest cart
@@ -257,7 +271,7 @@ export function ProductCard({
         name,
         price: effectivePrice,
         thumbnailUrl: imageUrl,
-        quantity: 1,
+        quantity: minimumOrderQuantity,
         vendorName,
       });
       toast.success(`${name} added to cart!`);
@@ -299,6 +313,22 @@ export function ProductCard({
     }
 
     toggleWishlistMutation.mutate();
+  };
+
+  const handleBuyNow = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!session?.user) {
+      toast.error("Please sign in to proceed");
+      void navigate({ to: "/login" });
+      return;
+    }
+
+    addToCart(e);
+    setTimeout(() => {
+      window.location.href = "/checkout";
+    }, 1000);
   };
 
   return (
@@ -501,6 +531,7 @@ export function ProductCard({
           <Button
             size="sm"
             variant="outline"
+            onClick={handleBuyNow}
             className="flex-1 border-primary text-primary hover:bg-primary hover:text-primary-foreground text-xs md:text-sm h-8 md:h-9 rounded-lg shadow-sm hover:shadow-md transition-shadow"
             disabled={isOutOfStock}
           >

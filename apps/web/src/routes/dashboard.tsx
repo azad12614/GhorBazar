@@ -16,8 +16,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/dashboard")({
   component: RouteComponent,
-  beforeLoad: async () => {
-    const session = await requireBuyer();
+  beforeLoad: async (opts) => {
+    const session = await requireBuyer({ context: opts.context });
     return { session };
   },
 });

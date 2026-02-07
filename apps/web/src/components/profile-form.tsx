@@ -14,8 +14,8 @@ const profileSchema = z.object({
   phoneNumber: z
     .string()
     .regex(
-      /^01[3-9]\d{8}$/,
-      "Invalid Bangladesh phone number (e.g., 01712345678)",
+      /^(\+?880|0)?1[3-9]\d{8}$/,
+      "Invalid Bangladesh phone number (e.g., 01712345678 or +8801712345678)",
     )
     .optional()
     .or(z.literal("")),
@@ -72,7 +72,7 @@ export function ProfileForm() {
 
   // Fetch profile data
   const { data: profile, isLoading } = useQuery({
-    queryKey: ["buyer-profile"],
+    queryKey: ["buyer", "profile"],
     queryFn: async () => {
       const result = await client.buyer.getProfile();
       return result;
@@ -85,6 +85,14 @@ export function ProfileForm() {
       return { name: "", phoneNumber: "", profilePicture: "" };
     }
     const buyerData = getBuyerProfileData(profile.buyerProfile);
+
+    // Debug: log profile data
+    console.log("Profile data loaded:", {
+      name: profile.name,
+      phoneNumber: buyerData.phoneNumber,
+      hasProfilePicture: !!buyerData.profilePicture,
+    });
+
     return {
       name: profile.name ?? "",
       phoneNumber: buyerData.phoneNumber ?? "",
@@ -98,6 +106,11 @@ export function ProfileForm() {
   // Update profile mutation
   const updateProfileMutation = useMutation({
     mutationFn: async (data: ProfileFormData) => {
+      console.log(
+        "[Profile Update] Starting, has image:",
+        !!data.profilePicture,
+      );
+
       await client.buyer.updateProfile({
         name: data.name,
         phoneNumber: data.phoneNumber || undefined,
@@ -105,14 +118,23 @@ export function ProfileForm() {
       });
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["buyer-profile"] });
+      void queryClient.invalidateQueries({ queryKey: ["buyer", "profile"] });
+      // Invalidate Better Auth session to update navbar avatar
+      void queryClient.invalidateQueries({ queryKey: ["$session"] });
       toast.success("Profile updated successfully");
       setIsEditing(false);
       setEditedData(null); // Clear edited data, will use fresh profile data
       setErrors({});
     },
     onError: (error: Error) => {
+      console.error("[Profile Update Error]", error);
       toast.error(error.message ?? "Failed to update profile");
+
+      if (error.message?.includes("upload")) {
+        toast.error(
+          "Profile picture upload failed. Please try a smaller image.",
+        );
+      }
     },
   });
 
@@ -234,14 +256,23 @@ export function ProfileForm() {
 
       {/* Profile Picture */}
       <div className="flex items-center gap-4">
-        <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center overflow-hidden">
+        <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center overflow-hidden border-2 border-border">
           {formData.profilePicture ? (
             <img
               src={formData.profilePicture}
               alt="Profile"
               className="w-full h-full object-cover"
+              onError={(e) => {
+                console.error(
+                  "Failed to load profile picture:",
+                  formData.profilePicture,
+                );
+                // Hide broken image and show fallback
+                e.currentTarget.style.display = "none";
+              }}
             />
-          ) : (
+          ) : null}
+          {!formData.profilePicture && (
             <span className="text-2xl font-semibold text-muted-foreground">
               {formData.name.charAt(0).toUpperCase() || "U"}
             </span>
@@ -314,9 +345,11 @@ export function ProfileForm() {
           value={formData.name}
           onChange={(e) => handleFieldChange("name", e.target.value)}
           disabled={!isEditing || updateProfileMutation.isPending}
-          className={`w-full h-8 px-2 text-sm border rounded bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed ${
-            errors.name ? "border-destructive" : "border-input"
-          }`}
+          className={`w-full h-8 px-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-ring ${
+            isEditing
+              ? "bg-background text-foreground"
+              : "bg-muted text-foreground cursor-default"
+          } ${errors.name ? "border-destructive" : "border-input"}`}
           required
         />
         {errors.name && (
@@ -350,16 +383,22 @@ export function ProfileForm() {
           value={formData.phoneNumber}
           onChange={(e) => handleFieldChange("phoneNumber", e.target.value)}
           disabled={!isEditing || updateProfileMutation.isPending}
-          className={`w-full h-8 px-2 text-sm border rounded bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed ${
-            errors.phoneNumber ? "border-destructive" : "border-input"
-          }`}
-          placeholder="01712345678"
+          className={`w-full h-8 px-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-ring ${
+            isEditing
+              ? "bg-background text-foreground"
+              : "bg-muted text-foreground cursor-default"
+          } ${errors.phoneNumber ? "border-destructive" : "border-input"}`}
+          placeholder={isEditing ? "01712345678 or +8801712345678" : ""}
         />
         {errors.phoneNumber ? (
           <p className="text-sm text-destructive mt-1">{errors.phoneNumber}</p>
         ) : (
           <p className="text-xs text-muted-foreground mt-1">
-            Optional: Bangladesh phone number (11 digits starting with 01)
+            {isEditing
+              ? "Optional: Accepts 01XXXXXXXXX or +8801XXXXXXXXX format"
+              : formData.phoneNumber
+                ? ""
+                : "No phone number set"}
           </p>
         )}
       </div>
@@ -381,10 +420,14 @@ export function ProfileForm() {
           <>
             <button
               type="submit"
-              disabled={updateProfileMutation.isPending}
+              disabled={updateProfileMutation.isPending || uploadingImage}
               className="h-8 px-4 text-sm font-semibold bg-primary text-primary-foreground rounded hover:bg-primary/80 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
             >
-              {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
+              {uploadingImage
+                ? "Uploading image..."
+                : updateProfileMutation.isPending
+                  ? "Saving..."
+                  : "Save Changes"}
             </button>
             <button
               type="button"

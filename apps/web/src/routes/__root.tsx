@@ -18,6 +18,7 @@ import appCss from "../index.css?url";
 export interface RouterAppContext {
   orpc: typeof orpc;
   queryClient: QueryClient;
+  session?: any;
 }
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({

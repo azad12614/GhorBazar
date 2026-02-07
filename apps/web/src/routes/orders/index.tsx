@@ -10,8 +10,8 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/orders/")({
   component: OrdersPage,
-  beforeLoad: async () => {
-    const session = await requireBuyer();
+  beforeLoad: async (opts) => {
+    const session = await requireBuyer({ context: opts.context });
     return { session };
   },
 });

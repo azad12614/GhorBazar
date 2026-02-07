@@ -1,14 +1,9 @@
-import {
-  createFileRoute,
-  Link,
-  redirect,
-  useNavigate,
-} from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { authClient } from "@/lib/auth-client";
+import { requireVendor } from "@/lib/auth-guards";
 import { client, queryClient } from "@/utils/orpc";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,16 +23,8 @@ import {
 
 export const Route = createFileRoute("/vendor/products/")({
   component: VendorProductsList,
-  beforeLoad: async () => {
-    const { data: session } = await authClient.getSession();
-
-    if (!session?.user) {
-      throw redirect({ to: "/login" });
-    }
-
-    if (session.user.role !== "vendor") {
-      throw redirect({ to: "/dashboard" });
-    }
+  beforeLoad: async (opts) => {
+    const session = await requireVendor({ context: opts.context });
 
     return { session };
   },
@@ -542,36 +529,39 @@ function VendorProductsList() {
                                   </svg>
                                   Edit
                                 </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={(e: React.MouseEvent) => {
-                                    e.stopPropagation();
-                                    window.open(
-                                      `/products/${product.slug}`,
-                                      "_blank",
-                                    );
-                                  }}
-                                >
-                                  <svg
-                                    className="h-4 w-4 mr-2"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
+                                {/* Only show "View Listing" for active products */}
+                                {product.status === "active" && (
+                                  <DropdownMenuItem
+                                    onClick={(e: React.MouseEvent) => {
+                                      e.stopPropagation();
+                                      window.open(
+                                        `/products/${product.slug}`,
+                                        "_blank",
+                                      );
+                                    }}
                                   >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                                    />
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                                    />
-                                  </svg>
-                                  View Listing
-                                </DropdownMenuItem>
+                                    <svg
+                                      className="h-4 w-4 mr-2"
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                      stroke="currentColor"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                      />
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                      />
+                                    </svg>
+                                    View Listing
+                                  </DropdownMenuItem>
+                                )}
                                 <DropdownMenuItem
                                   className="text-destructive focus:text-destructive"
                                   onClick={(e: React.MouseEvent) => {

@@ -285,9 +285,9 @@ export function ProductDetailPage({
         {/* Main Product Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12 mb-12 lg:items-start">
           {/* Product Images Gallery */}
-          <div className="relative space-y-4">
+          <div className="relative space-y-6">
             {/* Main Image */}
-            <div className="aspect-square rounded-2xl overflow-hidden bg-linear-to-br from-muted/50 to-muted shadow-2xl sticky top-4 group relative">
+            <div className="aspect-square rounded-2xl overflow-hidden bg-linear-to-br from-muted/50 to-muted shadow-2xl lg:sticky lg:top-4 group relative">
               {currentImage ? (
                 <img
                   src={currentImage.url}
@@ -373,14 +373,14 @@ export function ProductDetailPage({
 
             {/* Thumbnail Gallery */}
             {allImages.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto pb-2">
+              <div className="flex gap-2 md:gap-3 pb-2 scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent">
                 {allImages.map((img, index) => (
                   <button
                     key={index}
                     onClick={() => setSelectedImageIndex(index)}
-                    className={`flex-shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-lg overflow-hidden border-2 transition-all ${
+                    className={`flex-shrink-0 w-16 h-16 sm:w-18 sm:h-18 md:w-20 md:h-20 rounded-lg overflow-hidden border-2 transition-all ${
                       selectedImageIndex === index
-                        ? "border-primary ring-2 ring-primary/20"
+                        ? "border-primary ring-2 ring-primary/20 scale-105"
                         : "border-transparent hover:border-muted-foreground/30"
                     }`}
                   >
