@@ -10,6 +10,7 @@ import {
   Clock,
   Loader2,
   RotateCcw,
+  Star,
 } from "lucide-react";
 
 import { requireBuyer } from "@/lib/auth-guards";
@@ -17,6 +18,65 @@ import { client } from "@/utils/orpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { WriteReviewModal } from "@/components/write-review-modal";
+
+// Type definitions for Order and related entities
+interface OrderItem {
+  id: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  unitPrice: string;
+  salePrice: string | null;
+  subtotal: string;
+  thumbnailUrl: string | null;
+  product: {
+    name: string;
+    slug: string;
+    thumbnailUrl: string | null;
+  };
+}
+
+interface Payment {
+  id: string;
+  paymentMethod: string;
+  status: string;
+  amount: string;
+}
+
+interface TrackingUpdate {
+  id: string;
+  status: string;
+  location: string | null;
+  notes: string | null;
+  timestamp: Date;
+  createdAt: Date | string;
+}
+
+interface Order {
+  id: string;
+  orderNumber: string;
+  status: string;
+  total: string;
+  subtotal: string;
+  deliveryFee: string;
+  tax: string;
+  discount: string;
+  createdAt: Date;
+  deliveredAt: Date | null;
+  estimatedDeliveryDate: Date | null;
+  notes: string | null;
+  deliveryFullName: string;
+  deliveryPhoneNumber: string;
+  deliveryAddressLine1: string;
+  deliveryAddressLine2: string | null;
+  deliveryCity: string;
+  deliveryDistrict: string;
+  deliveryPostalCode: string | null;
+  items: OrderItem[];
+  payment: Payment | null;
+  tracking: TrackingUpdate[];
+}
 
 export const Route = createFileRoute("/orders/$orderId")({
   component: OrderDetailPage,
@@ -90,9 +150,15 @@ function OrderDetailPage() {
   const { orderId } = Route.useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [reviewingProduct, setReviewingProduct] = useState<{
+    productId: string;
+    productName: string;
+    orderItemId: string;
+  } | null>(null);
 
   const {
-    data: order,
+    data: orderData,
     isLoading,
     error,
   } = useQuery({
@@ -100,6 +166,18 @@ function OrderDetailPage() {
     queryFn: async () => {
       return await client.order.getOrderById({ orderId });
     },
+  });
+
+  // Cast to proper type to handle Drizzle relation types
+  const order = orderData as unknown as Order | undefined;
+
+  // Check which products user has already reviewed
+  const { data: userReviews } = useQuery({
+    queryKey: ["buyer", "reviews"],
+    queryFn: async () => {
+      return await client.review.getUserReviews({});
+    },
+    enabled: order?.status === "delivered",
   });
 
   const reorderMutation = useMutation({
@@ -310,56 +388,46 @@ function OrderDetailPage() {
                 </CardHeader>
                 <CardContent>
                   <div>
-                    {tracking.map(
-                      (
-                        entry: {
-                          id: string;
-                          status: string;
-                          notes: string | null;
-                          createdAt: Date | string;
-                        },
-                        index: number,
-                      ) => (
-                        <div key={entry.id} className="flex gap-3">
-                          <div className="flex flex-col items-center">
-                            <div
-                              className={`w-3 h-3 rounded-full mt-1.5 flex-shrink-0 ${
-                                index === 0
-                                  ? "bg-primary ring-4 ring-primary/20"
-                                  : "bg-muted-foreground/40"
-                              }`}
-                            />
-                            {index < tracking.length - 1 && (
-                              <div
-                                className="w-0.5 bg-muted-foreground/20 flex-1 my-1"
-                                style={{ minHeight: "24px" }}
-                              />
-                            )}
-                          </div>
+                    {tracking.map((entry, index) => (
+                      <div key={entry.id} className="flex gap-3">
+                        <div className="flex flex-col items-center">
                           <div
-                            className={`${index === tracking.length - 1 ? "pb-0" : "pb-4"}`}
-                          >
-                            <p
-                              className={`text-sm font-medium ${
-                                index === 0
-                                  ? "text-foreground"
-                                  : "text-muted-foreground"
-                              }`}
-                            >
-                              {STATUS_LABELS[entry.status] || entry.status}
-                            </p>
-                            {entry.notes && (
-                              <p className="text-xs text-muted-foreground mt-0.5">
-                                {entry.notes}
-                              </p>
-                            )}
-                            <p className="text-xs text-muted-foreground/60 mt-0.5">
-                              {formatDateTime(entry.createdAt)}
-                            </p>
-                          </div>
+                            className={`w-3 h-3 rounded-full mt-1.5 shrink-0 ${
+                              index === 0
+                                ? "bg-primary ring-4 ring-primary/20"
+                                : "bg-muted-foreground/40"
+                            }`}
+                          />
+                          {index < tracking.length - 1 && (
+                            <div
+                              className="w-0.5 bg-muted-foreground/20 flex-1 my-1"
+                              style={{ minHeight: "24px" }}
+                            />
+                          )}
                         </div>
-                      ),
-                    )}
+                        <div
+                          className={`${index === tracking.length - 1 ? "pb-0" : "pb-4"}`}
+                        >
+                          <p
+                            className={`text-sm font-medium ${
+                              index === 0
+                                ? "text-foreground"
+                                : "text-muted-foreground"
+                            }`}
+                          >
+                            {STATUS_LABELS[entry.status] || entry.status}
+                          </p>
+                          {entry.notes && (
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              {entry.notes}
+                            </p>
+                          )}
+                          <p className="text-xs text-muted-foreground/60 mt-0.5">
+                            {formatDateTime(entry.createdAt)}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
@@ -375,51 +443,75 @@ function OrderDetailPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {order.items.map(
-                    (
-                      item: {
-                        id: string;
-                        productId: string;
-                        thumbnailUrl: string | null;
-                        productName: string;
-                        quantity: number;
-                        unitPrice: string;
-                        salePrice: string | null;
-                        subtotal: string;
-                      },
-                      index: number,
-                    ) => (
-                      <div key={item.id}>
-                        {index > 0 && <Separator className="my-4" />}
-                        <div className="flex gap-4">
-                          <img
-                            src={item.thumbnailUrl || "/placeholder.png"}
-                            alt={item.productName}
-                            className="h-20 w-20 object-cover rounded"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <h4 className="font-medium text-foreground">
-                              {item.productName}
-                            </h4>
-                            <p className="text-sm text-muted-foreground mt-0.5">
-                              Qty: {item.quantity} × ৳
-                              {parseFloat(item.unitPrice).toFixed(2)}
+                  {order.items.map((item, index) => (
+                    <div key={item.id}>
+                      {index > 0 && <Separator className="my-4" />}
+                      <div className="flex gap-4">
+                        <img
+                          src={item.thumbnailUrl || "/placeholder.png"}
+                          alt={item.productName}
+                          className="h-20 w-20 object-cover rounded"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-medium text-foreground">
+                            {item.productName}
+                          </h4>
+                          <p className="text-sm text-muted-foreground mt-0.5">
+                            Qty: {item.quantity} × ৳
+                            {parseFloat(item.unitPrice).toFixed(2)}
+                          </p>
+                          {item.salePrice && (
+                            <p className="text-xs text-green-600 mt-0.5">
+                              Sale price applied
                             </p>
-                            {item.salePrice && (
-                              <p className="text-xs text-green-600 mt-0.5">
-                                Sale price applied
-                              </p>
-                            )}
-                          </div>
-                          <div className="text-right flex-shrink-0">
-                            <p className="font-semibold text-foreground">
-                              ৳{parseFloat(item.subtotal).toFixed(2)}
-                            </p>
-                          </div>
+                          )}
+                          {/* Write Review Button for Delivered Orders */}
+                          {order.status === "delivered" && (
+                            <div className="mt-2">
+                              {userReviews?.reviews?.some(
+                                (r: {
+                                  productId: string;
+                                  orderItemId: string;
+                                }) =>
+                                  r.productId === item.productId &&
+                                  r.orderItemId === item.id,
+                              ) ? (
+                                <Link
+                                  to="/reviews"
+                                  className="text-xs text-green-600 hover:underline inline-flex items-center gap-1"
+                                >
+                                  <Star className="size-3 fill-green-600" />
+                                  Review submitted
+                                </Link>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    setReviewingProduct({
+                                      productId: item.productId,
+                                      productName: item.productName,
+                                      orderItemId: item.id,
+                                    });
+                                    setReviewModalOpen(true);
+                                  }}
+                                  className="h-7 text-xs"
+                                >
+                                  <Star className="size-3 mr-1" />
+                                  Write Review
+                                </Button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="font-semibold text-foreground">
+                            ৳{parseFloat(item.subtotal).toFixed(2)}
+                          </p>
                         </div>
                       </div>
-                    ),
-                  )}
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
@@ -717,6 +809,20 @@ function OrderDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Write Review Modal */}
+      {reviewingProduct && (
+        <WriteReviewModal
+          productId={reviewingProduct.productId}
+          productName={reviewingProduct.productName}
+          orderItemId={reviewingProduct.orderItemId}
+          open={reviewModalOpen}
+          onClose={() => {
+            setReviewModalOpen(false);
+            setReviewingProduct(null);
+          }}
+        />
+      )}
     </div>
   );
 }

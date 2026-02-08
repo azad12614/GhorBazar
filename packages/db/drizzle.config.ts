@@ -7,7 +7,7 @@ dotenv.config({
 
 export default defineConfig({
   schema: "./src/schema",
-  out: "./src/migrations",
+  out: "../../supabase/migrations", // Output to local Supabase migrations folder
   dialect: "postgresql",
   dbCredentials: {
     url: process.env.DATABASE_URL ?? "",

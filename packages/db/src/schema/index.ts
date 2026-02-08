@@ -8,3 +8,4 @@ export * from "./payment";
 export * from "./order";
 export * from "./wishlist";
 export * from "./notification";
+export * from "./review";

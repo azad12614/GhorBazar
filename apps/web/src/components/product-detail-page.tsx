@@ -7,6 +7,7 @@ import {
   Share2,
   ChevronLeft,
   ChevronRight,
+  Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,6 +17,8 @@ import { Breadcrumb } from "@/components/breadcrumb";
 import { StockBadge } from "@/components/stock-badge";
 import { QuantitySelector } from "@/components/quantity-selector";
 import { ProductCard } from "@/components/homepage/product-card";
+import { ReviewSummary } from "@/components/review-summary";
+import { ProductReviews } from "@/components/product-reviews";
 import { toast } from "sonner";
 import { client } from "@/utils/orpc";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
@@ -43,6 +46,8 @@ interface ProductDetailPageProps {
     stockQuantity: number;
     unitType: string;
     minimumOrderQuantity: number;
+    rating: string;
+    reviewCount: number;
     thumbnailUrl: string | null;
     images?: ProductImage[];
     categoryId: string;
@@ -460,6 +465,17 @@ export function ProductDetailPage({
 
                 <Separator />
 
+                {/* Customer Reviews */}
+                <div>
+                  <ReviewSummary
+                    rating={product.rating}
+                    reviewCount={product.reviewCount}
+                    size="md"
+                  />
+                </div>
+
+                <Separator />
+
                 {/* Quantity Selector */}
                 <div className="space-y-3">
                   <label className="text-sm font-semibold text-foreground flex items-center gap-2">
@@ -640,6 +656,34 @@ export function ProductDetailPage({
               </CardContent>
             </Card>
           </div>
+        </div>
+
+        {/* Product Reviews Section */}
+        <div className="mb-12">
+          <Card className="shadow-md">
+            <CardContent className="p-5 md:p-7">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="p-2 bg-amber-50 rounded-lg">
+                  <Star className="size-6 text-amber-500 fill-amber-500" />
+                </div>
+                <h2 className="text-2xl md:text-3xl font-black">
+                  Customer Reviews
+                </h2>
+              </div>
+
+              {/* Review Summary (detailed version) */}
+              <div className="mb-8">
+                <ReviewSummary
+                  rating={product.rating}
+                  reviewCount={product.reviewCount}
+                  showDetailed={true}
+                />
+              </div>
+
+              {/* Reviews List */}
+              <ProductReviews productId={product.id} />
+            </CardContent>
+          </Card>
         </div>
 
         {/* Related Products */}

@@ -37,3 +37,6 @@ export * from "./functions/wishlist";
 
 // Export notification helper functions
 export * from "./functions/notification";
+
+// Export review helper functions
+export * from "./functions/review";

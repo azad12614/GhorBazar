@@ -28,6 +28,8 @@ export async function getProductBySlug(slug: string) {
       minimumOrderQuantity: product.minimumOrderQuantity,
       status: product.status,
       viewCount: product.viewCount,
+      rating: product.rating,
+      reviewCount: product.reviewCount,
       thumbnailUrl: product.thumbnailUrl,
       createdAt: product.createdAt,
 

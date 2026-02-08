@@ -1,12 +1,26 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Package, Clock, ChevronRight } from "lucide-react";
+import { Package, Clock, ChevronRight, Star } from "lucide-react";
 
 import { requireBuyer } from "@/lib/auth-guards";
 import { client } from "@/utils/orpc";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+
+// Type definitions
+interface OrderListItem {
+  id: string;
+  orderNumber: string;
+  status: string;
+  total: string;
+  createdAt: Date | string;
+  items: {
+    id: string;
+    productName: string;
+    quantity: number;
+  }[];
+}
 
 export const Route = createFileRoute("/orders/")({
   component: OrdersPage,
@@ -95,8 +109,17 @@ function OrdersPage() {
     },
   });
 
+  // Check for reviewable products
+  const { data: reviewableProducts } = useQuery({
+    queryKey: ["buyer", "reviewable-products"],
+    queryFn: async () => {
+      return await client.review.getReviewableProducts();
+    },
+  });
+
   const orders = data?.orders ?? [];
   const pagination = data?.pagination;
+  const reviewableCount = reviewableProducts?.count ?? 0;
 
   const handleFilterChange = (value: string) => {
     setActiveFilter(value);
@@ -122,6 +145,48 @@ function OrdersPage() {
             Track and manage your orders
           </p>
         </div>
+
+        {/* Reviewable Products Alert */}
+        {reviewableCount > 0 && (
+          <Card className="mb-6 border-amber-200 bg-amber-50/50">
+            <CardContent className="p-4">
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-full bg-amber-100">
+                  <Star className="size-5 text-amber-600 fill-amber-600" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-amber-900">
+                    {reviewableCount} Product{reviewableCount > 1 ? "s" : ""}{" "}
+                    Ready for Review
+                  </h3>
+                  <p className="text-sm text-amber-700 mt-1">
+                    You&apos;ve received {reviewableCount} delivered{" "}
+                    {reviewableCount > 1 ? "items" : "item"}. Share your
+                    experience to help other buyers!
+                  </p>
+                  <div className="flex gap-2 mt-3">
+                    <Link to="/reviews">
+                      <Button
+                        size="sm"
+                        className="bg-amber-600 hover:bg-amber-700"
+                      >
+                        Write Reviews
+                      </Button>
+                    </Link>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="border-amber-300 hover:bg-amber-100"
+                      onClick={() => handleFilterChange("delivered")}
+                    >
+                      View Delivered Orders
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Status Filter Tabs */}
         <div className="flex gap-2 flex-wrap mb-6">
@@ -162,70 +227,61 @@ function OrdersPage() {
                     ? "Try a different status filter"
                     : "Start shopping to place your first order"}
                 </p>
-                <Button asChild variant="outline" className="mt-4">
-                  <Link
-                    to="/products/all"
-                    search={{
-                      page: 1,
-                      limit: 20,
-                      sortBy: "createdAt",
-                      sortOrder: "desc",
-                    }}
-                  >
+                <Link
+                  to="/products/all"
+                  search={{
+                    page: 1,
+                    limit: 20,
+                    sortBy: "createdAt",
+                    sortOrder: "desc",
+                  }}
+                >
+                  <Button variant="outline" className="mt-4">
                     Browse Products
-                  </Link>
-                </Button>
+                  </Button>
+                </Link>
               </div>
             ) : (
               <div className="space-y-3">
-                {orders.map(
-                  (order: {
-                    id: string;
-                    orderNumber: string;
-                    status: string;
-                    total: string;
-                    createdAt: Date | string;
-                    items: unknown[];
-                  }) => (
-                    <Link
-                      key={order.id}
-                      to="/orders/$orderId"
-                      params={{ orderId: order.id }}
-                      className="block rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 p-4 transition-colors"
-                    >
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-3 flex-wrap">
-                            <span className="font-semibold text-foreground">
-                              {order.orderNumber}
-                            </span>
-                            <span
-                              className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}
-                            >
-                              {STATUS_LABELS[order.status] || order.status}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-3 mt-1.5 text-sm text-muted-foreground">
-                            <span className="flex items-center gap-1">
-                              <Clock className="h-3.5 w-3.5" />
-                              {formatDate(order.createdAt)}
-                            </span>
-                            <span>
-                              {order.items.length}{" "}
-                              {order.items.length === 1 ? "item" : "items"}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 ml-4">
+                {(orders as unknown as OrderListItem[]).map((order) => (
+                  <Link
+                    key={order.id}
+                    to="/orders/$orderId"
+                    params={{ orderId: order.id }}
+                    className="block rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 p-4 transition-colors"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-3 flex-wrap">
                           <span className="font-semibold text-foreground">
-                            ৳{parseFloat(order.total).toFixed(2)}
+                            {order.orderNumber}
                           </span>
-                          <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}
+                          >
+                            {STATUS_LABELS[order.status] || order.status}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 mt-1.5 text-sm text-muted-foreground">
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-3.5 w-3.5" />
+                            {formatDate(order.createdAt)}
+                          </span>
+                          <span>
+                            {order.items.length}{" "}
+                            {order.items.length === 1 ? "item" : "items"}
+                          </span>
                         </div>
                       </div>
-                    </Link>
-                  ),
-                )}
+                      <div className="flex items-center gap-2 ml-4">
+                        <span className="font-semibold text-foreground">
+                          ৳{parseFloat(order.total).toFixed(2)}
+                        </span>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                    </div>
+                  </Link>
+                ))}
               </div>
             )}
           </CardContent>

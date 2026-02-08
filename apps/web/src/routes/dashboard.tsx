@@ -7,6 +7,7 @@ import {
   Settings,
   Mail,
   Phone,
+  Star,
 } from "lucide-react";
 
 import { requireBuyer } from "@/lib/auth-guards";
@@ -89,6 +90,15 @@ function getBuyerProfileData(buyerProfile: unknown): {
   };
 }
 
+// Type for order items in dashboard
+interface DashboardOrder {
+  id: string;
+  orderNumber: string;
+  status: string;
+  total: string;
+  createdAt: Date | string;
+}
+
 function RouteComponent() {
   const { session } = Route.useRouteContext();
 
@@ -143,7 +153,7 @@ function RouteComponent() {
     <div className="container mx-auto p-6 max-w-3xl space-y-6">
       {/* Profile Hero Card */}
       <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-        <div className="h-20 bg-gradient-to-r from-primary/20 via-primary/10 to-primary/5" />
+        <div className="h-20 bg-linear-to-r from-primary/20 via-primary/10 to-primary/5" />
         <div className="px-6 pb-6 -mt-10">
           <div className="flex items-end justify-between">
             {/* Avatar */}
@@ -196,7 +206,7 @@ function RouteComponent() {
       </div>
 
       {/* Quick Links */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
         <Link
           to="/orders"
           className="rounded-xl border border-border bg-card p-5 shadow-sm hover:border-primary/50 hover:shadow-md transition-all flex flex-col gap-3"
@@ -222,6 +232,21 @@ function RouteComponent() {
           <div>
             <p className="font-semibold text-foreground">Wishlist</p>
             <p className="text-xs text-muted-foreground mt-0.5">Saved items</p>
+          </div>
+        </Link>
+
+        <Link
+          to="/reviews"
+          className="rounded-xl border border-border bg-card p-5 shadow-sm hover:border-amber-200 hover:shadow-md transition-all flex flex-col gap-3"
+        >
+          <div className="p-2.5 rounded-lg bg-amber-50 w-fit">
+            <Star className="h-5 w-5 text-amber-500 fill-amber-500" />
+          </div>
+          <div>
+            <p className="font-semibold text-foreground">My Reviews</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Your feedback
+            </p>
           </div>
         </Link>
 
@@ -270,57 +295,49 @@ function RouteComponent() {
                 <ShoppingBag className="h-6 w-6 text-muted-foreground" />
               </div>
               <p className="text-sm text-muted-foreground">No orders yet</p>
-              <Button asChild variant="outline" size="sm" className="mt-3">
-                <Link
-                  to="/products/all"
-                  search={{
-                    page: 1,
-                    limit: 20,
-                    sortBy: "createdAt",
-                    sortOrder: "desc",
-                  }}
-                >
+              <Link
+                to="/products/all"
+                search={{
+                  page: 1,
+                  limit: 20,
+                  sortBy: "createdAt",
+                  sortOrder: "desc",
+                }}
+              >
+                <Button variant="outline" size="sm" className="mt-3">
                   Start Shopping
-                </Link>
-              </Button>
+                </Button>
+              </Link>
             </div>
           ) : (
             <div className="space-y-1">
-              {recentOrders.map(
-                (order: {
-                  id: string;
-                  orderNumber: string;
-                  status: string;
-                  total: string;
-                  createdAt: Date | string;
-                }) => (
-                  <Link
-                    key={order.id}
-                    to="/orders/$orderId"
-                    params={{ orderId: order.id }}
-                    className="flex items-center justify-between p-3 rounded-lg hover:bg-muted transition-colors"
-                  >
-                    <div>
-                      <p className="text-sm font-semibold text-foreground">
-                        {order.orderNumber}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {formatDate(order.createdAt)}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}
-                      >
-                        {STATUS_LABELS[order.status] || order.status}
-                      </span>
-                      <span className="text-sm font-semibold text-foreground">
-                        ৳{parseFloat(order.total).toFixed(2)}
-                      </span>
-                    </div>
-                  </Link>
-                ),
-              )}
+              {(recentOrders as unknown as DashboardOrder[]).map((order) => (
+                <Link
+                  key={order.id}
+                  to="/orders/$orderId"
+                  params={{ orderId: order.id }}
+                  className="flex items-center justify-between p-3 rounded-lg hover:bg-muted transition-colors"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">
+                      {order.orderNumber}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatDate(order.createdAt)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}
+                    >
+                      {STATUS_LABELS[order.status] || order.status}
+                    </span>
+                    <span className="text-sm font-semibold text-foreground">
+                      ৳{parseFloat(order.total).toFixed(2)}
+                    </span>
+                  </div>
+                </Link>
+              ))}
             </div>
           )}
         </div>
