@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { authClient } from "@/lib/auth-client";
 import { getGuestCart, clearGuestCart } from "@/utils/guest-cart";
 import { client } from "@/utils/orpc";
 import {
@@ -14,40 +13,41 @@ import {
 
 export const Route = createFileRoute("/")({
   component: HomeComponent,
-  beforeLoad: async () => {
-    // Check if user is authenticated - wrap in try/catch to handle server being down
+  beforeLoad: async ({ context }) => {
+    // Session is already resolved by the root route's beforeLoad (SSR-safe)
+    const session = context.session;
+
     try {
-      const { data: session } = await authClient.getSession();
-
       if (session?.user) {
-        // Merge guest cart if exists
-        const guestCart = getGuestCart();
-        if (guestCart.length > 0) {
-          try {
-            await client.cart.mergeGuestCart({
-              guestCartItems: guestCart.map((item) => ({
-                productId: item.productId,
-                quantity: item.quantity,
-              })),
-            });
-            clearGuestCart();
-          } catch (error) {
-            console.error("Error merging guest cart:", error);
-            // Don't block redirect if cart merge fails
+        // Merge guest cart if exists (client-side only)
+        if (typeof window !== "undefined") {
+          const guestCart = getGuestCart();
+          if (guestCart.length > 0) {
+            try {
+              await client.cart.mergeGuestCart({
+                guestCartItems: guestCart.map((item) => ({
+                  productId: item.productId,
+                  quantity: item.quantity,
+                })),
+              });
+              clearGuestCart();
+            } catch (error) {
+              console.error("Error merging guest cart:", error);
+            }
           }
-        }
 
-        // Override localStorage pendingRole with DB role if user already has a role assigned
-        // This handles OAuth callback when user email already exists in DB with a role
-        const userRole = session.user.role;
-        if (userRole) {
-          const pendingRole = localStorage.getItem("pendingRole");
-          if (pendingRole && pendingRole !== userRole) {
-            localStorage.setItem("pendingRole", userRole);
+          // Override localStorage pendingRole with DB role if user already has a role assigned
+          const userRole = session.user.role;
+          if (userRole) {
+            const pendingRole = localStorage.getItem("pendingRole");
+            if (pendingRole && pendingRole !== userRole) {
+              localStorage.setItem("pendingRole", userRole);
+            }
           }
         }
 
         // Redirect based on role
+        const userRole = session.user.role;
         if (userRole === "vendor") {
           throw redirect({ to: "/vendor/dashboard" });
         } else if (userRole === "buyer") {
