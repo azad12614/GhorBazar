@@ -19,15 +19,18 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as AmiadminRouteImport } from './routes/amiadmin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductsIndexRouteImport } from './routes/products/index'
 import { Route as OrdersIndexRouteImport } from './routes/orders/index'
+import { Route as IamadminIndexRouteImport } from './routes/iamadmin/index'
 import { Route as VendorOnboardingRouteImport } from './routes/vendor/onboarding'
 import { Route as VendorDashboardRouteImport } from './routes/vendor/dashboard'
 import { Route as ProductsAllRouteImport } from './routes/products/all'
 import { Route as ProductsProductSlugRouteImport } from './routes/products/$productSlug'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders/$orderId'
 import { Route as OrderConfirmationOrderIdRouteImport } from './routes/order-confirmation.$orderId'
+import { Route as IamadminRequestsRouteImport } from './routes/iamadmin/requests'
 import { Route as VendorProductsIndexRouteImport } from './routes/vendor/products/index'
 import { Route as VendorOrdersIndexRouteImport } from './routes/vendor/orders/index'
 import { Route as VendorProductsAddRouteImport } from './routes/vendor/products/add'
@@ -84,6 +87,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AmiadminRoute = AmiadminRouteImport.update({
+  id: '/amiadmin',
+  path: '/amiadmin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -97,6 +105,11 @@ const ProductsIndexRoute = ProductsIndexRouteImport.update({
 const OrdersIndexRoute = OrdersIndexRouteImport.update({
   id: '/orders/',
   path: '/orders/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IamadminIndexRoute = IamadminIndexRouteImport.update({
+  id: '/iamadmin/',
+  path: '/iamadmin/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VendorOnboardingRoute = VendorOnboardingRouteImport.update({
@@ -130,6 +143,11 @@ const OrderConfirmationOrderIdRoute =
     path: '/order-confirmation/$orderId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const IamadminRequestsRoute = IamadminRequestsRouteImport.update({
+  id: '/iamadmin/requests',
+  path: '/iamadmin/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VendorProductsIndexRoute = VendorProductsIndexRouteImport.update({
   id: '/vendor/products/',
   path: '/vendor/products/',
@@ -159,6 +177,7 @@ const VendorProductsProductIdEditRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/amiadmin': typeof AmiadminRoute
   '/checkout': typeof CheckoutRoute
   '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
@@ -169,12 +188,14 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/wishlist': typeof WishlistRoute
+  '/iamadmin/requests': typeof IamadminRequestsRoute
   '/order-confirmation/$orderId': typeof OrderConfirmationOrderIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/products/$productSlug': typeof ProductsProductSlugRoute
   '/products/all': typeof ProductsAllRoute
   '/vendor/dashboard': typeof VendorDashboardRoute
   '/vendor/onboarding': typeof VendorOnboardingRoute
+  '/iamadmin/': typeof IamadminIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/products/': typeof ProductsIndexRoute
   '/vendor/orders/$orderId': typeof VendorOrdersOrderIdRoute
@@ -185,6 +206,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/amiadmin': typeof AmiadminRoute
   '/checkout': typeof CheckoutRoute
   '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
@@ -195,12 +217,14 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/wishlist': typeof WishlistRoute
+  '/iamadmin/requests': typeof IamadminRequestsRoute
   '/order-confirmation/$orderId': typeof OrderConfirmationOrderIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/products/$productSlug': typeof ProductsProductSlugRoute
   '/products/all': typeof ProductsAllRoute
   '/vendor/dashboard': typeof VendorDashboardRoute
   '/vendor/onboarding': typeof VendorOnboardingRoute
+  '/iamadmin': typeof IamadminIndexRoute
   '/orders': typeof OrdersIndexRoute
   '/products': typeof ProductsIndexRoute
   '/vendor/orders/$orderId': typeof VendorOrdersOrderIdRoute
@@ -212,6 +236,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/amiadmin': typeof AmiadminRoute
   '/checkout': typeof CheckoutRoute
   '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
@@ -222,12 +247,14 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/wishlist': typeof WishlistRoute
+  '/iamadmin/requests': typeof IamadminRequestsRoute
   '/order-confirmation/$orderId': typeof OrderConfirmationOrderIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/products/$productSlug': typeof ProductsProductSlugRoute
   '/products/all': typeof ProductsAllRoute
   '/vendor/dashboard': typeof VendorDashboardRoute
   '/vendor/onboarding': typeof VendorOnboardingRoute
+  '/iamadmin/': typeof IamadminIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/products/': typeof ProductsIndexRoute
   '/vendor/orders/$orderId': typeof VendorOrdersOrderIdRoute
@@ -240,6 +267,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/amiadmin'
     | '/checkout'
     | '/dashboard'
     | '/forgot-password'
@@ -250,12 +278,14 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-email'
     | '/wishlist'
+    | '/iamadmin/requests'
     | '/order-confirmation/$orderId'
     | '/orders/$orderId'
     | '/products/$productSlug'
     | '/products/all'
     | '/vendor/dashboard'
     | '/vendor/onboarding'
+    | '/iamadmin/'
     | '/orders/'
     | '/products/'
     | '/vendor/orders/$orderId'
@@ -266,6 +296,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/amiadmin'
     | '/checkout'
     | '/dashboard'
     | '/forgot-password'
@@ -276,12 +307,14 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-email'
     | '/wishlist'
+    | '/iamadmin/requests'
     | '/order-confirmation/$orderId'
     | '/orders/$orderId'
     | '/products/$productSlug'
     | '/products/all'
     | '/vendor/dashboard'
     | '/vendor/onboarding'
+    | '/iamadmin'
     | '/orders'
     | '/products'
     | '/vendor/orders/$orderId'
@@ -292,6 +325,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/amiadmin'
     | '/checkout'
     | '/dashboard'
     | '/forgot-password'
@@ -302,12 +336,14 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-email'
     | '/wishlist'
+    | '/iamadmin/requests'
     | '/order-confirmation/$orderId'
     | '/orders/$orderId'
     | '/products/$productSlug'
     | '/products/all'
     | '/vendor/dashboard'
     | '/vendor/onboarding'
+    | '/iamadmin/'
     | '/orders/'
     | '/products/'
     | '/vendor/orders/$orderId'
@@ -319,6 +355,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AmiadminRoute: typeof AmiadminRoute
   CheckoutRoute: typeof CheckoutRoute
   DashboardRoute: typeof DashboardRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
@@ -329,12 +366,14 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   WishlistRoute: typeof WishlistRoute
+  IamadminRequestsRoute: typeof IamadminRequestsRoute
   OrderConfirmationOrderIdRoute: typeof OrderConfirmationOrderIdRoute
   OrdersOrderIdRoute: typeof OrdersOrderIdRoute
   ProductsProductSlugRoute: typeof ProductsProductSlugRoute
   ProductsAllRoute: typeof ProductsAllRoute
   VendorDashboardRoute: typeof VendorDashboardRoute
   VendorOnboardingRoute: typeof VendorOnboardingRoute
+  IamadminIndexRoute: typeof IamadminIndexRoute
   OrdersIndexRoute: typeof OrdersIndexRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
   VendorOrdersOrderIdRoute: typeof VendorOrdersOrderIdRoute
@@ -416,6 +455,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/amiadmin': {
+      id: '/amiadmin'
+      path: '/amiadmin'
+      fullPath: '/amiadmin'
+      preLoaderRoute: typeof AmiadminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -435,6 +481,13 @@ declare module '@tanstack/react-router' {
       path: '/orders'
       fullPath: '/orders/'
       preLoaderRoute: typeof OrdersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/iamadmin/': {
+      id: '/iamadmin/'
+      path: '/iamadmin'
+      fullPath: '/iamadmin/'
+      preLoaderRoute: typeof IamadminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vendor/onboarding': {
@@ -479,6 +532,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrderConfirmationOrderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/iamadmin/requests': {
+      id: '/iamadmin/requests'
+      path: '/iamadmin/requests'
+      fullPath: '/iamadmin/requests'
+      preLoaderRoute: typeof IamadminRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vendor/products/': {
       id: '/vendor/products/'
       path: '/vendor/products'
@@ -519,6 +579,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AmiadminRoute: AmiadminRoute,
   CheckoutRoute: CheckoutRoute,
   DashboardRoute: DashboardRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
@@ -529,12 +590,14 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   WishlistRoute: WishlistRoute,
+  IamadminRequestsRoute: IamadminRequestsRoute,
   OrderConfirmationOrderIdRoute: OrderConfirmationOrderIdRoute,
   OrdersOrderIdRoute: OrdersOrderIdRoute,
   ProductsProductSlugRoute: ProductsProductSlugRoute,
   ProductsAllRoute: ProductsAllRoute,
   VendorDashboardRoute: VendorDashboardRoute,
   VendorOnboardingRoute: VendorOnboardingRoute,
+  IamadminIndexRoute: IamadminIndexRoute,
   OrdersIndexRoute: OrdersIndexRoute,
   ProductsIndexRoute: ProductsIndexRoute,
   VendorOrdersOrderIdRoute: VendorOrdersOrderIdRoute,

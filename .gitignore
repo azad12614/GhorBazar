@@ -48,7 +48,3 @@ coverage
 .cache
 tmp
 temp
-
-todo.md
-TODO.md
-SUPABASE_STORAGE_SETUP.md

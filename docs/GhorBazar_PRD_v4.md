@@ -221,7 +221,7 @@ PHASE 4: Advanced Features - 4 Epics
 | **Description**    | This epic establishes the authentication and authorization foundation for the entire platform. It encompasses buyer registration, login, and profile management, as well as vendor authentication and dashboard setup. The system implements role-based access control (Buyer, Vendor, Admin) and ensures secure session management. This is the critical first step that enables all other platform functionality—without user management, no other features can operate. The epic includes OAuth integration for social logins, password recovery flows, and the vendor onboarding process with document verification workflow. |
 | **Business Value** | Foundation for all platform interactions; enables user tracking, personalization, and security                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | **Dependencies**   | None (foundational epic)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| **Total Points**   | **21**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Total Points**   | **24** (updated from 21 with addition of US-1.5 Admin Authentication)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 #### User Stories
 
@@ -369,6 +369,109 @@ PHASE 4: Advanced Features - 4 Epics
 - ✅ Tips and help text throughout onboarding process
 - ✅ Supabase Storage bucket integration for secure document storage
 - ✅ Manual admin approval workflow (documents remain pending until admin approves)
+
+---
+
+**US-1.5: Admin Authentication & Management** `3 points` ⚠️ **NOT YET IMPLEMENTED**
+
+| Attribute | Details                                                             |
+| --------- | ------------------------------------------------------------------- |
+| As an     | Admin                                                               |
+| I want to | Manage admin access through request/approval workflow               |
+| So that   | Platform administration is secure and controlled by the first admin |
+
+**Acceptance Criteria:**
+
+- ⚠️ **First/Main Admin**: Hardcoded admin account for initial platform setup
+  - Email: `******`
+  - Password: `******`
+  - Created via database seed or migration
+- ⚠️ **Admin Request System**: Regular users can request to become admin via `/amiadmin` route
+- ⚠️ **Request Form**: User submits reason/justification for admin access request
+- ⚠️ **Request State Tracking**: Requests have status (pending, approved, rejected)
+- ⚠️ **Request Uniqueness**: Users cannot submit duplicate requests if they already have pending/approved/rejected request
+- ⚠️ **Admin Approval Workflow**: First admin reviews and approves/rejects requests from admin dashboard
+- ⚠️ **Unified Admin Dashboard**: All admins access the same dashboard at `/iamadmin` route (no role differentiation)
+- ⚠️ **Multiple Admin Support**: System supports multiple admin accounts after approval
+- ⚠️ **Admin Role Enforcement**: `requireAdmin()` auth guard protects all admin routes
+- ⚠️ **Admin Activity Logging**: All admin actions logged in `adminActivityLog` table (audit trail)
+- ⚠️ **Admin Role Badge**: Display admin role badge in UI for admin users
+- ⚠️ **No 2FA Required**: Since admins are approved by first admin, no OTP/2FA verification needed
+
+**Current Implementation:**
+
+- ✅ Admin role exists in `userRoleEnum` (`buyer`, `vendor`, `admin`)
+- ✅ User table has `role` field
+- ✅ `adminActivityLog` table exists in database schema
+- ❌ No first admin account in database
+- ❌ No `requireAdmin()` auth guard function
+- ❌ No admin request table or workflow
+- ❌ No admin request UI (`/amiadmin` route)
+- ❌ No admin dashboard route (`/iamadmin`)
+- ❌ No admin approval UI
+
+**Implementation Requirements:**
+
+**Database:**
+
+- ✅ `user.role` enum already supports "admin"
+- ✅ `adminActivityLog` table exists with action type enum
+- ⚠️ Add `admin_request` table for tracking admin access requests:
+  ```sql
+  CREATE TABLE admin_request (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES user(id) ON DELETE CASCADE UNIQUE,
+    reason TEXT NOT NULL,
+    status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+    reviewed_by UUID REFERENCES user(id),
+    reviewed_at TIMESTAMP,
+    rejection_reason TEXT,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+  );
+  ```
+- ⚠️ Create first admin account via seed/migration:
+  ```sql
+  INSERT INTO "user" (id, email, password, name, role, verified)
+  VALUES (
+    gen_random_uuid(),
+    'azad.jishan2003@gmail.com',
+    /* bcrypt hash of 'Iamadmin12614.' */,
+    'Main Admin',
+    'admin',
+    true
+  );
+  ```
+
+**Auth Guards** (`/apps/web/src/lib/auth-guards.ts`):
+
+- ⚠️ Create `requireAdmin()` guard function
+- ⚠️ Check user role is "admin"
+- ⚠️ Redirect non-admins to homepage
+
+**API Endpoints** (`/packages/api/src/routers/admin.ts`):
+
+- ⚠️ `admin.requestAdminAccess(reason)` - Create admin access request (authed users only)
+- ⚠️ `admin.getMyAdminRequest()` - Get current user's admin request status
+- ⚠️ `admin.getAllAdminRequests()` - List all pending/approved/rejected requests (admin-only)
+- ⚠️ `admin.approveAdminRequest(requestId)` - Approve request and promote user to admin (admin-only)
+- ⚠️ `admin.rejectAdminRequest(requestId, reason)` - Reject request with reason (admin-only)
+- ⚠️ `admin.getAdminList()` - List all admin users (admin-only)
+
+**Frontend Routes:**
+
+- ⚠️ `/amiadmin` - Admin request form page (for regular users to request admin access)
+- ⚠️ `/iamadmin` - Unified admin dashboard (protected route, same for all admins)
+- ⚠️ `/iamadmin/requests` - Admin request management page (approve/reject requests)
+- ⚠️ `/iamadmin/users` - User management page
+
+**Security Notes:**
+
+- No 2FA/OTP required (admins approved by first admin)
+- First admin credentials hardcoded for initial setup
+- Admin request uniqueness enforced via UNIQUE constraint on `user_id`
+- All admin actions logged with timestamp and admin ID
+- Admin role verified on every protected route via `requireAdmin()` guard
 
 ---
 
@@ -607,6 +710,8 @@ PHASE 4: Advanced Features - 4 Epics
 - ✅ Choose payment method (COD, digital wallets)
 - ✅ Review complete order summary before placement
 - ✅ Itemized breakdown: subtotal, delivery fee, taxes, total
+- ✅ **Shipping Logic**: Admin-controlled platform-wide shipping fees (currently: 100 BDT or free over 5000 BDT subtotal)
+- ⚠️ **Commission Tracking**: 5% platform commission calculated on product price only (excluding shipping) - Not yet implemented in order creation
 - ⚠️ Apply coupon/promo code - Skipped (Epic 11)
 - ✅ Place order with confirmation
 - ✅ Order confirmation page with order ID and summary
@@ -637,13 +742,13 @@ PHASE 4: Advanced Features - 4 Epics
 
 ### Epic 4: Payment Integration
 
-| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Description**    | This epic enables secure payment processing on the platform. The primary integration is with bKash, Bangladesh's leading mobile financial service, allowing digital payments. Cash on Delivery (COD) serves as a fallback and trust-building option for first-time buyers. The system generates professional invoices for all transactions and maintains complete payment records for accounting and dispute resolution. Payment status is tracked and synchronized with order status throughout the fulfillment process. |
-| **Business Value** | Revenue enablement; enables digital transactions and financial tracking                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| **Dependencies**   | Epic 3 (Shopping Cart & Checkout)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| **Total Points**   | **13**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| **Status**         | ⚠️ **PARTIALLY IMPLEMENTED** - Schema complete, COD functional, digital payments ready for gateway integration                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic enables secure payment processing on the platform. The primary integration is with bKash, Bangladesh's leading mobile financial service, allowing digital payments. Cash on Delivery (COD) serves as a fallback and trust-building option for first-time buyers. **Platform retains shipping fees** paid by buyers to cover logistics costs. **5% commission** is deducted from vendor earnings, calculated on product price only (excluding shipping). The system generates professional invoices for all transactions and maintains complete payment records for accounting and dispute resolution. Payment status is tracked and synchronized with order status throughout the fulfillment process. |
+| **Business Value** | Revenue enablement; enables digital transactions and financial tracking                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Dependencies**   | Epic 3 (Shopping Cart & Checkout)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Total Points**   | **13**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **Status**         | ⚠️ **PARTIALLY IMPLEMENTED** - Schema complete, COD functional, digital payments ready for gateway integration                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 #### User Stories
 
@@ -744,17 +849,25 @@ PHASE 4: Advanced Features - 4 Epics
 - ⚠️ Buyer information and delivery address
 - ⚠️ Invoice numbering system
 
+**Commission & Payout Notes for Epic 4:**
+
+- ⚠️ **Commission Tracking**: 5% platform commission not yet implemented in payment/order schema
+- ⚠️ **Shipping Fee Retention**: Platform retains shipping fees (currently hardcoded: 100 BDT or free)
+- ⚠️ **Vendor Payout Calculation**: Net payout = (Product Subtotal - 5% Commission). Shipping fee excluded from both vendor payout and commission calculation
+- ⚠️ **Database Schema Needed**: Add `commission` field to `order` and `orderItem` tables
+- ⚠️ **Admin Feature Needed**: Vendor payout management (see Epic 6, US-6.5)
+
 ---
 
 ### Epic 5: Order Management
 
-| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Description**    | This epic provides comprehensive order tracking and management capabilities for all user types. Buyers can view their order history, track status updates, and request cancellations. Vendors receive and process orders through their dashboard, updating status as orders move through fulfillment stages. The system maintains a complete audit trail of all order state changes. Cancellation and refund workflows handle the complex scenarios of returning products and processing refunds. Category management (admin function) is included here to support order organization and reporting. |
-| **Business Value** | Operational foundation; enables order fulfillment and customer satisfaction                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| **Dependencies**   | Epic 3 (Checkout), Epic 4 (Payment)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| **Total Points**   | **18**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| **Status**         | ✅ **COMPLETED** - Full order management with buyer/vendor UIs, cancel/refund flows, payment confirmation, and stock management                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic provides comprehensive order tracking and management capabilities for all user types. **Admin controls the entire order lifecycle** including payment confirmation and all delivery status updates. Buyers can view their order history with a **unified delivery status for the entire order**, track updates, and request cancellations. Vendors have **read-only access** to their orders to view details and prepare items for pickup/delivery. The system maintains a complete audit trail of all order state changes. Cancellation and refund workflows handle the complex scenarios of returning products and processing refunds. Category management (admin function) is included here to support order organization and reporting. |
+| **Business Value** | Operational foundation; enables order fulfillment and customer satisfaction                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **Dependencies**   | Epic 3 (Checkout), Epic 4 (Payment)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Total Points**   | **18**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Status**         | ✅ **COMPLETED** - Full order management with buyer/vendor UIs, cancel/refund flows, payment confirmation, and stock management                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 #### User Stories
 
@@ -826,25 +939,29 @@ PHASE 4: Advanced Features - 4 Epics
 
 ---
 
-**US-5.3: Vendor Order Management** `5 points` ✅ **COMPLETED**
+**US-5.3: Vendor Order View** `5 points` ⚠️ **NEEDS REFACTORING**
 
-| Attribute | Details                        |
-| --------- | ------------------------------ |
-| As a      | Vendor                         |
-| I want to | Manage incoming orders         |
-| So that   | I can fulfill them efficiently |
+| Attribute | Details                                 |
+| --------- | --------------------------------------- |
+| As a      | Vendor                                  |
+| I want to | View incoming orders and their status   |
+| So that   | I can prepare items for pickup/delivery |
 
 **Acceptance Criteria:**
 
 - ✅ View incoming orders with status grouping
 - ✅ Order list with comprehensive filters (11 status filters: All, Pending, Payment Pending, Processing, Ready to Ship, Shipped, In Transit, Delivered, Cancelled, Refund Requested, Refunded)
-- ✅ Update order status through workflow: Pending/Payment Pending → Processing → Ready to Ship → Shipped → Delivered
+- ❌ **READ-ONLY ACCESS** - Vendors cannot update order status (admin-controlled)
 - ✅ View complete order details with full timeline and tracking history
 - ✅ Customer contact information for delivery coordination (snapshot in order)
 - ✅ Order notes display for customer special instructions
-- ✅ Payment verification for online payments (bKash/Nagad with transaction ID confirmation)
-- ✅ Stock restoration on cancellation (handles both COD and digital payment methods correctly)
 - ⚠️ Print packing slip / shipping label - Deferred to Phase 2
+
+**Current Implementation Status:**
+
+- ⚠️ **NEEDS REFACTORING**: Current codebase allows vendors to update order statuses via `vendor.updateVendorOrderStatus()` API endpoint
+- ⚠️ **NEEDS REMOVAL**: Vendor status update buttons and payment confirmation buttons must be removed from vendor UI
+- ⚠️ **NEEDS MIGRATION**: All order status update logic must be moved to admin-only endpoints
 
 ---
 
@@ -912,7 +1029,7 @@ PHASE 4: Advanced Features - 4 Epics
 | **Description**    | This epic provides platform administrators with comprehensive tools to monitor, manage, and control all aspects of the marketplace. The dashboard offers real-time visibility into platform health metrics including user counts, order volumes, and revenue. Admins can manage users and vendors, approve or reject vendor applications, and handle disputes. Content management capabilities allow updating promotional banners and site settings. This is the command center for platform operations and ensures quality control across all vendors and transactions. |
 | **Business Value** | Operational control; enables platform governance and quality assurance                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **Dependencies**   | Epic 1 (User Management), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| **Total Points**   | **16**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Total Points**   | **21** (updated from 16 with addition of US-6.5)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | **Status**         | ⚠️ **NOT YET STARTED** - Admin role and dashboard not implemented                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 #### User Stories
@@ -929,10 +1046,10 @@ PHASE 4: Advanced Features - 4 Epics
 
 - ⚠️ Total registered users count (buyers and vendors separately)
 - ⚠️ Total orders with status breakdown
-- ⚠️ Revenue overview (daily, weekly, monthly)
-- ⚠️ Recent activity feed (new orders, registrations, issues)
-- ⚠️ Key performance indicators (KPIs) widgets
-- ⚠️ Date range selection for metrics
+- ⚠️ Revenue overview (total platform revenue)
+- ⚠️ Recent activity feed (new orders, new registrations only)
+- ❌ ~~Key performance indicators (KPIs) widgets~~ - Removed for MVP simplification
+- ❌ ~~Date range selection for metrics~~ - Removed for MVP simplification
 
 **Note:** Database schema supports admin role, but admin dashboard UI and routes not yet created.
 
@@ -970,11 +1087,13 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ⚠️ View all orders with comprehensive filters
+- ⚠️ View all orders with comprehensive filters (status, date, vendor, buyer)
 - ⚠️ Order detail view with complete history
-- ⚠️ Ability to update order status in exceptional cases
-- ⚠️ Dispute resolution tools
-- ⚠️ Order export for accounting
+- ⚠️ Ability to update order status (admin controls all status transitions)
+- ⚠️ Confirm COD payments (mark as verified)
+- ⚠️ Confirm digital payment verification (bKash/Nagad transaction IDs)
+- ❌ ~~Dispute resolution tools~~ - Removed for MVP simplification
+- ❌ ~~Order export for accounting~~ - Removed for MVP simplification
 
 ---
 
@@ -1000,6 +1119,69 @@ PHASE 4: Advanced Features - 4 Epics
 - ✅ Frontend displays homepage content dynamically
 - ⚠️ No admin interface to manage content
 - ⚠️ Content currently managed via database/seed scripts
+
+---
+
+**US-6.5: Vendor Payout Management** `5 points` ⚠️ **NOT YET IMPLEMENTED**
+
+| Attribute | Details                                        |
+| --------- | ---------------------------------------------- |
+| As an     | Admin                                          |
+| I want to | Manage vendor payouts and commission tracking  |
+| So that   | I can track earnings and pay vendors correctly |
+
+**Acceptance Criteria:**
+
+- ⚠️ View all vendors in payout dashboard
+- ⚠️ Display vendor sales summary for selected period (current month, custom date range)
+- ⚠️ Calculate total product sales (sum of all order item subtotals for vendor)
+- ⚠️ Calculate 5% platform commission on product sales only (excluding shipping)
+- ⚠️ Display net payout amount (Total Sales - 5% Commission)
+- ⚠️ Mark monthly payouts as "Paid" with payment confirmation
+- ⚠️ Payout history tracking (all past payouts with dates and amounts)
+- ⚠️ Vendor-specific payout detail view (breakdown by order)
+- ⚠️ Export vendor payout summary (CSV/PDF)
+- ⚠️ Filter vendors by payout status (Pending, Paid, All)
+
+**Implementation Requirements:**
+
+**Database Schema:**
+
+```sql
+CREATE TABLE vendor_payout (
+  id UUID PRIMARY KEY,
+  vendor_id UUID REFERENCES vendor_profile(id),
+  period_start DATE NOT NULL,
+  period_end DATE NOT NULL,
+  total_sales DECIMAL(12,2) NOT NULL,  -- Sum of product subtotals
+  commission_amount DECIMAL(12,2) NOT NULL,  -- 5% of total_sales
+  net_payout DECIMAL(12,2) NOT NULL,  -- total_sales - commission
+  status ENUM('pending', 'paid') DEFAULT 'pending',
+  paid_at TIMESTAMP,
+  paid_by UUID REFERENCES user(id),
+  payment_reference TEXT,  -- Bank transaction ID, check number, etc.
+  notes TEXT,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+**Business Logic:**
+
+- Shipping fees are **NOT** included in vendor payout (retained by platform)
+- Commission calculated as: `commission = total_product_sales * 0.05`
+- Net payout calculated as: `net_payout = total_product_sales - commission`
+- Only include completed/delivered orders in payout calculation
+- Exclude refunded orders from payout calculation
+
+**UI Components Needed:**
+
+- `/admin/payouts` - Main payout dashboard page
+- Vendor list with payout summary cards
+- Payout detail modal/page per vendor
+- Mark as Paid confirmation dialog with payment reference input
+- Payout history table with pagination
+- Date range selector for custom period payouts
 
 ---
 

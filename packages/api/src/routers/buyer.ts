@@ -272,9 +272,8 @@ export const buyerRouter = {
         const extractS3Path = (url: string): string | null => {
           try {
             // Match pattern: .../storage/v1/object/public/User_Profile/{path}
-            const match = url.match(
-              /\/storage\/v1\/object\/public\/User_Profile\/(.+)$/,
-            );
+            const regex = /\/storage\/v1\/object\/public\/User_Profile\/(.+)$/;
+            const match = regex.exec(url);
             return match?.[1] ?? null;
           } catch {
             return null;
@@ -302,7 +301,8 @@ export const buyerRouter = {
         else if (input.profilePicture.startsWith("data:")) {
           try {
             // Extract content type from data URI (e.g., "data:image/png;base64,...")
-            const matches = input.profilePicture.match(/^data:(.+?);base64,/);
+            const regex = /^data:(.+?);base64,/;
+            const matches = regex.exec(input.profilePicture);
             const contentType = matches?.[1] || "image/jpeg";
 
             // Validate image type

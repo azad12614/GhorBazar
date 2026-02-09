@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-misused-promises */
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Settings, LayoutDashboard, LogOut, Store } from "lucide-react";
+import { Settings, LayoutDashboard, LogOut, Store, Shield } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,7 +30,12 @@ export default function UserMenu({ session }: UserMenuProps) {
   const queryClient = useQueryClient();
 
   const isVendor = session.user.role === "vendor";
-  const dashboardLink = isVendor ? "/vendor/dashboard" : "/dashboard";
+  const isAdmin = session.user.role === "admin";
+  const dashboardLink = isAdmin
+    ? "/iamadmin"
+    : isVendor
+      ? "/vendor/dashboard"
+      : "/dashboard";
 
   // Get user initials for fallback
   const getInitials = (name: string) => {
@@ -80,12 +85,20 @@ export default function UserMenu({ session }: UserMenuProps) {
             className="cursor-pointer"
             onClick={() => void navigate({ to: dashboardLink })}
           >
-            {isVendor ? (
+            {isAdmin ? (
+              <Shield className="mr-3 h-4 w-4 text-muted-foreground" />
+            ) : isVendor ? (
               <Store className="mr-3 h-4 w-4 text-muted-foreground" />
             ) : (
               <LayoutDashboard className="mr-3 h-4 w-4 text-muted-foreground" />
             )}
-            <span>{isVendor ? "Vendor Dashboard" : "Dashboard"}</span>
+            <span>
+              {isAdmin
+                ? "Admin Dashboard"
+                : isVendor
+                  ? "Vendor Dashboard"
+                  : "Dashboard"}
+            </span>
           </DropdownMenuItem>
           <DropdownMenuItem
             className="cursor-pointer"

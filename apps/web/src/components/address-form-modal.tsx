@@ -129,7 +129,7 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
       newErrors.district = "District is required";
     }
 
-    if (formData.postalCode && formData.postalCode.trim()) {
+    if (formData.postalCode?.trim()) {
       if (!/^\d{4}$/.test(formData.postalCode.trim())) {
         newErrors.postalCode = "Postal code must be exactly 4 digits";
       }

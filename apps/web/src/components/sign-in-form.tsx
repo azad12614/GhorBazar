@@ -68,8 +68,13 @@ export default function SignInForm({
 
             // Role-based redirect
             const userRole = session?.user?.role;
-            const redirectTo =
-              userRole === "vendor" ? "/vendor/dashboard" : "/dashboard";
+            let redirectTo = "/dashboard"; // Default for buyers
+
+            if (userRole === "admin") {
+              redirectTo = "/iamadmin";
+            } else if (userRole === "vendor") {
+              redirectTo = "/vendor/dashboard";
+            }
 
             void navigate({ to: redirectTo });
             toast.success("Welcome back!");

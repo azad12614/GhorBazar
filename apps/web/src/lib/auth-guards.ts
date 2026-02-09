@@ -2,14 +2,8 @@ import { redirect } from "@tanstack/react-router";
 import { authClient } from "./auth-client";
 import { toast } from "sonner";
 
-interface SessionContext {
-  session?: {
-    user?: {
-      id: string;
-      role: string;
-    };
-  };
-}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SessionContext = Record<string, any>;
 
 /**
  * Resolve the session from the router context (populated by the root route's
@@ -85,6 +79,24 @@ export async function requireVendor({
   return session;
 }
 
+export async function requireAdmin({
+  context,
+}: { context?: SessionContext } = {}) {
+  const session = await requireAuth({ context });
+
+  if (!session.user) {
+    throw redirect({ to: "/login" });
+  }
+
+  const userRole = session.user.role;
+  if (userRole !== "admin") {
+    toast.error("You must be an admin to access this page");
+    throw redirect({ to: "/dashboard" });
+  }
+
+  return session;
+}
+
 export async function redirectIfAuthenticated({
   context,
 }: { context?: SessionContext } = {}) {
@@ -97,7 +109,7 @@ export async function redirectIfAuthenticated({
     if (userRole === "vendor") {
       throw redirect({ to: "/vendor/dashboard" });
     } else if (userRole === "admin") {
-      throw redirect({ to: "/" });
+      throw redirect({ to: "/iamadmin" });
     } else {
       throw redirect({ to: "/dashboard" });
     }

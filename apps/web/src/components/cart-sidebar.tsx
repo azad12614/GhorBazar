@@ -261,7 +261,9 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
               <Button
                 onClick={() => {
                   onClose();
-                  setTimeout(() => navigate({ to: "/" }), 100);
+                  void setTimeout(() => {
+                    void navigate({ to: "/" });
+                  }, 100);
                 }}
                 className="bg-[#1e5a96] hover:bg-[#1e5a96]/90 text-white"
               >
@@ -582,7 +584,9 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
               className="w-full border-[#1e5a96] text-[#1e5a96] hover:bg-[#1e5a96]/5"
               onClick={() => {
                 onClose();
-                setTimeout(() => navigate({ to: "/" }), 100);
+                void setTimeout(() => {
+                  void navigate({ to: "/" });
+                }, 100);
               }}
             >
               Continue Shopping

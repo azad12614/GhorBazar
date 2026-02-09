@@ -23,6 +23,13 @@ export const verificationStatusEnum = pgEnum("verification_status", [
   "suspended",
 ]);
 
+// Admin request status enum
+export const adminRequestStatusEnum = pgEnum("admin_request_status", [
+  "pending",
+  "approved",
+  "rejected",
+]);
+
 // Admin activity log table
 export const adminActivityLog = pgTable(
   "admin_activity_log",
@@ -101,8 +108,35 @@ export const platformSetting = pgTable(
   (table) => [index("platform_setting_key_idx").on(table.key)],
 ).enableRLS();
 
-// Relations
+// Admin request table (for users to request admin access)
+export const adminRequest = pgTable(
+  "admin_request",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" })
+      .unique(), // Each user can only have one request
+    reason: text("reason").notNull(),
+    status: adminRequestStatusEnum("status").default("pending").notNull(),
+    reviewedBy: text("reviewed_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: timestamp("reviewed_at"),
+    rejectionReason: text("rejection_reason"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("admin_request_userId_idx").on(table.userId),
+    index("admin_request_status_idx").on(table.status),
+  ],
+).enableRLS();
 
+// Relations
 export const adminActivityLogRelations = relations(
   adminActivityLog,
   ({ one }: any) => ({
@@ -136,6 +170,20 @@ export const platformSettingRelations = relations(
   ({ one }: any) => ({
     updater: one(user, {
       fields: [platformSetting.updatedBy],
+      references: [user.id],
+    }),
+  }),
+);
+
+export const adminRequestRelations = relations(
+  adminRequest,
+  ({ one }: any) => ({
+    user: one(user, {
+      fields: [adminRequest.userId],
+      references: [user.id],
+    }),
+    reviewer: one(user, {
+      fields: [adminRequest.reviewedBy],
       references: [user.id],
     }),
   }),
