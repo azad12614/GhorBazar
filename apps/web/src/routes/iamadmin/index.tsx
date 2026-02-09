@@ -1,8 +1,18 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Users, UserPlus, Shield, Activity, ChevronRight } from "lucide-react";
+import {
+  Users,
+  UserPlus,
+  Shield,
+  ShoppingCart,
+  DollarSign,
+  Package,
+  FileText,
+  TrendingUp,
+  Store,
+  Clock,
+} from "lucide-react";
 
-import { requireAdmin } from "@/lib/auth-guards";
 import { authClient } from "@/lib/auth-client";
 import { client } from "@/utils/orpc";
 import {
@@ -12,17 +22,14 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/iamadmin/")({
   component: RouteComponent,
-  beforeLoad: async ({ context }) => {
-    await requireAdmin({ context });
-  },
 });
 
 function RouteComponent() {
-  // Get current session
   const { data: sessionData } = useQuery({
     queryKey: ["session"],
     queryFn: async () => {
@@ -31,65 +38,170 @@ function RouteComponent() {
     },
   });
 
-  // Fetch admin list
-  const { data: admins, isLoading: adminsLoading } = useQuery({
-    queryKey: ["admins"],
-    queryFn: async () => {
-      const result = await client.admin.getAdminList();
-      return result;
-    },
+  const { data: metrics, isLoading: metricsLoading } = useQuery({
+    queryKey: ["admin-platform-metrics"],
+    queryFn: () => client.admin.getPlatformMetrics(),
   });
 
-  // Fetch pending admin requests count
-  const { data: pendingRequests, isLoading: requestsLoading } = useQuery({
+  const { data: recentActivity, isLoading: activityLoading } = useQuery({
+    queryKey: ["admin-recent-activity"],
+    queryFn: () => client.admin.getRecentActivity({ limit: 10 }),
+  });
+
+  const { data: pendingRequests } = useQuery({
     queryKey: ["admin-requests", "pending"],
-    queryFn: async () => {
-      const result = await client.admin.getAllAdminRequests({
-        status: "pending",
-      });
-      return result;
-    },
+    queryFn: () => client.admin.getAllAdminRequests({ status: "pending" }),
   });
 
   return (
-    <div className="container mx-auto py-10">
+    <div className="p-6 max-w-7xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-4xl font-bold mb-2">Admin Dashboard</h1>
-        <p className="text-gray-600">
+        <h1 className="text-3xl font-bold mb-1">Platform Overview</h1>
+        <p className="text-gray-500">
           Welcome back, {sessionData?.user?.name || "Admin"}
         </p>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        {/* Total Admins */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {/* Buyers */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Admins</CardTitle>
-            <Shield className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Buyers</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {adminsLoading ? (
+            {metricsLoading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <div className="text-2xl font-bold">{admins?.length || 0}</div>
+              <div className="text-2xl font-bold">
+                {metrics?.users.buyers || 0}
+              </div>
             )}
             <p className="text-xs text-muted-foreground mt-1">
-              Active admin users
+              Registered buyers
             </p>
           </CardContent>
         </Card>
 
-        {/* Pending Requests */}
+        {/* Vendors */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Vendors</CardTitle>
+            <Store className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {metricsLoading ? (
+              <Skeleton className="h-8 w-16" />
+            ) : (
+              <div className="text-2xl font-bold">
+                {metrics?.users.vendors || 0}
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground mt-1">
+              Registered vendors
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Total Orders */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
+            <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {metricsLoading ? (
+              <Skeleton className="h-8 w-16" />
+            ) : (
+              <div className="text-2xl font-bold">
+                {metrics?.orders.total || 0}
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground mt-1">
+              All time orders
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Revenue */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Revenue</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {metricsLoading ? (
+              <Skeleton className="h-8 w-16" />
+            ) : (
+              <div className="text-2xl font-bold">
+                ৳{Number(metrics?.revenue.total || 0).toLocaleString()}
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground mt-1">
+              From {metrics?.revenue.paidOrders || 0} paid orders
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Secondary Stats Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {/* Active Products */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Products</CardTitle>
+            <Package className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {metricsLoading ? (
+              <Skeleton className="h-8 w-16" />
+            ) : (
+              <div className="text-2xl font-bold">
+                {metrics?.products.active || 0}
+                <span className="text-sm font-normal text-gray-500 ml-1">
+                  / {metrics?.products.total || 0}
+                </span>
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground mt-1">
+              Active / Total products
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Pending Documents */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Pending Requests
+              Pending Verifications
+            </CardTitle>
+            <FileText className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {metricsLoading ? (
+              <Skeleton className="h-8 w-16" />
+            ) : (
+              <div className="text-2xl font-bold">
+                {metrics?.pendingDocuments || 0}
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground mt-1">
+              Vendor documents awaiting review
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Admin Requests */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Admin Requests
             </CardTitle>
             <UserPlus className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {requestsLoading ? (
+            {metricsLoading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
               <div className="text-2xl font-bold">
@@ -97,111 +209,140 @@ function RouteComponent() {
               </div>
             )}
             <p className="text-xs text-muted-foreground mt-1">
-              Awaiting review
+              Pending admin requests
             </p>
           </CardContent>
         </Card>
 
-        {/* Platform Activity */}
+        {/* Admins */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Platform Status
-            </CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Admins</CardTitle>
+            <Shield className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">Active</div>
+            {metricsLoading ? (
+              <Skeleton className="h-8 w-16" />
+            ) : (
+              <div className="text-2xl font-bold">
+                {metrics?.users.admins || 0}
+              </div>
+            )}
             <p className="text-xs text-muted-foreground mt-1">
-              All systems operational
+              Total admin users
             </p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Quick Actions */}
-      <Card className="mb-8">
-        <CardHeader>
-          <CardTitle>Quick Actions</CardTitle>
-          <CardDescription>
-            Manage admin requests and user permissions
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Manage Admin Requests */}
-          <Link to="/iamadmin/requests" className="block">
-            <div className="w-full flex items-center justify-between rounded-lg border border-input bg-background px-4 py-3 hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer">
-              <div className="flex items-center gap-2">
-                <UserPlus className="h-4 w-4" />
-                <span className="font-medium">Manage Admin Requests</span>
+      {/* Order Status Breakdown + Activity */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Order Status Breakdown */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4" />
+              Order Status Breakdown
+            </CardTitle>
+            <CardDescription>Current distribution of orders</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {metricsLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} className="h-8 w-full" />
+                ))}
               </div>
-              <div className="flex items-center gap-2">
-                {requestsLoading ? (
-                  <Skeleton className="h-5 w-8" />
-                ) : pendingRequests && pendingRequests.length > 0 ? (
-                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">
-                    {pendingRequests.length} pending
-                  </span>
-                ) : null}
-                <ChevronRight className="h-4 w-4" />
+            ) : (
+              <div className="space-y-3">
+                {Object.entries(metrics?.orders.byStatus || {}).map(
+                  ([status, count]) => (
+                    <div
+                      key={status}
+                      className="flex items-center justify-between py-1"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Badge
+                          variant={
+                            status === "delivered"
+                              ? "default"
+                              : status === "cancelled" || status === "failed"
+                                ? "destructive"
+                                : "secondary"
+                          }
+                          className="text-xs"
+                        >
+                          {status.replace(/_/g, " ")}
+                        </Badge>
+                      </div>
+                      <span className="font-semibold">{count as number}</span>
+                    </div>
+                  ),
+                )}
+                {Object.keys(metrics?.orders.byStatus || {}).length === 0 && (
+                  <p className="text-center text-gray-500 py-4">
+                    No orders yet
+                  </p>
+                )}
               </div>
-            </div>
-          </Link>
+            )}
+          </CardContent>
+        </Card>
 
-          {/* View All Admins */}
-          <div className="w-full flex items-center justify-between rounded-lg border border-input bg-background px-4 py-3 opacity-50 cursor-not-allowed">
-            <div className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              <span className="font-medium">View All Admins</span>
-            </div>
-            <ChevronRight className="h-4 w-4" />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Current Admins List */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Current Admins</CardTitle>
-          <CardDescription>List of all admin users</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {adminsLoading ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-16 w-full" />
-              ))}
-            </div>
-          ) : admins && admins.length > 0 ? (
-            <div className="space-y-3">
-              {admins.map(
-                (admin: {
-                  id: string;
-                  name: string | null;
-                  email: string;
-                  role: string;
-                  createdAt: Date;
-                }) => (
-                  <div
-                    key={admin.id}
-                    className="flex items-center justify-between rounded-lg border p-4"
-                  >
-                    <div>
-                      <div className="font-medium">{admin.name}</div>
-                      <div className="text-sm text-gray-500">{admin.email}</div>
+        {/* Recent Activity */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Clock className="h-4 w-4" />
+              Recent Activity
+            </CardTitle>
+            <CardDescription>Latest admin actions</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {activityLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} className="h-12 w-full" />
+                ))}
+              </div>
+            ) : recentActivity && recentActivity.length > 0 ? (
+              <div className="space-y-3 max-h-[400px] overflow-y-auto">
+                {recentActivity.map(
+                  (activity: {
+                    id: string;
+                    actionType: string;
+                    description?: string | null;
+                    admin?: { name: string } | null;
+                    createdAt: Date;
+                  }) => (
+                    <div
+                      key={activity.id}
+                      className="flex items-start gap-3 py-2 border-b last:border-0"
+                    >
+                      <div className="shrink-0 mt-0.5">
+                        <Badge variant="outline" className="text-[10px]">
+                          {activity.actionType.replace(/_/g, " ")}
+                        </Badge>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm text-gray-700 truncate">
+                          {activity.description}
+                        </p>
+                        <p className="text-xs text-gray-400">
+                          by {activity.admin?.name || "Unknown"} &middot;{" "}
+                          {new Date(activity.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
                     </div>
-                    <div className="text-xs text-gray-400">
-                      {new Date(admin.createdAt).toLocaleDateString()}
-                    </div>
-                  </div>
-                ),
-              )}
-            </div>
-          ) : (
-            <p className="text-center text-gray-500 py-8">No admins found</p>
-          )}
-        </CardContent>
-      </Card>
+                  ),
+                )}
+              </div>
+            ) : (
+              <p className="text-center text-gray-500 py-8">No activity yet</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

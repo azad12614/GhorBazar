@@ -5,7 +5,7 @@ import * as schema from "./schema";
 
 export const db = drizzle(env.DATABASE_URL, { schema });
 
-// Export commonly used drizzle-orm operators
+// Export commonly used drizzle-orm operators from the correct subpath
 export { eq, and, or, gt, gte, lt, lte, isNull, isNotNull } from "drizzle-orm";
 
 // Export vendor helper functions
@@ -40,3 +40,9 @@ export * from "./functions/notification";
 
 // Export review helper functions
 export * from "./functions/review";
+
+// Export admin helper functions
+export * from "./functions/admin";
+
+// Export payout helper functions
+export * from "./functions/payout";

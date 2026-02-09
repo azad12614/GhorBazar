@@ -1,7 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   Package,
@@ -66,18 +64,6 @@ function getStatusColor(status: string) {
   }
 }
 
-// Maps current order status → the single next actionable status and its button label
-const NEXT_ACTION: Record<string, { status: string; label: string }> = {
-  payment_pending: {
-    status: "processing",
-    label: "Confirm & Start Processing",
-  },
-  payment_confirmed: { status: "processing", label: "Start Processing" },
-  processing: { status: "ready_to_ship", label: "Mark Ready to Ship" },
-  ready_to_ship: { status: "shipped", label: "Mark as Shipped" },
-  shipped: { status: "delivered", label: "Mark as Delivered" },
-};
-
 function formatDate(date: Date | string) {
   return new Date(date).toLocaleDateString("en-US", {
     year: "numeric",
@@ -98,7 +84,6 @@ function formatDateTime(date: Date | string) {
 
 function VendorOrderDetailPage() {
   const { orderId } = Route.useParams();
-  const queryClient = useQueryClient();
 
   const {
     data: order,
@@ -108,89 +93,6 @@ function VendorOrderDetailPage() {
     queryKey: ["vendor", "order", orderId],
     queryFn: async () => {
       return await client.vendor.getVendorOrder({ orderId });
-    },
-  });
-
-  const statusMutation = useMutation({
-    mutationFn: async (nextStatus: string) => {
-      return await client.vendor.updateVendorOrderStatus({
-        orderId,
-        status: nextStatus as
-          | "processing"
-          | "ready_to_ship"
-          | "shipped"
-          | "delivered",
-      });
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: ["vendor", "order", orderId],
-      });
-      void queryClient.invalidateQueries({ queryKey: ["vendor", "orders"] });
-      toast.success("Order status updated");
-    },
-    onError: (err: Error) => {
-      toast.error(err.message || "Failed to update order status");
-    },
-  });
-
-  // ── Cancel order (vendor) ───────────────────────────
-  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
-  const [cancelReason, setCancelReason] = useState("");
-
-  const cancelMutation = useMutation({
-    mutationFn: async () => {
-      return await client.vendor.cancelVendorOrder({
-        orderId,
-        reason: cancelReason,
-      });
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: ["vendor", "order", orderId],
-      });
-      void queryClient.invalidateQueries({ queryKey: ["vendor", "orders"] });
-      toast.success("Order cancelled.");
-      setShowCancelConfirm(false);
-      setCancelReason("");
-    },
-    onError: (err: Error) => {
-      toast.error(err.message || "Failed to cancel order");
-    },
-  });
-
-  // ── Confirm online payment received ────────────────
-  const confirmPaymentMutation = useMutation({
-    mutationFn: async () => {
-      return await client.vendor.confirmVendorPayment({ orderId });
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: ["vendor", "order", orderId],
-      });
-      void queryClient.invalidateQueries({ queryKey: ["vendor", "orders"] });
-      void queryClient.invalidateQueries({ queryKey: ["vendor", "products"] });
-      toast.success("Payment confirmed. Order is now ready for processing.");
-    },
-    onError: (err: Error) => {
-      toast.error(err.message || "Failed to confirm payment");
-    },
-  });
-
-  // ── Confirm refund sent ─────────────────────────────
-  const confirmRefundMutation = useMutation({
-    mutationFn: async () => {
-      return await client.vendor.confirmRefund({ orderId });
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: ["vendor", "order", orderId],
-      });
-      void queryClient.invalidateQueries({ queryKey: ["vendor", "orders"] });
-      toast.success("Refund confirmed and recorded.");
-    },
-    onError: (err: Error) => {
-      toast.error(err.message || "Failed to confirm refund");
     },
   });
 
@@ -224,12 +126,6 @@ function VendorOrderDetailPage() {
   }
 
   const tracking = order.tracking || [];
-  const nextAction = NEXT_ACTION[order.status];
-
-  // Vendor may only cancel while payment has not yet been completed
-  const canCancel =
-    ["pending", "payment_pending"].includes(order.status) &&
-    order.payment?.status !== "completed";
 
   // Sum only this vendor's items for the subtotal shown in the sidebar
   const vendorSubtotal = order.items.reduce(
@@ -237,24 +133,6 @@ function VendorOrderDetailPage() {
       sum + parseFloat(item.subtotal),
     0,
   );
-
-  // Pending-refund amount (used when order.status === "refund_requested")
-  const orderTotal = parseFloat(order.total);
-  const orderDeliveryFee = parseFloat(order.deliveryFee);
-  const wasShipped = tracking.some((t: { status: string }) =>
-    ["shipped", "in_transit", "out_for_delivery", "delivered"].includes(
-      t.status,
-    ),
-  );
-  const cancelEntry = tracking.find(
-    (t: { status: string; notes: string | null }) => t.status === "cancelled",
-  );
-  const isVendorCancel =
-    cancelEntry?.notes?.includes("Cancelled by vendor") ?? false;
-  const pendingRefundAmount =
-    isVendorCancel || !wasShipped
-      ? orderTotal
-      : Math.max(0, orderTotal - 2 * orderDeliveryFee);
 
   return (
     <div className="min-h-screen bg-gradient-soft">
@@ -499,11 +377,11 @@ function VendorOrderDetailPage() {
             </Card>
           </div>
 
-          {/* Right column – Actions & summary */}
+          {/* Right column – Read-only summary */}
           <div className="lg:col-span-1">
             <Card className="sticky top-4">
               <CardHeader>
-                <CardTitle>Order Actions</CardTitle>
+                <CardTitle>Order Summary</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {/* Current status badge */}
@@ -520,224 +398,18 @@ function VendorOrderDetailPage() {
 
                 <Separator />
 
-                {/* ── Refund pending – vendor must confirm ── */}
-                {order.status === "refund_requested" && (
-                  <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg space-y-3">
-                    <p className="text-sm font-semibold text-orange-900">
-                      Refund Pending
-                    </p>
-                    <p className="text-xs text-orange-800">
-                      The buyer has cancelled or requested a refund. Please send
-                      the amount below to the buyer, then confirm here.
-                    </p>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-orange-700">Refund amount</span>
-                      <span className="font-semibold text-orange-900">
-                        ৳{pendingRefundAmount.toFixed(2)}
-                      </span>
-                    </div>
-                    <Button
-                      className="w-full"
-                      onClick={() => void confirmRefundMutation.mutateAsync()}
-                      disabled={confirmRefundMutation.isPending}
-                    >
-                      {confirmRefundMutation.isPending && (
-                        <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
-                      )}
-                      Confirm Refund Sent
-                    </Button>
-                  </div>
-                )}
-
-                {/* ── Payment verification (online payment) ── */}
-                {order.status === "pending" && !showCancelConfirm && (
-                  <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg space-y-3">
-                    <p className="text-sm font-semibold text-blue-900">
-                      Payment Verification
-                    </p>
-                    <p className="text-xs text-blue-800">
-                      Verify the transaction details below, then confirm payment
-                      has been received.
-                    </p>
-                    {order.payment?.transactionId && (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-blue-700">Transaction ID</span>
-                        <span className="font-mono font-semibold text-blue-900">
-                          {order.payment.transactionId}
-                        </span>
-                      </div>
-                    )}
-                    {order.payment?.payerPhone && (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-blue-700">Payer Phone</span>
-                        <span className="font-semibold text-blue-900">
-                          {order.payment.payerPhone}
-                        </span>
-                      </div>
-                    )}
-                    <div className="flex justify-between text-sm">
-                      <span className="text-blue-700">Amount</span>
-                      <span className="font-semibold text-blue-900">
-                        ৳{parseFloat(order.total).toFixed(2)}
-                      </span>
-                    </div>
-                    <Button
-                      className="w-full"
-                      onClick={() => void confirmPaymentMutation.mutateAsync()}
-                      disabled={confirmPaymentMutation.isPending}
-                    >
-                      {confirmPaymentMutation.isPending && (
-                        <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
-                      )}
-                      Confirm Payment Received
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full border-red-200 text-red-600 hover:bg-red-50"
-                      onClick={() => setShowCancelConfirm(true)}
-                    >
-                      Cancel Order
-                    </Button>
-                  </div>
-                )}
-
-                {/* Cancel confirmation for pending orders */}
-                {order.status === "pending" && showCancelConfirm && (
-                  <div className="p-3 bg-red-50 border border-red-200 rounded-lg space-y-3">
-                    <p className="text-sm font-semibold text-red-900">
-                      Cancel this order?
-                    </p>
-                    <p className="text-xs text-red-700">
-                      Payment has not been received yet, so no refund is needed.
-                      The order will simply be cancelled.
-                    </p>
-                    <textarea
-                      value={cancelReason}
-                      onChange={(e) => setCancelReason(e.target.value)}
-                      placeholder="Reason for cancellation…"
-                      className="w-full text-sm border border-red-300 rounded-md p-2 resize-none bg-white focus:outline-none focus:ring-2 focus:ring-red-400"
-                      rows={2}
-                    />
-                    <div className="flex gap-2">
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        className="flex-1"
-                        onClick={() => void cancelMutation.mutateAsync()}
-                        disabled={
-                          cancelMutation.isPending || !cancelReason.trim()
-                        }
-                      >
-                        {cancelMutation.isPending && (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
-                        )}
-                        Confirm Cancel
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setShowCancelConfirm(false);
-                          setCancelReason("");
-                        }}
-                      >
-                        Back
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                {/* ── Normal order flow ── */}
-                {order.status !== "refund_requested" &&
-                  order.status !== "pending" && (
-                    <>
-                      {/* Continue order – advance status */}
-                      {nextAction && !showCancelConfirm && (
-                        <Button
-                          className="w-full"
-                          onClick={() =>
-                            void statusMutation.mutateAsync(nextAction.status)
-                          }
-                          disabled={statusMutation.isPending}
-                        >
-                          {statusMutation.isPending && (
-                            <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
-                          )}
-                          {nextAction.label}
-                        </Button>
-                      )}
-
-                      {/* Cancel – only while payment is not yet done */}
-                      {canCancel && !showCancelConfirm && (
-                        <Button
-                          variant="outline"
-                          className="w-full border-red-200 text-red-600 hover:bg-red-50"
-                          onClick={() => setShowCancelConfirm(true)}
-                        >
-                          Cancel Order
-                        </Button>
-                      )}
-
-                      {/* Cancel confirmation */}
-                      {showCancelConfirm && (
-                        <div className="p-3 bg-red-50 border border-red-200 rounded-lg space-y-3">
-                          <p className="text-sm font-semibold text-red-900">
-                            Cancel this order?
-                          </p>
-                          <p className="text-xs text-red-700">
-                            Payment has not been received yet, so no refund is
-                            needed. The order will simply be cancelled.
-                          </p>
-                          <textarea
-                            value={cancelReason}
-                            onChange={(e) => setCancelReason(e.target.value)}
-                            placeholder="Reason for cancellation…"
-                            className="w-full text-sm border border-red-300 rounded-md p-2 resize-none bg-white focus:outline-none focus:ring-2 focus:ring-red-400"
-                            rows={2}
-                          />
-                          <div className="flex gap-2">
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              className="flex-1"
-                              onClick={() => void cancelMutation.mutateAsync()}
-                              disabled={
-                                cancelMutation.isPending || !cancelReason.trim()
-                              }
-                            >
-                              {cancelMutation.isPending && (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
-                              )}
-                              Confirm Cancel
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setShowCancelConfirm(false);
-                                setCancelReason("");
-                              }}
-                            >
-                              Back
-                            </Button>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Terminal – no actions left */}
-                      {!nextAction && !canCancel && (
-                        <p className="text-sm text-muted-foreground text-center">
-                          {order.status === "delivered"
-                            ? "This order has been delivered."
-                            : order.status === "cancelled"
-                              ? "This order was cancelled."
-                              : order.status === "refunded"
-                                ? "This order has been refunded."
-                                : "No further actions available."}
-                        </p>
-                      )}
-                    </>
-                  )}
+                {/* Status message */}
+                <p className="text-sm text-muted-foreground text-center">
+                  {order.status === "delivered"
+                    ? "This order has been delivered."
+                    : order.status === "cancelled"
+                      ? "This order was cancelled."
+                      : order.status === "refunded"
+                        ? "This order has been refunded."
+                        : order.status === "refund_requested"
+                          ? "A refund has been requested. Admin will process it."
+                          : "Order status is managed by admin."}
+                </p>
 
                 <Separator />
 

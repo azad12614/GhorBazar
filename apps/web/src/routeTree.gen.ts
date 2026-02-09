@@ -20,6 +20,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as AmiadminRouteImport } from './routes/amiadmin'
+import { Route as IamadminRouteRouteImport } from './routes/iamadmin/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductsIndexRouteImport } from './routes/products/index'
 import { Route as OrdersIndexRouteImport } from './routes/orders/index'
@@ -30,11 +31,19 @@ import { Route as ProductsAllRouteImport } from './routes/products/all'
 import { Route as ProductsProductSlugRouteImport } from './routes/products/$productSlug'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders/$orderId'
 import { Route as OrderConfirmationOrderIdRouteImport } from './routes/order-confirmation.$orderId'
+import { Route as IamadminVendorsRouteImport } from './routes/iamadmin/vendors'
+import { Route as IamadminUsersRouteImport } from './routes/iamadmin/users'
+import { Route as IamadminSettingsRouteImport } from './routes/iamadmin/settings'
 import { Route as IamadminRequestsRouteImport } from './routes/iamadmin/requests'
+import { Route as IamadminPayoutsRouteImport } from './routes/iamadmin/payouts'
+import { Route as IamadminOrdersRouteImport } from './routes/iamadmin/orders'
+import { Route as IamadminCategoriesRouteImport } from './routes/iamadmin/categories'
+import { Route as IamadminBannersRouteImport } from './routes/iamadmin/banners'
 import { Route as VendorProductsIndexRouteImport } from './routes/vendor/products/index'
 import { Route as VendorOrdersIndexRouteImport } from './routes/vendor/orders/index'
 import { Route as VendorProductsAddRouteImport } from './routes/vendor/products/add'
 import { Route as VendorOrdersOrderIdRouteImport } from './routes/vendor/orders/$orderId'
+import { Route as IamadminOrdersOrderIdRouteImport } from './routes/iamadmin/orders.$orderId'
 import { Route as VendorProductsProductIdEditRouteImport } from './routes/vendor/products/$productId/edit'
 
 const WishlistRoute = WishlistRouteImport.update({
@@ -92,6 +101,11 @@ const AmiadminRoute = AmiadminRouteImport.update({
   path: '/amiadmin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IamadminRouteRoute = IamadminRouteRouteImport.update({
+  id: '/iamadmin',
+  path: '/iamadmin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -108,9 +122,9 @@ const OrdersIndexRoute = OrdersIndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const IamadminIndexRoute = IamadminIndexRouteImport.update({
-  id: '/iamadmin/',
-  path: '/iamadmin/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => IamadminRouteRoute,
 } as any)
 const VendorOnboardingRoute = VendorOnboardingRouteImport.update({
   id: '/vendor/onboarding',
@@ -143,10 +157,45 @@ const OrderConfirmationOrderIdRoute =
     path: '/order-confirmation/$orderId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const IamadminVendorsRoute = IamadminVendorsRouteImport.update({
+  id: '/vendors',
+  path: '/vendors',
+  getParentRoute: () => IamadminRouteRoute,
+} as any)
+const IamadminUsersRoute = IamadminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => IamadminRouteRoute,
+} as any)
+const IamadminSettingsRoute = IamadminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => IamadminRouteRoute,
+} as any)
 const IamadminRequestsRoute = IamadminRequestsRouteImport.update({
-  id: '/iamadmin/requests',
-  path: '/iamadmin/requests',
-  getParentRoute: () => rootRouteImport,
+  id: '/requests',
+  path: '/requests',
+  getParentRoute: () => IamadminRouteRoute,
+} as any)
+const IamadminPayoutsRoute = IamadminPayoutsRouteImport.update({
+  id: '/payouts',
+  path: '/payouts',
+  getParentRoute: () => IamadminRouteRoute,
+} as any)
+const IamadminOrdersRoute = IamadminOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => IamadminRouteRoute,
+} as any)
+const IamadminCategoriesRoute = IamadminCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => IamadminRouteRoute,
+} as any)
+const IamadminBannersRoute = IamadminBannersRouteImport.update({
+  id: '/banners',
+  path: '/banners',
+  getParentRoute: () => IamadminRouteRoute,
 } as any)
 const VendorProductsIndexRoute = VendorProductsIndexRouteImport.update({
   id: '/vendor/products/',
@@ -168,6 +217,11 @@ const VendorOrdersOrderIdRoute = VendorOrdersOrderIdRouteImport.update({
   path: '/vendor/orders/$orderId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IamadminOrdersOrderIdRoute = IamadminOrdersOrderIdRouteImport.update({
+  id: '/$orderId',
+  path: '/$orderId',
+  getParentRoute: () => IamadminOrdersRoute,
+} as any)
 const VendorProductsProductIdEditRoute =
   VendorProductsProductIdEditRouteImport.update({
     id: '/vendor/products/$productId/edit',
@@ -177,6 +231,7 @@ const VendorProductsProductIdEditRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/iamadmin': typeof IamadminRouteRouteWithChildren
   '/amiadmin': typeof AmiadminRoute
   '/checkout': typeof CheckoutRoute
   '/dashboard': typeof DashboardRoute
@@ -188,7 +243,14 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/wishlist': typeof WishlistRoute
+  '/iamadmin/banners': typeof IamadminBannersRoute
+  '/iamadmin/categories': typeof IamadminCategoriesRoute
+  '/iamadmin/orders': typeof IamadminOrdersRouteWithChildren
+  '/iamadmin/payouts': typeof IamadminPayoutsRoute
   '/iamadmin/requests': typeof IamadminRequestsRoute
+  '/iamadmin/settings': typeof IamadminSettingsRoute
+  '/iamadmin/users': typeof IamadminUsersRoute
+  '/iamadmin/vendors': typeof IamadminVendorsRoute
   '/order-confirmation/$orderId': typeof OrderConfirmationOrderIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/products/$productSlug': typeof ProductsProductSlugRoute
@@ -198,6 +260,7 @@ export interface FileRoutesByFullPath {
   '/iamadmin/': typeof IamadminIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/products/': typeof ProductsIndexRoute
+  '/iamadmin/orders/$orderId': typeof IamadminOrdersOrderIdRoute
   '/vendor/orders/$orderId': typeof VendorOrdersOrderIdRoute
   '/vendor/products/add': typeof VendorProductsAddRoute
   '/vendor/orders/': typeof VendorOrdersIndexRoute
@@ -217,7 +280,14 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/wishlist': typeof WishlistRoute
+  '/iamadmin/banners': typeof IamadminBannersRoute
+  '/iamadmin/categories': typeof IamadminCategoriesRoute
+  '/iamadmin/orders': typeof IamadminOrdersRouteWithChildren
+  '/iamadmin/payouts': typeof IamadminPayoutsRoute
   '/iamadmin/requests': typeof IamadminRequestsRoute
+  '/iamadmin/settings': typeof IamadminSettingsRoute
+  '/iamadmin/users': typeof IamadminUsersRoute
+  '/iamadmin/vendors': typeof IamadminVendorsRoute
   '/order-confirmation/$orderId': typeof OrderConfirmationOrderIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/products/$productSlug': typeof ProductsProductSlugRoute
@@ -227,6 +297,7 @@ export interface FileRoutesByTo {
   '/iamadmin': typeof IamadminIndexRoute
   '/orders': typeof OrdersIndexRoute
   '/products': typeof ProductsIndexRoute
+  '/iamadmin/orders/$orderId': typeof IamadminOrdersOrderIdRoute
   '/vendor/orders/$orderId': typeof VendorOrdersOrderIdRoute
   '/vendor/products/add': typeof VendorProductsAddRoute
   '/vendor/orders': typeof VendorOrdersIndexRoute
@@ -236,6 +307,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/iamadmin': typeof IamadminRouteRouteWithChildren
   '/amiadmin': typeof AmiadminRoute
   '/checkout': typeof CheckoutRoute
   '/dashboard': typeof DashboardRoute
@@ -247,7 +319,14 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/wishlist': typeof WishlistRoute
+  '/iamadmin/banners': typeof IamadminBannersRoute
+  '/iamadmin/categories': typeof IamadminCategoriesRoute
+  '/iamadmin/orders': typeof IamadminOrdersRouteWithChildren
+  '/iamadmin/payouts': typeof IamadminPayoutsRoute
   '/iamadmin/requests': typeof IamadminRequestsRoute
+  '/iamadmin/settings': typeof IamadminSettingsRoute
+  '/iamadmin/users': typeof IamadminUsersRoute
+  '/iamadmin/vendors': typeof IamadminVendorsRoute
   '/order-confirmation/$orderId': typeof OrderConfirmationOrderIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/products/$productSlug': typeof ProductsProductSlugRoute
@@ -257,6 +336,7 @@ export interface FileRoutesById {
   '/iamadmin/': typeof IamadminIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/products/': typeof ProductsIndexRoute
+  '/iamadmin/orders/$orderId': typeof IamadminOrdersOrderIdRoute
   '/vendor/orders/$orderId': typeof VendorOrdersOrderIdRoute
   '/vendor/products/add': typeof VendorProductsAddRoute
   '/vendor/orders/': typeof VendorOrdersIndexRoute
@@ -267,6 +347,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/iamadmin'
     | '/amiadmin'
     | '/checkout'
     | '/dashboard'
@@ -278,7 +359,14 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-email'
     | '/wishlist'
+    | '/iamadmin/banners'
+    | '/iamadmin/categories'
+    | '/iamadmin/orders'
+    | '/iamadmin/payouts'
     | '/iamadmin/requests'
+    | '/iamadmin/settings'
+    | '/iamadmin/users'
+    | '/iamadmin/vendors'
     | '/order-confirmation/$orderId'
     | '/orders/$orderId'
     | '/products/$productSlug'
@@ -288,6 +376,7 @@ export interface FileRouteTypes {
     | '/iamadmin/'
     | '/orders/'
     | '/products/'
+    | '/iamadmin/orders/$orderId'
     | '/vendor/orders/$orderId'
     | '/vendor/products/add'
     | '/vendor/orders/'
@@ -307,7 +396,14 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-email'
     | '/wishlist'
+    | '/iamadmin/banners'
+    | '/iamadmin/categories'
+    | '/iamadmin/orders'
+    | '/iamadmin/payouts'
     | '/iamadmin/requests'
+    | '/iamadmin/settings'
+    | '/iamadmin/users'
+    | '/iamadmin/vendors'
     | '/order-confirmation/$orderId'
     | '/orders/$orderId'
     | '/products/$productSlug'
@@ -317,6 +413,7 @@ export interface FileRouteTypes {
     | '/iamadmin'
     | '/orders'
     | '/products'
+    | '/iamadmin/orders/$orderId'
     | '/vendor/orders/$orderId'
     | '/vendor/products/add'
     | '/vendor/orders'
@@ -325,6 +422,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/iamadmin'
     | '/amiadmin'
     | '/checkout'
     | '/dashboard'
@@ -336,7 +434,14 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-email'
     | '/wishlist'
+    | '/iamadmin/banners'
+    | '/iamadmin/categories'
+    | '/iamadmin/orders'
+    | '/iamadmin/payouts'
     | '/iamadmin/requests'
+    | '/iamadmin/settings'
+    | '/iamadmin/users'
+    | '/iamadmin/vendors'
     | '/order-confirmation/$orderId'
     | '/orders/$orderId'
     | '/products/$productSlug'
@@ -346,6 +451,7 @@ export interface FileRouteTypes {
     | '/iamadmin/'
     | '/orders/'
     | '/products/'
+    | '/iamadmin/orders/$orderId'
     | '/vendor/orders/$orderId'
     | '/vendor/products/add'
     | '/vendor/orders/'
@@ -355,6 +461,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  IamadminRouteRoute: typeof IamadminRouteRouteWithChildren
   AmiadminRoute: typeof AmiadminRoute
   CheckoutRoute: typeof CheckoutRoute
   DashboardRoute: typeof DashboardRoute
@@ -366,14 +473,12 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   WishlistRoute: typeof WishlistRoute
-  IamadminRequestsRoute: typeof IamadminRequestsRoute
   OrderConfirmationOrderIdRoute: typeof OrderConfirmationOrderIdRoute
   OrdersOrderIdRoute: typeof OrdersOrderIdRoute
   ProductsProductSlugRoute: typeof ProductsProductSlugRoute
   ProductsAllRoute: typeof ProductsAllRoute
   VendorDashboardRoute: typeof VendorDashboardRoute
   VendorOnboardingRoute: typeof VendorOnboardingRoute
-  IamadminIndexRoute: typeof IamadminIndexRoute
   OrdersIndexRoute: typeof OrdersIndexRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
   VendorOrdersOrderIdRoute: typeof VendorOrdersOrderIdRoute
@@ -462,6 +567,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AmiadminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/iamadmin': {
+      id: '/iamadmin'
+      path: '/iamadmin'
+      fullPath: '/iamadmin'
+      preLoaderRoute: typeof IamadminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -485,10 +597,10 @@ declare module '@tanstack/react-router' {
     }
     '/iamadmin/': {
       id: '/iamadmin/'
-      path: '/iamadmin'
+      path: '/'
       fullPath: '/iamadmin/'
       preLoaderRoute: typeof IamadminIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof IamadminRouteRoute
     }
     '/vendor/onboarding': {
       id: '/vendor/onboarding'
@@ -532,12 +644,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrderConfirmationOrderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/iamadmin/vendors': {
+      id: '/iamadmin/vendors'
+      path: '/vendors'
+      fullPath: '/iamadmin/vendors'
+      preLoaderRoute: typeof IamadminVendorsRouteImport
+      parentRoute: typeof IamadminRouteRoute
+    }
+    '/iamadmin/users': {
+      id: '/iamadmin/users'
+      path: '/users'
+      fullPath: '/iamadmin/users'
+      preLoaderRoute: typeof IamadminUsersRouteImport
+      parentRoute: typeof IamadminRouteRoute
+    }
+    '/iamadmin/settings': {
+      id: '/iamadmin/settings'
+      path: '/settings'
+      fullPath: '/iamadmin/settings'
+      preLoaderRoute: typeof IamadminSettingsRouteImport
+      parentRoute: typeof IamadminRouteRoute
+    }
     '/iamadmin/requests': {
       id: '/iamadmin/requests'
-      path: '/iamadmin/requests'
+      path: '/requests'
       fullPath: '/iamadmin/requests'
       preLoaderRoute: typeof IamadminRequestsRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof IamadminRouteRoute
+    }
+    '/iamadmin/payouts': {
+      id: '/iamadmin/payouts'
+      path: '/payouts'
+      fullPath: '/iamadmin/payouts'
+      preLoaderRoute: typeof IamadminPayoutsRouteImport
+      parentRoute: typeof IamadminRouteRoute
+    }
+    '/iamadmin/orders': {
+      id: '/iamadmin/orders'
+      path: '/orders'
+      fullPath: '/iamadmin/orders'
+      preLoaderRoute: typeof IamadminOrdersRouteImport
+      parentRoute: typeof IamadminRouteRoute
+    }
+    '/iamadmin/categories': {
+      id: '/iamadmin/categories'
+      path: '/categories'
+      fullPath: '/iamadmin/categories'
+      preLoaderRoute: typeof IamadminCategoriesRouteImport
+      parentRoute: typeof IamadminRouteRoute
+    }
+    '/iamadmin/banners': {
+      id: '/iamadmin/banners'
+      path: '/banners'
+      fullPath: '/iamadmin/banners'
+      preLoaderRoute: typeof IamadminBannersRouteImport
+      parentRoute: typeof IamadminRouteRoute
     }
     '/vendor/products/': {
       id: '/vendor/products/'
@@ -567,6 +728,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VendorOrdersOrderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/iamadmin/orders/$orderId': {
+      id: '/iamadmin/orders/$orderId'
+      path: '/$orderId'
+      fullPath: '/iamadmin/orders/$orderId'
+      preLoaderRoute: typeof IamadminOrdersOrderIdRouteImport
+      parentRoute: typeof IamadminOrdersRoute
+    }
     '/vendor/products/$productId/edit': {
       id: '/vendor/products/$productId/edit'
       path: '/vendor/products/$productId/edit'
@@ -577,8 +745,49 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface IamadminOrdersRouteChildren {
+  IamadminOrdersOrderIdRoute: typeof IamadminOrdersOrderIdRoute
+}
+
+const IamadminOrdersRouteChildren: IamadminOrdersRouteChildren = {
+  IamadminOrdersOrderIdRoute: IamadminOrdersOrderIdRoute,
+}
+
+const IamadminOrdersRouteWithChildren = IamadminOrdersRoute._addFileChildren(
+  IamadminOrdersRouteChildren,
+)
+
+interface IamadminRouteRouteChildren {
+  IamadminBannersRoute: typeof IamadminBannersRoute
+  IamadminCategoriesRoute: typeof IamadminCategoriesRoute
+  IamadminOrdersRoute: typeof IamadminOrdersRouteWithChildren
+  IamadminPayoutsRoute: typeof IamadminPayoutsRoute
+  IamadminRequestsRoute: typeof IamadminRequestsRoute
+  IamadminSettingsRoute: typeof IamadminSettingsRoute
+  IamadminUsersRoute: typeof IamadminUsersRoute
+  IamadminVendorsRoute: typeof IamadminVendorsRoute
+  IamadminIndexRoute: typeof IamadminIndexRoute
+}
+
+const IamadminRouteRouteChildren: IamadminRouteRouteChildren = {
+  IamadminBannersRoute: IamadminBannersRoute,
+  IamadminCategoriesRoute: IamadminCategoriesRoute,
+  IamadminOrdersRoute: IamadminOrdersRouteWithChildren,
+  IamadminPayoutsRoute: IamadminPayoutsRoute,
+  IamadminRequestsRoute: IamadminRequestsRoute,
+  IamadminSettingsRoute: IamadminSettingsRoute,
+  IamadminUsersRoute: IamadminUsersRoute,
+  IamadminVendorsRoute: IamadminVendorsRoute,
+  IamadminIndexRoute: IamadminIndexRoute,
+}
+
+const IamadminRouteRouteWithChildren = IamadminRouteRoute._addFileChildren(
+  IamadminRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  IamadminRouteRoute: IamadminRouteRouteWithChildren,
   AmiadminRoute: AmiadminRoute,
   CheckoutRoute: CheckoutRoute,
   DashboardRoute: DashboardRoute,
@@ -590,14 +799,12 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   WishlistRoute: WishlistRoute,
-  IamadminRequestsRoute: IamadminRequestsRoute,
   OrderConfirmationOrderIdRoute: OrderConfirmationOrderIdRoute,
   OrdersOrderIdRoute: OrdersOrderIdRoute,
   ProductsProductSlugRoute: ProductsProductSlugRoute,
   ProductsAllRoute: ProductsAllRoute,
   VendorDashboardRoute: VendorDashboardRoute,
   VendorOnboardingRoute: VendorOnboardingRoute,
-  IamadminIndexRoute: IamadminIndexRoute,
   OrdersIndexRoute: OrdersIndexRoute,
   ProductsIndexRoute: ProductsIndexRoute,
   VendorOrdersOrderIdRoute: VendorOrdersOrderIdRoute,

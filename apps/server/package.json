@@ -14,6 +14,7 @@
     "@GhorBazar/auth": "workspace:*",
     "@GhorBazar/db": "workspace:*",
     "@GhorBazar/env": "workspace:*",
+    "drizzle-orm": "^0.45.1",
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@orpc/zod": "catalog:",

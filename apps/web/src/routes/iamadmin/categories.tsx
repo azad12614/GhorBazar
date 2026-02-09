@@ -1,0 +1,589 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  ChevronDown,
+  ChevronRight,
+  FolderTree,
+} from "lucide-react";
+import { toast } from "sonner";
+
+import { client } from "@/utils/orpc";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+export const Route = createFileRoute("/iamadmin/categories")({
+  component: CategoriesPage,
+});
+
+function slugify(text: string) {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function CategoriesPage() {
+  const queryClient = useQueryClient();
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
+    new Set(),
+  );
+  const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
+  const [subcategoryDialogOpen, setSubcategoryDialogOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<{
+    id: string;
+    name: string;
+    slug: string;
+    description?: string | null;
+    displayOrder: number;
+  } | null>(null);
+  const [editingSubcategory, setEditingSubcategory] = useState<{
+    id: string;
+    name: string;
+    slug: string;
+    description?: string | null;
+    displayOrder: number;
+  } | null>(null);
+  const [parentCategoryId, setParentCategoryId] = useState<string>("");
+
+  // Form state
+  const [name, setName] = useState("");
+  const [slug, setSlug] = useState("");
+  const [description, setDescription] = useState("");
+  const [displayOrder, setDisplayOrder] = useState(0);
+
+  const { data: categories, isLoading } = useQuery({
+    queryKey: ["admin-categories"],
+    queryFn: () => client.admin.getAdminCategories(),
+  });
+
+  const createCategoryMutation = useMutation({
+    mutationFn: (data: {
+      name: string;
+      slug: string;
+      description?: string;
+      displayOrder?: number;
+    }) => client.admin.createCategory(data),
+    onSuccess: () => {
+      toast.success("Category created");
+      void queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      resetForm();
+      setCategoryDialogOpen(false);
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const updateCategoryMutation = useMutation({
+    mutationFn: (data: {
+      categoryId: string;
+      name?: string;
+      slug?: string;
+      description?: string;
+      displayOrder?: number;
+    }) => client.admin.updateCategory(data),
+    onSuccess: () => {
+      toast.success("Category updated");
+      void queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      resetForm();
+      setCategoryDialogOpen(false);
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const deleteCategoryMutation = useMutation({
+    mutationFn: (categoryId: string) =>
+      client.admin.deleteCategory({ categoryId }),
+    onSuccess: () => {
+      toast.success("Category deleted");
+      void queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const createSubcategoryMutation = useMutation({
+    mutationFn: (data: {
+      categoryId: string;
+      name: string;
+      slug: string;
+      description?: string;
+      displayOrder?: number;
+    }) => client.admin.createSubcategory(data),
+    onSuccess: () => {
+      toast.success("Subcategory created");
+      void queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      resetForm();
+      setSubcategoryDialogOpen(false);
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const updateSubcategoryMutation = useMutation({
+    mutationFn: (data: {
+      subcategoryId: string;
+      name?: string;
+      slug?: string;
+      description?: string;
+      displayOrder?: number;
+    }) => client.admin.updateSubcategory(data),
+    onSuccess: () => {
+      toast.success("Subcategory updated");
+      void queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      resetForm();
+      setSubcategoryDialogOpen(false);
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const deleteSubcategoryMutation = useMutation({
+    mutationFn: (subcategoryId: string) =>
+      client.admin.deleteSubcategory({ subcategoryId }),
+    onSuccess: () => {
+      toast.success("Subcategory deleted");
+      void queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  function resetForm() {
+    setName("");
+    setSlug("");
+    setDescription("");
+    setDisplayOrder(0);
+    setEditingCategory(null);
+    setEditingSubcategory(null);
+    setParentCategoryId("");
+  }
+
+  function openCreateCategory() {
+    resetForm();
+    setCategoryDialogOpen(true);
+  }
+
+  function openEditCategory(cat: {
+    id: string;
+    name: string;
+    slug: string;
+    description?: string | null;
+    displayOrder: number;
+  }) {
+    setEditingCategory(cat);
+    setName(cat.name);
+    setSlug(cat.slug);
+    setDescription(cat.description || "");
+    setDisplayOrder(cat.displayOrder);
+    setCategoryDialogOpen(true);
+  }
+
+  function openCreateSubcategory(catId: string) {
+    resetForm();
+    setParentCategoryId(catId);
+    setSubcategoryDialogOpen(true);
+  }
+
+  function openEditSubcategory(sub: {
+    id: string;
+    name: string;
+    slug: string;
+    description?: string | null;
+    displayOrder: number;
+  }) {
+    setEditingSubcategory(sub);
+    setName(sub.name);
+    setSlug(sub.slug);
+    setDescription(sub.description || "");
+    setDisplayOrder(sub.displayOrder);
+    setSubcategoryDialogOpen(true);
+  }
+
+  function toggleCategory(catId: string) {
+    setExpandedCategories((prev) => {
+      const next = new Set(prev);
+      if (next.has(catId)) next.delete(catId);
+      else next.add(catId);
+      return next;
+    });
+  }
+
+  function handleSaveCategory() {
+    if (editingCategory) {
+      updateCategoryMutation.mutate({
+        categoryId: editingCategory.id,
+        name,
+        slug,
+        description: description || undefined,
+        displayOrder,
+      });
+    } else {
+      createCategoryMutation.mutate({
+        name,
+        slug,
+        description: description || undefined,
+        displayOrder,
+      });
+    }
+  }
+
+  function handleSaveSubcategory() {
+    if (editingSubcategory) {
+      updateSubcategoryMutation.mutate({
+        subcategoryId: editingSubcategory.id,
+        name,
+        slug,
+        description: description || undefined,
+        displayOrder,
+      });
+    } else {
+      createSubcategoryMutation.mutate({
+        categoryId: parentCategoryId,
+        name,
+        slug,
+        description: description || undefined,
+        displayOrder,
+      });
+    }
+  }
+
+  return (
+    <div className="p-6 max-w-5xl mx-auto">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-3xl font-bold mb-1">Category Management</h1>
+          <p className="text-gray-500">
+            Manage product categories and subcategories
+          </p>
+        </div>
+        <Button onClick={openCreateCategory}>
+          <Plus className="h-4 w-4 mr-1" />
+          Add Category
+        </Button>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FolderTree className="h-4 w-4" />
+            Categories
+          </CardTitle>
+          <CardDescription>
+            {categories?.length || 0} categories
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-16 w-full" />
+              ))}
+            </div>
+          ) : categories && categories.length > 0 ? (
+            <div className="space-y-2">
+              {categories.map(
+                (cat: {
+                  id: string;
+                  name: string;
+                  slug: string;
+                  productCount: number;
+                  isActive: boolean;
+                  subcategories?: {
+                    id: string;
+                    name: string;
+                    slug: string;
+                    isActive: boolean;
+                  }[];
+                }) => (
+                  <div key={cat.id} className="border rounded-lg">
+                    {/* Category Row */}
+                    <div className="flex items-center justify-between p-4">
+                      <div className="flex items-center gap-3">
+                        <button
+                          onClick={() => toggleCategory(cat.id)}
+                          className="text-gray-400 hover:text-gray-600"
+                        >
+                          {expandedCategories.has(cat.id) ? (
+                            <ChevronDown className="h-4 w-4" />
+                          ) : (
+                            <ChevronRight className="h-4 w-4" />
+                          )}
+                        </button>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium">{cat.name}</span>
+                            <Badge variant="outline" className="text-xs">
+                              {cat.productCount} products
+                            </Badge>
+                            {!cat.isActive && (
+                              <Badge variant="destructive" className="text-xs">
+                                Inactive
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-xs text-gray-500">/{cat.slug}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          onClick={() => openCreateSubcategory(cat.id)}
+                          title="Add subcategory"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          onClick={() => openEditCategory(cat)}
+                        >
+                          <Pencil className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          onClick={() => {
+                            if (
+                              confirm(
+                                "Delete this category? This cannot be undone.",
+                              )
+                            ) {
+                              deleteCategoryMutation.mutate(cat.id);
+                            }
+                          }}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Subcategories */}
+                    {expandedCategories.has(cat.id) &&
+                      cat.subcategories &&
+                      cat.subcategories.length > 0 && (
+                        <div className="border-t bg-gray-50 px-4 py-2">
+                          {cat.subcategories.map(
+                            (sub: {
+                              id: string;
+                              name: string;
+                              slug: string;
+                              isActive: boolean;
+                            }) => (
+                              <div
+                                key={sub.id}
+                                className="flex items-center justify-between py-2 pl-8"
+                              >
+                                <div>
+                                  <span className="text-sm">{sub.name}</span>
+                                  {!sub.isActive && (
+                                    <Badge
+                                      variant="destructive"
+                                      className="text-xs ml-2"
+                                    >
+                                      Inactive
+                                    </Badge>
+                                  )}
+                                  <p className="text-xs text-gray-400">
+                                    /{sub.slug}
+                                  </p>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                  <Button
+                                    variant="ghost"
+                                    size="icon-xs"
+                                    onClick={() => openEditSubcategory(sub)}
+                                  >
+                                    <Pencil className="h-3 w-3" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon-xs"
+                                    onClick={() => {
+                                      if (confirm("Delete this subcategory?")) {
+                                        deleteSubcategoryMutation.mutate(
+                                          sub.id,
+                                        );
+                                      }
+                                    }}
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                  </Button>
+                                </div>
+                              </div>
+                            ),
+                          )}
+                        </div>
+                      )}
+                  </div>
+                ),
+              )}
+            </div>
+          ) : (
+            <p className="text-center text-gray-500 py-8">
+              No categories yet. Create one to get started.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Category Dialog */}
+      <Dialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingCategory ? "Edit Category" : "Create Category"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Name</Label>
+              <Input
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (!editingCategory) setSlug(slugify(e.target.value));
+                }}
+                placeholder="Category name"
+              />
+            </div>
+            <div>
+              <Label>Slug</Label>
+              <Input
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                placeholder="category-slug"
+              />
+            </div>
+            <div>
+              <Label>Description (optional)</Label>
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Brief description..."
+                rows={2}
+              />
+            </div>
+            <div>
+              <Label>Display Order</Label>
+              <Input
+                type="number"
+                value={displayOrder}
+                onChange={(e) => setDisplayOrder(Number(e.target.value))}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setCategoryDialogOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSaveCategory}
+              disabled={
+                !name ||
+                !slug ||
+                createCategoryMutation.isPending ||
+                updateCategoryMutation.isPending
+              }
+            >
+              {editingCategory ? "Update" : "Create"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Subcategory Dialog */}
+      <Dialog
+        open={subcategoryDialogOpen}
+        onOpenChange={setSubcategoryDialogOpen}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingSubcategory ? "Edit Subcategory" : "Create Subcategory"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Name</Label>
+              <Input
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (!editingSubcategory) setSlug(slugify(e.target.value));
+                }}
+                placeholder="Subcategory name"
+              />
+            </div>
+            <div>
+              <Label>Slug</Label>
+              <Input
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                placeholder="subcategory-slug"
+              />
+            </div>
+            <div>
+              <Label>Description (optional)</Label>
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Brief description..."
+                rows={2}
+              />
+            </div>
+            <div>
+              <Label>Display Order</Label>
+              <Input
+                type="number"
+                value={displayOrder}
+                onChange={(e) => setDisplayOrder(Number(e.target.value))}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setSubcategoryDialogOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSaveSubcategory}
+              disabled={
+                !name ||
+                !slug ||
+                createSubcategoryMutation.isPending ||
+                updateSubcategoryMutation.isPending
+              }
+            >
+              {editingSubcategory ? "Update" : "Create"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

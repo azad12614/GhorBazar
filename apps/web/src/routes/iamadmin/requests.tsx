@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { requireAdmin } from "@/lib/auth-guards";
 import { client } from "@/utils/orpc";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,9 +61,6 @@ interface AdminRequest {
 
 export const Route = createFileRoute("/iamadmin/requests")({
   component: RouteComponent,
-  beforeLoad: async ({ context }) => {
-    await requireAdmin({ context });
-  },
 });
 
 function RouteComponent() {

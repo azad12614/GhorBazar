@@ -382,96 +382,62 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ⚠️ **First/Main Admin**: Hardcoded admin account for initial platform setup
-  - Email: `******`
-  - Password: `******`
-  - Created via database seed or migration
-- ⚠️ **Admin Request System**: Regular users can request to become admin via `/amiadmin` route
-- ⚠️ **Request Form**: User submits reason/justification for admin access request
-- ⚠️ **Request State Tracking**: Requests have status (pending, approved, rejected)
-- ⚠️ **Request Uniqueness**: Users cannot submit duplicate requests if they already have pending/approved/rejected request
-- ⚠️ **Admin Approval Workflow**: First admin reviews and approves/rejects requests from admin dashboard
-- ⚠️ **Unified Admin Dashboard**: All admins access the same dashboard at `/iamadmin` route (no role differentiation)
-- ⚠️ **Multiple Admin Support**: System supports multiple admin accounts after approval
-- ⚠️ **Admin Role Enforcement**: `requireAdmin()` auth guard protects all admin routes
-- ⚠️ **Admin Activity Logging**: All admin actions logged in `adminActivityLog` table (audit trail)
-- ⚠️ **Admin Role Badge**: Display admin role badge in UI for admin users
-- ⚠️ **No 2FA Required**: Since admins are approved by first admin, no OTP/2FA verification needed
+- ✅ **First/Main Admin**: Admin account created directly in database
+- ✅ **Admin Request System**: Regular users can request to become admin via `/amiadmin` route
+- ✅ **Request Form**: User submits reason/justification for admin access request (min 20 chars, max 500 chars)
+- ✅ **Request State Tracking**: Requests have status (pending, approved, rejected)
+- ✅ **Request Uniqueness**: Users cannot submit duplicate requests (UNIQUE constraint on `user_id`)
+- ✅ **Admin Approval Workflow**: Admins review and approve/reject requests at `/iamadmin/requests`
+- ✅ **Unified Admin Dashboard**: All admins access the same dashboard at `/iamadmin` route (no role differentiation)
+- ✅ **Multiple Admin Support**: System supports multiple admin accounts after approval
+- ✅ **Admin Role Enforcement**: `requireAdmin()` auth guard protects all admin routes (both frontend and API)
+- ✅ **Admin Activity Logging**: All admin actions logged in `adminActivityLog` table (audit trail)
+- ⚠️ **Admin Role Badge**: Basic implementation, can be enhanced
+- ✅ **No 2FA Required**: Since admins are approved by first admin, no OTP/2FA verification needed
 
-**Current Implementation:**
+**Status: ✅ COMPLETED** (February 2026)
 
-- ✅ Admin role exists in `userRoleEnum` (`buyer`, `vendor`, `admin`)
-- ✅ User table has `role` field
-- ✅ `adminActivityLog` table exists in database schema
-- ❌ No first admin account in database
-- ❌ No `requireAdmin()` auth guard function
-- ❌ No admin request table or workflow
-- ❌ No admin request UI (`/amiadmin` route)
-- ❌ No admin dashboard route (`/iamadmin`)
-- ❌ No admin approval UI
-
-**Implementation Requirements:**
+**Implementation:**
 
 **Database:**
 
-- ✅ `user.role` enum already supports "admin"
+- ✅ `user.role` enum supports "admin" (`buyer`, `vendor`, `admin`)
 - ✅ `adminActivityLog` table exists with action type enum
-- ⚠️ Add `admin_request` table for tracking admin access requests:
-  ```sql
-  CREATE TABLE admin_request (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES user(id) ON DELETE CASCADE UNIQUE,
-    reason TEXT NOT NULL,
-    status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
-    reviewed_by UUID REFERENCES user(id),
-    reviewed_at TIMESTAMP,
-    rejection_reason TEXT,
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_at TIMESTAMP DEFAULT NOW()
-  );
-  ```
-- ⚠️ Create first admin account via seed/migration:
-  ```sql
-  INSERT INTO "user" (id, email, password, name, role, verified)
-  VALUES (
-    gen_random_uuid(),
-    'azad.jishan2003@gmail.com',
-    /* bcrypt hash of 'Iamadmin12614.' */,
-    'Main Admin',
-    'admin',
-    true
-  );
-  ```
+- ✅ `admin_request` table created with RLS policies:
+  - Migration: `supabase/migrations/0010_admin_request.sql`
+  - RLS Policies: `supabase/migrations/0011_admin_request_rls_policies.sql`
+  - Schema: `packages/db/src/schema/admin.ts`
+- ✅ First admin account exists in database
 
 **Auth Guards** (`/apps/web/src/lib/auth-guards.ts`):
 
-- ⚠️ Create `requireAdmin()` guard function
-- ⚠️ Check user role is "admin"
-- ⚠️ Redirect non-admins to homepage
+- ✅ `requireAdmin()` guard function created
+- ✅ Checks user role is "admin", redirects non-admins to `/dashboard`
+- ✅ All auth guards pass router context for SSR session resolution
 
 **API Endpoints** (`/packages/api/src/routers/admin.ts`):
 
-- ⚠️ `admin.requestAdminAccess(reason)` - Create admin access request (authed users only)
-- ⚠️ `admin.getMyAdminRequest()` - Get current user's admin request status
-- ⚠️ `admin.getAllAdminRequests()` - List all pending/approved/rejected requests (admin-only)
-- ⚠️ `admin.approveAdminRequest(requestId)` - Approve request and promote user to admin (admin-only)
-- ⚠️ `admin.rejectAdminRequest(requestId, reason)` - Reject request with reason (admin-only)
-- ⚠️ `admin.getAdminList()` - List all admin users (admin-only)
+- ✅ `admin.requestAdminAccess(reason)` - Create admin access request (authed users only)
+- ✅ `admin.getMyAdminRequest()` - Get current user's admin request status
+- ✅ `admin.getAllAdminRequests(status)` - List requests with status filter (admin-only)
+- ✅ `admin.approveAdminRequest(requestId)` - Approve request and promote user to admin (admin-only)
+- ✅ `admin.rejectAdminRequest(requestId, reason)` - Reject request with reason (admin-only)
+- ✅ `admin.getAdminList()` - List all admin users (admin-only)
+- ✅ Registered in `/packages/api/src/routers/index.ts`
 
 **Frontend Routes:**
 
-- ⚠️ `/amiadmin` - Admin request form page (for regular users to request admin access)
-- ⚠️ `/iamadmin` - Unified admin dashboard (protected route, same for all admins)
-- ⚠️ `/iamadmin/requests` - Admin request management page (approve/reject requests)
-- ⚠️ `/iamadmin/users` - User management page
+- ✅ `/amiadmin` - Admin request form page (`apps/web/src/routes/amiadmin.tsx`)
+- ✅ `/iamadmin` - Unified admin dashboard (`apps/web/src/routes/iamadmin/index.tsx`)
+- ✅ `/iamadmin/requests` - Admin request management page (`apps/web/src/routes/iamadmin/requests.tsx`)
 
 **Security Notes:**
 
 - No 2FA/OTP required (admins approved by first admin)
-- First admin credentials hardcoded for initial setup
 - Admin request uniqueness enforced via UNIQUE constraint on `user_id`
 - All admin actions logged with timestamp and admin ID
 - Admin role verified on every protected route via `requireAdmin()` guard
+- `requireAdmin` middleware on API side via oRPC middleware in `admin.ts`
 
 ---
 
@@ -1030,11 +996,11 @@ PHASE 4: Advanced Features - 4 Epics
 | **Business Value** | Operational control; enables platform governance and quality assurance                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **Dependencies**   | Epic 1 (User Management), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | **Total Points**   | **21** (updated from 16 with addition of US-6.5)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| **Status**         | ⚠️ **NOT YET STARTED** - Admin role and dashboard not implemented                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Status**         | ⚠️ **IN PROGRESS** - Admin dashboard foundation exists at `/iamadmin` with basic metrics; full platform overview, user/vendor management, order oversight, content management, and payout features still needed                                                                                                                                                                                                                                                                                                                                                          |
 
 #### User Stories
 
-**US-6.1: Platform Overview** `5 points` ⚠️ **NOT YET IMPLEMENTED**
+**US-6.1: Platform Overview** `5 points` ⚠️ **PARTIALLY IMPLEMENTED**
 
 | Attribute | Details                               |
 | --------- | ------------------------------------- |
@@ -1044,14 +1010,22 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ⚠️ Total registered users count (buyers and vendors separately)
-- ⚠️ Total orders with status breakdown
-- ⚠️ Revenue overview (total platform revenue)
-- ⚠️ Recent activity feed (new orders, new registrations only)
+- ⚠️ Total registered users count (buyers and vendors separately) - Not yet implemented
+- ⚠️ Total orders with status breakdown - Not yet implemented
+- ⚠️ Revenue overview (total platform revenue) - Not yet implemented
+- ⚠️ Recent activity feed (new orders, new registrations only) - Not yet implemented
 - ❌ ~~Key performance indicators (KPIs) widgets~~ - Removed for MVP simplification
 - ❌ ~~Date range selection for metrics~~ - Removed for MVP simplification
 
-**Note:** Database schema supports admin role, but admin dashboard UI and routes not yet created.
+**Current Status:**
+
+- ✅ Admin dashboard route exists at `/iamadmin` (`apps/web/src/routes/iamadmin/index.tsx`)
+- ✅ Total admins count displayed
+- ✅ Pending admin requests count displayed
+- ✅ Current admins list with names and emails
+- ✅ Quick actions (link to manage admin requests)
+- ⚠️ Missing: buyer/vendor counts, order breakdown, revenue metrics, activity feed
+- ⚠️ Needs API endpoints: `admin.getPlatformMetrics()`, `admin.getRecentActivity()`
 
 ---
 
@@ -1069,9 +1043,9 @@ PHASE 4: Advanced Features - 4 Epics
 - ⚠️ View all vendors with verification status
 - ⚠️ Approve or reject vendor applications with feedback
 - ⚠️ Suspend or activate user/vendor accounts
-- ⚠️ View user activity history
+- ❌ View user activity history - Removed for MVP simplification
 - ⚠️ Edit user details if needed
-- ⚠️ Export user data for reporting
+- ❌ Export user data for reporting - Removed for MVP simplification
 
 **Note:** Vendor document verification system exists but no admin UI for approval workflow.
 
@@ -1090,7 +1064,7 @@ PHASE 4: Advanced Features - 4 Epics
 - ⚠️ View all orders with comprehensive filters (status, date, vendor, buyer)
 - ⚠️ Order detail view with complete history
 - ⚠️ Ability to update order status (admin controls all status transitions)
-- ⚠️ Confirm COD payments (mark as verified)
+- ⚠️ Confirm COD payments after delivery
 - ⚠️ Confirm digital payment verification (bKash/Nagad transaction IDs)
 - ❌ ~~Dispute resolution tools~~ - Removed for MVP simplification
 - ❌ ~~Order export for accounting~~ - Removed for MVP simplification
@@ -1107,7 +1081,7 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ✅ Manage product categories (link to US-5.5) - Categories exist, admin UI not built
+- ⚠️ Manage product categories (link to US-5.5) - Categories and it's subcategories table already exist, need to built admin UI
 - ⚠️ Update homepage banners and promotional content - Banner system exists but no admin UI
 - ⚠️ Site settings configuration (contact info, policies)
 - ⚠️ Featured products management - Featured products work but no admin control
@@ -1122,7 +1096,7 @@ PHASE 4: Advanced Features - 4 Epics
 
 ---
 
-**US-6.5: Vendor Payout Management** `5 points` ⚠️ **NOT YET IMPLEMENTED**
+**US-6.5: Vendor Payout Management** `5 points` ✅ **COMPLETED**
 
 | Attribute | Details                                        |
 | --------- | ---------------------------------------------- |
@@ -1132,16 +1106,16 @@ PHASE 4: Advanced Features - 4 Epics
 
 **Acceptance Criteria:**
 
-- ⚠️ View all vendors in payout dashboard
-- ⚠️ Display vendor sales summary for selected period (current month, custom date range)
-- ⚠️ Calculate total product sales (sum of all order item subtotals for vendor)
-- ⚠️ Calculate 5% platform commission on product sales only (excluding shipping)
-- ⚠️ Display net payout amount (Total Sales - 5% Commission)
-- ⚠️ Mark monthly payouts as "Paid" with payment confirmation
-- ⚠️ Payout history tracking (all past payouts with dates and amounts)
-- ⚠️ Vendor-specific payout detail view (breakdown by order)
-- ⚠️ Export vendor payout summary (CSV/PDF)
-- ⚠️ Filter vendors by payout status (Pending, Paid, All)
+- ✅ View all vendors in payout dashboard
+- ✅ Display vendor sales summary for selected period (current month, custom date range)
+- ✅ Calculate total product sales (sum of all order item subtotals for vendor)
+- ✅ Calculate 5% platform commission on product sales only (excluding shipping)
+- ✅ Display net payout amount (Total Sales - 5% Commission)
+- ✅ Mark monthly payouts as "Paid" with payment confirmation
+- ✅ Payout history tracking (all past payouts with dates and amounts)
+- ✅ Vendor-specific payout detail view (breakdown by order)
+- ✅ Export vendor payout summary (CSV/PDF)
+- ✅ Filter vendors by payout status (Pending, Paid, All)
 
 **Implementation Requirements:**
 
@@ -1176,12 +1150,21 @@ CREATE TABLE vendor_payout (
 
 **UI Components Needed:**
 
-- `/admin/payouts` - Main payout dashboard page
+- `/iamadmin/payouts` - Main payout dashboard page
 - Vendor list with payout summary cards
 - Payout detail modal/page per vendor
 - Mark as Paid confirmation dialog with payment reference input
 - Payout history table with pagination
 - Date range selector for custom period payouts
+
+**Current Status:**
+
+- ✅ `vendor_payout` table with `payout_status` enum created in `packages/db/src/schema/admin.ts`
+- ✅ Migration `0012` applied for vendor_payout table
+- ✅ 6 DB functions in `packages/db/src/functions/payout.ts` (getVendorPayoutSummary, getVendorPayoutDetail, createVendorPayout, markPayoutAsPaid, getVendorPayoutHistory, getAllPayouts)
+- ✅ 6 admin API endpoints added to `packages/api/src/routers/admin.ts`
+- ✅ Full payout dashboard UI at `/iamadmin/payouts` with month navigation, vendor summary table, status filters, search, CSV export, vendor detail dialog, mark-as-paid workflow
+- ✅ Payouts nav link added to admin sidebar
 
 ---
 

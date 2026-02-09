@@ -1,5 +1,13 @@
 import { relations } from "drizzle-orm";
-import { pgTable, text, timestamp, index, pgEnum } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  index,
+  pgEnum,
+  decimal,
+  date,
+} from "drizzle-orm/pg-core";
 import { user, vendorProfile } from "./auth";
 
 // Admin action type enum
@@ -136,7 +144,67 @@ export const adminRequest = pgTable(
   ],
 ).enableRLS();
 
+// Payout status enum
+export const payoutStatusEnum = pgEnum("payout_status", ["pending", "paid"]);
+
+// Vendor payout table (US-6.5)
+export const vendorPayout = pgTable(
+  "vendor_payout",
+  {
+    id: text("id").primaryKey(),
+    vendorId: text("vendor_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    periodStart: date("period_start").notNull(),
+    periodEnd: date("period_end").notNull(),
+    totalSales: decimal("total_sales", { precision: 12, scale: 2 })
+      .notNull()
+      .default("0"),
+    commissionRate: decimal("commission_rate", { precision: 5, scale: 2 })
+      .notNull()
+      .default("5.00"),
+    commissionAmount: decimal("commission_amount", { precision: 12, scale: 2 })
+      .notNull()
+      .default("0"),
+    netPayout: decimal("net_payout", { precision: 12, scale: 2 })
+      .notNull()
+      .default("0"),
+    orderCount: text("order_count").notNull().default("0"),
+    status: payoutStatusEnum("status").default("pending").notNull(),
+    paidAt: timestamp("paid_at"),
+    paidBy: text("paid_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    paymentReference: text("payment_reference"),
+    notes: text("notes"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("vendor_payout_vendorId_idx").on(table.vendorId),
+    index("vendor_payout_status_idx").on(table.status),
+    index("vendor_payout_period_idx").on(table.periodStart, table.periodEnd),
+  ],
+).enableRLS();
+
 // Relations
+export const vendorPayoutRelations = relations(
+  vendorPayout,
+  ({ one }: any) => ({
+    vendor: one(user, {
+      fields: [vendorPayout.vendorId],
+      references: [user.id],
+    }),
+    payer: one(user, {
+      fields: [vendorPayout.paidBy],
+      references: [user.id],
+    }),
+  }),
+);
+
 export const adminActivityLogRelations = relations(
   adminActivityLog,
   ({ one }: any) => ({

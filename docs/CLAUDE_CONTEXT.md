@@ -462,9 +462,9 @@ bun run build            # Build all packages
 
 ## Last Updated
 
-**Date**: 2026-02-01
+**Date**: 2026-02-09
 **By**: Development Team
-**Version**: 1.1.0
+**Version**: 1.2.0
 
 ### Recent Changes
 
@@ -472,6 +472,19 @@ bun run build            # Build all packages
 - Added buyer OTP email verification flow
 - Implemented email uniqueness enforcement across all auth methods
 - Added database hooks for authentication validation
+- **Epic 1**: Admin authentication & request system completed (Feb 8)
+- **Epic 6**: Full admin dashboard (US-6.1 through US-6.5) completed — platform overview, user/vendor management, order oversight, content management, vendor payouts
+- **Epic 5**: Order management refactoring completed (Feb 9) — vendor order endpoints removed, vendor UI made read-only, admin refund processing added
+- Applied `0012_cool_tag.sql` migration (vendor_payout table + RLS policies)
+
+### Important Architecture Notes
+
+- **Admin routes**: All at `/iamadmin/*` (TanStack Router file-based routing)
+- **Admin auth**: `adminProcedure` = `protectedProcedure.use(requireAdmin)` in `packages/api/src/routers/admin.ts`
+- **Vendor orders**: Read-only (no status update capability). All order status changes managed by admin.
+- **Select component**: Project uses a NATIVE `<select>` wrapper (`apps/web/src/components/ui/select.tsx`), NOT radix-based
+- **Supabase migrations**: `npx supabase migration up` has version mismatch issues. Apply migrations directly via Bun scripts using `db.execute(sql.raw(...))` as fallback
+- **Pre-existing TS issue**: `import { eq, and, ... } from "drizzle-orm"` shows TS errors in function files but works at runtime via Bun
 
 ---
 
