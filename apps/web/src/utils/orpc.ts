@@ -1,10 +1,9 @@
-import type { AppRouter } from "@GhorBazar/api/routers/index";
-import type { RouterClient } from "@orpc/server";
+import type { AppRouterClient } from "@GhorBazar/api/routers/index";
 
 import { env } from "@GhorBazar/env/web";
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
-import { createTanstackQueryUtils } from "@orpc/tanstack-query";
+import { createORPCReactQueryUtils } from "@orpc/react-query";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -14,6 +13,7 @@ export const queryClient = new QueryClient({
       toast.error(`Error: ${error.message}`, {
         action: {
           label: "retry",
+          // eslint-disable-next-line @typescript-eslint/unbound-method
           onClick: query.invalidate,
         },
       });
@@ -22,8 +22,9 @@ export const queryClient = new QueryClient({
 });
 
 const link = new RPCLink({
-  url: `${env.VITE_SERVER_URL}/rpc`,
-  fetch(url, options) {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+  url: `${String(env.VITE_SERVER_URL)}/rpc`,
+  fetch: (url, options) => {
     return fetch(url, {
       ...options,
       credentials: "include",
@@ -31,10 +32,6 @@ const link = new RPCLink({
   },
 });
 
-const getORPCClient = () => {
-  return createORPCClient(link) as RouterClient<AppRouter>;
-};
+export const client = createORPCClient<AppRouterClient>(link);
 
-export const client: RouterClient<AppRouter> = getORPCClient();
-
-export const orpc = createTanstackQueryUtils(client);
+export const orpc = createORPCReactQueryUtils(client);

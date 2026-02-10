@@ -1,51 +1,115 @@
-import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-
-import { orpc } from "@/utils/orpc";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { getGuestCart, clearGuestCart } from "@/utils/guest-cart";
+import { client } from "@/utils/orpc";
+import {
+  FeaturedProducts,
+  NewArrivals,
+  Footer,
+  HeroCarousel,
+  SideBanners,
+  CategoryShowcase,
+  VendorCTABanner,
+} from "@/components/homepage";
 
 export const Route = createFileRoute("/")({
   component: HomeComponent,
+  beforeLoad: async ({ context }) => {
+    // Session is already resolved by the root route's beforeLoad (SSR-safe)
+    const session = context.session;
+
+    try {
+      if (session?.user) {
+        // Merge guest cart if exists (client-side only)
+        if (typeof window !== "undefined") {
+          const guestCart = getGuestCart();
+          if (guestCart.length > 0) {
+            try {
+              await client.cart.mergeGuestCart({
+                guestCartItems: guestCart.map((item) => ({
+                  productId: item.productId,
+                  quantity: item.quantity,
+                })),
+              });
+              clearGuestCart();
+            } catch (error) {
+              console.error("Error merging guest cart:", error);
+            }
+          }
+
+          // Override localStorage pendingRole with DB role if user already has a role assigned
+          const userRole = session.user.role;
+          if (userRole) {
+            const pendingRole = localStorage.getItem("pendingRole");
+            if (pendingRole && pendingRole !== userRole) {
+              localStorage.setItem("pendingRole", userRole);
+            }
+          }
+        }
+
+        // Redirect based on role
+        const userRole = session.user.role;
+        if (userRole === "vendor") {
+          throw redirect({ to: "/vendor/dashboard" });
+        } else if (userRole === "buyer") {
+          throw redirect({ to: "/dashboard" });
+        }
+      }
+    } catch (error: unknown) {
+      // If it's a redirect, re-throw it
+      if (error && typeof error === "object" && "to" in error) {
+        throw error;
+      }
+      // Otherwise, just continue to homepage (server might be down)
+      console.warn("Could not check session:", error);
+    }
+  },
 });
 
-const TITLE_TEXT = `
- ██████╗ ███████╗████████╗████████╗███████╗██████╗
- ██╔══██╗██╔════╝╚══██╔══╝╚══██╔══╝██╔════╝██╔══██╗
- ██████╔╝█████╗     ██║      ██║   █████╗  ██████╔╝
- ██╔══██╗██╔══╝     ██║      ██║   ██╔══╝  ██╔══██╗
- ██████╔╝███████╗   ██║      ██║   ███████╗██║  ██║
- ╚═════╝ ╚══════╝   ╚═╝      ╚═╝   ╚══════╝╚═╝  ╚═╝
-
- ████████╗    ███████╗████████╗ █████╗  ██████╗██╗  ██╗
- ╚══██╔══╝    ██╔════╝╚══██╔══╝██╔══██╗██╔════╝██║ ██╔╝
-    ██║       ███████╗   ██║   ███████║██║     █████╔╝
-    ██║       ╚════██║   ██║   ██╔══██║██║     ██╔═██╗
-    ██║       ███████║   ██║   ██║  ██║╚██████╗██║  ██╗
-    ╚═╝       ╚══════╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝
- `;
-
 function HomeComponent() {
-  const healthCheck = useQuery(orpc.healthCheck.queryOptions());
-
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-2">
-      <pre className="overflow-x-auto font-mono text-sm">{TITLE_TEXT}</pre>
-      <div className="grid gap-6">
-        <section className="rounded-lg border p-4">
-          <h2 className="mb-2 font-medium">API Status</h2>
-          <div className="flex items-center gap-2">
-            <div
-              className={`h-2 w-2 rounded-full ${healthCheck.data ? "bg-green-500" : "bg-red-500"}`}
-            />
-            <span className="text-muted-foreground text-sm">
-              {healthCheck.isLoading
-                ? "Checking..."
-                : healthCheck.data
-                  ? "Connected"
-                  : "Disconnected"}
-            </span>
+    <div className="min-h-screen flex flex-col bg-background">
+      {/* Hero Section */}
+      <section className="py-4 md:py-6 lg:py-8">
+        <div className="container max-w-[1400px] mx-auto px-4 lg:px-6">
+          {/* Hero Carousel and Side Banners */}
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-5">
+            <div className="lg:col-span-3">
+              <HeroCarousel />
+            </div>
+            <div className="lg:col-span-1 space-y-3 md:space-y-4">
+              <SideBanners />
+            </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
+
+      {/* Category Showcase */}
+      <CategoryShowcase />
+
+      {/* Main Content */}
+      <main className="flex-1">
+        {/* Today's Deals */}
+        <FeaturedProducts
+          type="deal"
+          title="Today's Deals"
+          showCountdown={true}
+        />
+
+        {/* Featured Products */}
+        <FeaturedProducts type="featured" title="Featured Products" />
+
+        {/* New Arrivals */}
+        <NewArrivals />
+
+        {/* Popular Products */}
+        <FeaturedProducts type="popular" title="Popular Products" />
+      </main>
+
+      {/* Vendor CTA Banner */}
+      <VendorCTABanner />
+
+      {/* Footer */}
+      <Footer />
     </div>
   );
 }
