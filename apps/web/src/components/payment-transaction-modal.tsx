@@ -20,13 +20,8 @@ interface PaymentTransactionModalProps {
   paymentMethod: "bkash" | "nagad";
   orderTotal: number;
   isLoading?: boolean;
+  merchantNumber?: string | null;
 }
-
-// TODO: Replace with actual merchant numbers from environment variables
-const MERCHANT_NUMBERS = {
-  bkash: "01630440005",
-  nagad: "01630440005",
-};
 
 export function PaymentTransactionModal({
   isOpen,
@@ -35,12 +30,13 @@ export function PaymentTransactionModal({
   paymentMethod,
   orderTotal,
   isLoading = false,
+  merchantNumber: merchantNumberProp,
 }: PaymentTransactionModalProps) {
   const [transactionId, setTransactionId] = useState("");
   const [payerPhone, setPayerPhone] = useState("");
   const [error, setError] = useState("");
 
-  const merchantNumber = MERCHANT_NUMBERS[paymentMethod];
+  const merchantNumber = merchantNumberProp || "N/A";
   const paymentMethodName = paymentMethod === "bkash" ? "bKash" : "Nagad";
 
   const validateTransactionId = (value: string): boolean => {

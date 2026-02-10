@@ -308,8 +308,8 @@ function PayoutsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Vendor Payouts</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">Vendor Payouts</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             Manage vendor commissions and payouts
           </p>
         </div>
@@ -383,10 +383,10 @@ function PayoutsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs text-gray-500 uppercase font-medium">
+            <p className="text-xs text-muted-foreground uppercase font-medium">
               Total Sales
             </p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">
+            <p className="text-2xl font-bold text-foreground mt-1">
               {summaryQuery.isLoading ? (
                 <Skeleton className="h-8 w-32" />
               ) : (
@@ -397,10 +397,10 @@ function PayoutsPage() {
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs text-gray-500 uppercase font-medium">
+            <p className="text-xs text-muted-foreground uppercase font-medium">
               Platform Commission (5%)
             </p>
-            <p className="text-2xl font-bold text-green-600 mt-1">
+            <p className="text-2xl font-bold text-primary mt-1">
               {summaryQuery.isLoading ? (
                 <Skeleton className="h-8 w-32" />
               ) : (
@@ -411,10 +411,10 @@ function PayoutsPage() {
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs text-gray-500 uppercase font-medium">
+            <p className="text-xs text-muted-foreground uppercase font-medium">
               Total Payouts
             </p>
-            <p className="text-2xl font-bold text-blue-600 mt-1">
+            <p className="text-2xl font-bold text-primary mt-1">
               {summaryQuery.isLoading ? (
                 <Skeleton className="h-8 w-32" />
               ) : (
@@ -425,19 +425,18 @@ function PayoutsPage() {
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs text-gray-500 uppercase font-medium">
+            <p className="text-xs text-muted-foreground uppercase font-medium">
               Payout Status
             </p>
             <div className="flex gap-3 mt-1">
               <span className="text-sm">
-                <span className="font-bold text-yellow-600">
+                <span className="font-bold text-foreground">
                   {pendingCount}
                 </span>{" "}
                 Pending
               </span>
               <span className="text-sm">
-                <span className="font-bold text-green-600">{paidCount}</span>{" "}
-                Paid
+                <span className="font-bold text-primary">{paidCount}</span> Paid
               </span>
             </div>
           </CardContent>
@@ -460,8 +459,8 @@ function PayoutsPage() {
               ))}
             </div>
           ) : summaryQuery.data?.vendors.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <DollarSign className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+            <div className="text-center py-12 text-muted-foreground">
+              <DollarSign className="h-12 w-12 mx-auto mb-3 text-muted-foreground/50" />
               <p className="text-lg font-medium">No payout data</p>
               <p className="text-sm">
                 No delivered orders found for this period
@@ -469,113 +468,117 @@ function PayoutsPage() {
             </div>
           ) : (
             <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Vendor</TableHead>
-                    <TableHead className="text-right">Sales</TableHead>
-                    <TableHead className="text-right">Commission</TableHead>
-                    <TableHead className="text-right">Net Payout</TableHead>
-                    <TableHead className="text-center">Orders</TableHead>
-                    <TableHead className="text-center">Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {summaryQuery.data?.vendors.map(
-                    (vendor: PayoutVendorSummary) => (
-                      <TableRow key={vendor.vendorId}>
-                        <TableCell>
-                          <div>
-                            <p className="font-medium text-sm">
-                              {vendor.businessName}
-                            </p>
-                            <p className="text-xs text-gray-500">
-                              {vendor.vendorName} · {vendor.vendorEmail}
-                            </p>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-right font-medium">
-                          {formatCurrency(vendor.totalSales)}
-                        </TableCell>
-                        <TableCell className="text-right text-sm text-gray-600">
-                          {formatCurrency(vendor.commissionAmount)}
-                        </TableCell>
-                        <TableCell className="text-right font-bold">
-                          {formatCurrency(vendor.netPayout)}
-                        </TableCell>
-                        <TableCell className="text-center text-sm">
-                          {vendor.orderCount}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          {vendor.payoutStatus === "paid" ? (
-                            <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-                              <CheckCircle className="h-3 w-3 mr-1" />
-                              Paid
-                            </Badge>
-                          ) : (
-                            <Badge
-                              variant="outline"
-                              className="text-yellow-700 border-yellow-300"
-                            >
-                              <Clock className="h-3 w-3 mr-1" />
-                              Pending
-                            </Badge>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setDetailVendor(vendor)}
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                            {vendor.payoutStatus !== "paid" &&
-                              parseFloat(vendor.totalSales) > 0 && (
-                                <>
-                                  {!vendor.payoutId && (
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() =>
-                                        createPayoutMutation.mutate(
-                                          vendor.vendorId,
-                                        )
-                                      }
-                                      disabled={createPayoutMutation.isPending}
-                                    >
-                                      Create
-                                    </Button>
-                                  )}
-                                  {vendor.payoutId && (
-                                    <Button
-                                      size="sm"
-                                      onClick={() => {
-                                        setPayingVendor(vendor);
-                                        setPaymentReference("");
-                                        setPaymentNotes("");
-                                      }}
-                                    >
-                                      Mark Paid
-                                    </Button>
-                                  )}
-                                </>
-                              )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ),
-                  )}
-                </TableBody>
-              </Table>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Vendor</TableHead>
+                      <TableHead className="text-right">Sales</TableHead>
+                      <TableHead className="text-right">Commission</TableHead>
+                      <TableHead className="text-right">Net Payout</TableHead>
+                      <TableHead className="text-center">Orders</TableHead>
+                      <TableHead className="text-center">Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {summaryQuery.data?.vendors.map(
+                      (vendor: PayoutVendorSummary) => (
+                        <TableRow key={vendor.vendorId}>
+                          <TableCell>
+                            <div>
+                              <p className="font-medium text-sm">
+                                {vendor.businessName}
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                {vendor.vendorName} · {vendor.vendorEmail}
+                              </p>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right font-medium">
+                            {formatCurrency(vendor.totalSales)}
+                          </TableCell>
+                          <TableCell className="text-right text-sm text-muted-foreground">
+                            {formatCurrency(vendor.commissionAmount)}
+                          </TableCell>
+                          <TableCell className="text-right font-bold">
+                            {formatCurrency(vendor.netPayout)}
+                          </TableCell>
+                          <TableCell className="text-center text-sm">
+                            {vendor.orderCount}
+                          </TableCell>
+                          <TableCell className="text-center">
+                            {vendor.payoutStatus === "paid" ? (
+                              <Badge className="bg-primary/10 text-primary hover:bg-primary/10">
+                                <CheckCircle className="h-3 w-3 mr-1" />
+                                Paid
+                              </Badge>
+                            ) : (
+                              <Badge
+                                variant="outline"
+                                className="text-foreground border-border"
+                              >
+                                <Clock className="h-3 w-3 mr-1" />
+                                Pending
+                              </Badge>
+                            )}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex justify-end gap-1">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setDetailVendor(vendor)}
+                              >
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              {vendor.payoutStatus !== "paid" &&
+                                parseFloat(vendor.totalSales) > 0 && (
+                                  <>
+                                    {!vendor.payoutId && (
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() =>
+                                          createPayoutMutation.mutate(
+                                            vendor.vendorId,
+                                          )
+                                        }
+                                        disabled={
+                                          createPayoutMutation.isPending
+                                        }
+                                      >
+                                        Create
+                                      </Button>
+                                    )}
+                                    {vendor.payoutId && (
+                                      <Button
+                                        size="sm"
+                                        onClick={() => {
+                                          setPayingVendor(vendor);
+                                          setPaymentReference("");
+                                          setPaymentNotes("");
+                                        }}
+                                      >
+                                        Mark Paid
+                                      </Button>
+                                    )}
+                                  </>
+                                )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ),
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
 
               {/* Pagination */}
               {summaryQuery.data &&
                 summaryQuery.data.pagination.totalPages > 1 && (
                   <div className="flex items-center justify-between mt-4">
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-muted-foreground">
                       Page {summaryQuery.data.pagination.currentPage} of{" "}
                       {summaryQuery.data.pagination.totalPages}
                     </p>
@@ -629,18 +632,18 @@ function PayoutsPage() {
               {/* Vendor info */}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-gray-500">Vendor</p>
+                  <p className="text-muted-foreground">Vendor</p>
                   <p className="font-medium">{detailQuery.data.vendor.name}</p>
-                  <p className="text-gray-500 text-xs">
+                  <p className="text-muted-foreground text-xs">
                     {detailQuery.data.vendor.email}
                   </p>
                 </div>
                 <div>
-                  <p className="text-gray-500">Business</p>
+                  <p className="text-muted-foreground">Business</p>
                   <p className="font-medium">
                     {detailQuery.data.vendor.businessName}
                   </p>
-                  <p className="text-gray-500 text-xs">
+                  <p className="text-muted-foreground text-xs">
                     {detailQuery.data.vendor.contactPhone}
                   </p>
                 </div>
@@ -648,28 +651,28 @@ function PayoutsPage() {
 
               {/* Summary */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-xs text-gray-500">Total Sales</p>
+                <div className="bg-muted rounded-lg p-3">
+                  <p className="text-xs text-muted-foreground">Total Sales</p>
                   <p className="text-lg font-bold">
                     {formatCurrency(detailQuery.data.summary.totalSales)}
                   </p>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-xs text-gray-500">
+                <div className="bg-muted rounded-lg p-3">
+                  <p className="text-xs text-muted-foreground">
                     Commission ({detailQuery.data.summary.commissionRate}%)
                   </p>
-                  <p className="text-lg font-bold text-red-600">
+                  <p className="text-lg font-bold text-destructive">
                     -{formatCurrency(detailQuery.data.summary.commissionAmount)}
                   </p>
                 </div>
-                <div className="bg-blue-50 rounded-lg p-3">
-                  <p className="text-xs text-gray-500">Net Payout</p>
-                  <p className="text-lg font-bold text-blue-700">
+                <div className="bg-primary/5 rounded-lg p-3">
+                  <p className="text-xs text-muted-foreground">Net Payout</p>
+                  <p className="text-lg font-bold text-primary">
                     {formatCurrency(detailQuery.data.summary.netPayout)}
                   </p>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-xs text-gray-500">Orders</p>
+                <div className="bg-muted rounded-lg p-3">
+                  <p className="text-xs text-muted-foreground">Orders</p>
                   <p className="text-lg font-bold">
                     {detailQuery.data.summary.orderCount}
                   </p>
@@ -691,11 +694,11 @@ function PayoutsPage() {
                             <Link
                               to="/iamadmin/orders/$orderId"
                               params={{ orderId: order.orderId }}
-                              className="text-sm font-medium text-blue-600 hover:underline"
+                              className="text-sm font-medium text-primary hover:underline"
                             >
                               {order.orderNumber}
                             </Link>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-muted-foreground">
                               Delivered:{" "}
                               {order.deliveredAt
                                 ? new Date(
@@ -713,7 +716,7 @@ function PayoutsPage() {
                             (item: PayoutDetailOrder["items"][number]) => (
                               <div
                                 key={item.itemId}
-                                className="flex justify-between text-xs text-gray-600"
+                                className="flex justify-between text-xs text-muted-foreground"
                               >
                                 <span>
                                   {item.productName} × {item.quantity}
@@ -731,10 +734,10 @@ function PayoutsPage() {
 
               {/* Existing payout info */}
               {detailQuery.data.payout && (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                <div className="bg-primary/5 border border-primary/20 rounded-lg p-3">
                   <div className="flex items-center gap-2 mb-1">
-                    <CheckCircle className="h-4 w-4 text-green-600" />
-                    <span className="text-sm font-medium text-green-700">
+                    <CheckCircle className="h-4 w-4 text-primary" />
+                    <span className="text-sm font-medium text-primary">
                       Payout{" "}
                       {detailQuery.data.payout.status === "paid"
                         ? "Paid"
@@ -742,7 +745,7 @@ function PayoutsPage() {
                     </span>
                   </div>
                   {detailQuery.data.payout.paidAt && (
-                    <p className="text-xs text-green-600">
+                    <p className="text-xs text-primary">
                       Paid on:{" "}
                       {new Date(
                         detailQuery.data.payout.paidAt,
@@ -750,7 +753,7 @@ function PayoutsPage() {
                     </p>
                   )}
                   {detailQuery.data.payout.paymentReference && (
-                    <p className="text-xs text-green-600">
+                    <p className="text-xs text-primary">
                       Ref: {detailQuery.data.payout.paymentReference}
                     </p>
                   )}
@@ -758,7 +761,7 @@ function PayoutsPage() {
               )}
             </div>
           ) : (
-            <p className="text-sm text-gray-500">No data available</p>
+            <p className="text-sm text-muted-foreground">No data available</p>
           )}
         </DialogContent>
       </Dialog>
@@ -771,29 +774,29 @@ function PayoutsPage() {
           </DialogHeader>
           {payingVendor && (
             <div className="space-y-4">
-              <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+              <div className="bg-muted rounded-lg p-4 space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Vendor</span>
+                  <span className="text-muted-foreground">Vendor</span>
                   <span className="font-medium">
                     {payingVendor.businessName}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Period</span>
+                  <span className="text-muted-foreground">Period</span>
                   <span>{formatMonth(selectedMonth)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Total Sales</span>
+                  <span className="text-muted-foreground">Total Sales</span>
                   <span>{formatCurrency(payingVendor.totalSales)}</span>
                 </div>
-                <div className="flex justify-between text-sm text-red-600">
+                <div className="flex justify-between text-sm text-destructive">
                   <span>Commission (5%)</span>
                   <span>-{formatCurrency(payingVendor.commissionAmount)}</span>
                 </div>
                 <hr />
                 <div className="flex justify-between text-base font-bold">
                   <span>Net Payout</span>
-                  <span className="text-blue-700">
+                  <span className="text-primary">
                     {formatCurrency(payingVendor.netPayout)}
                   </span>
                 </div>

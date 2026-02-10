@@ -459,6 +459,7 @@ export const adminRouter = {
       z.object({
         orderId: z.string(),
         transactionId: z.string().min(1),
+        payerPhone: z.string().min(1, "Payer phone number is required"),
       }),
     )
     .handler(async ({ input, context }) => {
@@ -466,14 +467,22 @@ export const adminRouter = {
         input.orderId,
         context.session.user.id!,
         input.transactionId,
+        input.payerPhone,
       );
-      return { success: true, message: "Digital payment verified" };
+      return {
+        success: true,
+        message: "Payment verified and order advanced to payment_confirmed",
+      };
     }),
 
   processRefund: adminProcedure
     .input(
       z.object({
         orderId: z.string(),
+        refundTransactionId: z
+          .string()
+          .min(1, "Refund transaction ID is required"),
+        refundPayerPhone: z.string().min(1, "Payer phone number is required"),
         reason: z.string().min(1, "Refund reason is required"),
       }),
     )
@@ -482,6 +491,8 @@ export const adminRouter = {
         input.orderId,
         context.session.user.id!,
         input.reason,
+        input.refundTransactionId,
+        input.refundPayerPhone,
       );
       return {
         success: true,

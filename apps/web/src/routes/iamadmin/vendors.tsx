@@ -120,7 +120,7 @@ function VendorsPage() {
     <div className="p-6 max-w-7xl mx-auto">
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-1">Vendor Management</h1>
-        <p className="text-gray-500">
+        <p className="text-muted-foreground">
           Manage vendors and verify their documents
         </p>
       </div>
@@ -136,7 +136,7 @@ function VendorsPage() {
           {/* Filters */}
           <div className="flex flex-col sm:flex-row gap-3 mb-6">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search by name, email, or business..."
                 value={search}
@@ -171,85 +171,87 @@ function VendorsPage() {
             </div>
           ) : (
             <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Business Name</TableHead>
-                    <TableHead>Owner</TableHead>
-                    <TableHead>Contact</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Joined</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data?.vendors && data.vendors.length > 0 ? (
-                    data.vendors.map(
-                      (v: {
-                        id: string;
-                        name: string;
-                        email: string;
-                        businessName: string;
-                        contactPhone: string;
-                        verificationStatus: string;
-                        createdAt: Date;
-                      }) => (
-                        <TableRow key={v.id}>
-                          <TableCell className="font-medium">
-                            {v.businessName}
-                          </TableCell>
-                          <TableCell>
-                            <div>{v.name}</div>
-                            <div className="text-xs text-gray-500">
-                              {v.email}
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-sm">
-                            {v.contactPhone}
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              variant={getStatusColor(v.verificationStatus)}
-                            >
-                              {v.verificationStatus}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-sm text-gray-500">
-                            {new Date(v.createdAt).toLocaleDateString()}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <Button
-                              variant="ghost"
-                              size="xs"
-                              onClick={() => {
-                                setSelectedVendorId(v.id);
-                                setDetailDialogOpen(true);
-                              }}
-                            >
-                              <Eye className="h-3 w-3 mr-1" />
-                              View
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ),
-                    )
-                  ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell
-                        colSpan={6}
-                        className="text-center py-8 text-gray-500"
-                      >
-                        No vendors found
-                      </TableCell>
+                      <TableHead>Business Name</TableHead>
+                      <TableHead>Owner</TableHead>
+                      <TableHead>Contact</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Joined</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
-                  )}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {data?.vendors && data.vendors.length > 0 ? (
+                      data.vendors.map(
+                        (v: {
+                          id: string;
+                          name: string;
+                          email: string;
+                          businessName: string;
+                          contactPhone: string;
+                          verificationStatus: string;
+                          createdAt: Date;
+                        }) => (
+                          <TableRow key={v.id}>
+                            <TableCell className="font-medium">
+                              {v.businessName}
+                            </TableCell>
+                            <TableCell>
+                              <div>{v.name}</div>
+                              <div className="text-xs text-muted-foreground">
+                                {v.email}
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-sm">
+                              {v.contactPhone}
+                            </TableCell>
+                            <TableCell>
+                              <Badge
+                                variant={getStatusColor(v.verificationStatus)}
+                              >
+                                {v.verificationStatus}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-sm text-muted-foreground">
+                              {new Date(v.createdAt).toLocaleDateString()}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Button
+                                variant="ghost"
+                                size="xs"
+                                onClick={() => {
+                                  setSelectedVendorId(v.id);
+                                  setDetailDialogOpen(true);
+                                }}
+                              >
+                                <Eye className="h-3 w-3 mr-1" />
+                                View
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ),
+                      )
+                    ) : (
+                      <TableRow>
+                        <TableCell
+                          colSpan={6}
+                          className="text-center py-8 text-muted-foreground"
+                        >
+                          No vendors found
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
 
               {/* Pagination */}
               {data?.pagination && data.pagination.totalPages > 1 && (
                 <div className="flex items-center justify-between mt-4">
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-muted-foreground">
                     Page {data.pagination.currentPage} of{" "}
                     {data.pagination.totalPages}
                   </p>
@@ -298,23 +300,27 @@ function VendorsPage() {
               {/* Vendor Info */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-xs text-gray-500">Business Name</Label>
+                  <Label className="text-xs text-muted-foreground">
+                    Business Name
+                  </Label>
                   <p className="font-medium">{vendorDetail.businessName}</p>
                 </div>
                 <div>
-                  <Label className="text-xs text-gray-500">Owner</Label>
+                  <Label className="text-xs text-muted-foreground">Owner</Label>
                   <p className="font-medium">{vendorDetail.name}</p>
                 </div>
                 <div>
-                  <Label className="text-xs text-gray-500">Email</Label>
+                  <Label className="text-xs text-muted-foreground">Email</Label>
                   <p className="text-sm">{vendorDetail.email}</p>
                 </div>
                 <div>
-                  <Label className="text-xs text-gray-500">Phone</Label>
+                  <Label className="text-xs text-muted-foreground">Phone</Label>
                   <p className="text-sm">{vendorDetail.contactPhone}</p>
                 </div>
                 <div>
-                  <Label className="text-xs text-gray-500">Status</Label>
+                  <Label className="text-xs text-muted-foreground">
+                    Status
+                  </Label>
                   <div>
                     <Badge
                       variant={getStatusColor(vendorDetail.verificationStatus)}
@@ -324,7 +330,9 @@ function VendorsPage() {
                   </div>
                 </div>
                 <div>
-                  <Label className="text-xs text-gray-500">Products</Label>
+                  <Label className="text-xs text-muted-foreground">
+                    Products
+                  </Label>
                   <p className="font-medium">{vendorDetail.productCount}</p>
                 </div>
               </div>
@@ -356,7 +364,7 @@ function VendorsPage() {
                                 {doc.documentType.replace(/_/g, " ")}
                               </p>
                               {doc.documentNumber && (
-                                <p className="text-xs text-gray-500">
+                                <p className="text-xs text-muted-foreground">
                                   #{doc.documentNumber}
                                 </p>
                               )}
@@ -372,14 +380,14 @@ function VendorsPage() {
                             href={doc.documentUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline flex items-center gap-1"
+                            className="text-sm text-primary hover:underline flex items-center gap-1"
                           >
                             <ExternalLink className="h-3 w-3" />
                             View Document
                           </a>
 
                           {doc.rejectionReason && (
-                            <p className="text-sm text-red-600 bg-red-50 p-2 rounded">
+                            <p className="text-sm text-destructive bg-destructive/10 p-2 rounded">
                               Rejection: {doc.rejectionReason}
                             </p>
                           )}
@@ -414,14 +422,14 @@ function VendorsPage() {
                     )}
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-sm">
+                  <p className="text-muted-foreground text-sm">
                     No documents uploaded yet
                   </p>
                 )}
               </div>
             </div>
           ) : (
-            <p className="text-gray-500">Vendor not found</p>
+            <p className="text-muted-foreground">Vendor not found</p>
           )}
         </DialogContent>
       </Dialog>

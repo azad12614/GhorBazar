@@ -8,13 +8,7 @@ import { client } from "@/utils/orpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
@@ -196,215 +190,240 @@ function BannersPage() {
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-3xl font-bold mb-1">Banner Management</h1>
-          <p className="text-gray-500">Manage homepage promotional banners</p>
-        </div>
-        <Button onClick={openCreate}>
-          <Plus className="h-4 w-4 mr-1" />
-          Add Banner
-        </Button>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ImageIcon className="h-4 w-4" />
-            Banners
-          </CardTitle>
-          <CardDescription>{banners?.length || 0} banners</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-24 w-full" />
-              ))}
-            </div>
-          ) : banners && banners.length > 0 ? (
-            <div className="space-y-3">
-              {banners.map(
-                (b: {
-                  id: string;
-                  title: string;
-                  subtitle?: string | null;
-                  imageUrl: string;
-                  linkUrl?: string | null;
-                  position: string;
-                  displayOrder: number;
-                  isActive: boolean;
-                }) => (
-                  <div
-                    key={b.id}
-                    className="border rounded-lg p-4 flex gap-4 items-center"
-                  >
-                    <img
-                      src={b.imageUrl}
-                      alt={b.title}
-                      className="h-16 w-24 rounded object-cover bg-gray-100"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).style.display = "none";
-                      }}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">{b.title}</span>
-                        <Badge variant="outline" className="text-xs">
-                          {positionLabel(b.position)}
-                        </Badge>
-                        {!b.isActive && (
-                          <Badge variant="destructive" className="text-xs">
-                            Hidden
-                          </Badge>
-                        )}
-                      </div>
-                      {b.subtitle && (
-                        <p className="text-sm text-gray-500 truncate">
-                          {b.subtitle}
-                        </p>
-                      )}
-                      <p className="text-xs text-gray-400">
-                        Order: {b.displayOrder}
-                        {b.linkUrl && ` | Link: ${b.linkUrl}`}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        onClick={() => toggleActiveMutation.mutate(b)}
-                        title={b.isActive ? "Hide" : "Show"}
-                      >
-                        {b.isActive ? (
-                          <Eye className="h-3 w-3" />
-                        ) : (
-                          <EyeOff className="h-3 w-3" />
-                        )}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        onClick={() => openEdit(b)}
-                      >
-                        <Pencil className="h-3 w-3" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        onClick={() => {
-                          if (confirm("Delete this banner?")) {
-                            deleteMutation.mutate(b.id);
-                          }
-                        }}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  </div>
-                ),
-              )}
-            </div>
-          ) : (
-            <p className="text-center text-gray-500 py-8">
-              No banners yet. Create one to get started.
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Banner Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>
-              {editing ? "Edit Banner" : "Create Banner"}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
+    <div className="min-h-screen bg-background">
+      <div className="p-4 sm:p-6 max-w-5xl mx-auto">
+        <div className="mb-6 rounded-xl border border-border bg-card/50 p-6 shadow-sm backdrop-blur">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <Label>Title</Label>
-              <Input
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Banner title"
-              />
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-1">
+                Banner Management
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Manage homepage promotional banners
+              </p>
             </div>
-            <div>
-              <Label>Subtitle (optional)</Label>
-              <Input
-                value={subtitle}
-                onChange={(e) => setSubtitle(e.target.value)}
-                placeholder="Banner subtitle"
-              />
-            </div>
-            <div>
-              <Label>Image URL</Label>
-              <Input
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="https://..."
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>Link URL (optional)</Label>
-                <Input
-                  value={linkUrl}
-                  onChange={(e) => setLinkUrl(e.target.value)}
-                  placeholder="/products/all"
-                />
-              </div>
-              <div>
-                <Label>Link Text (optional)</Label>
-                <Input
-                  value={linkText}
-                  onChange={(e) => setLinkText(e.target.value)}
-                  placeholder="Shop Now"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>Position</Label>
-                <Select
-                  value={position}
-                  onChange={(e) => setPosition(e.target.value)}
-                >
-                  <option value="hero">Hero</option>
-                  <option value="side_top">Side Top</option>
-                  <option value="side_bottom">Side Bottom</option>
-                </Select>
-              </div>
-              <div>
-                <Label>Display Order</Label>
-                <Input
-                  type="number"
-                  value={displayOrder}
-                  onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                />
-              </div>
-            </div>
+            <Button onClick={openCreate} className="w-full sm:w-auto">
+              <Plus className="h-4 w-4 mr-1" />
+              Add Banner
+            </Button>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handleSave}
-              disabled={
-                !title ||
-                !imageUrl ||
-                createMutation.isPending ||
-                updateMutation.isPending
-              }
-            >
-              {editing ? "Update" : "Create"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </div>
+
+        <Card className="border-border shadow-sm">
+          <CardHeader className="border-b border-border bg-muted/30">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ImageIcon className="h-4 w-4 text-muted-foreground" />
+                <CardTitle className="text-lg">Banners</CardTitle>
+              </div>
+              <Badge variant="secondary" className="text-xs">
+                {banners?.length || 0} total
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="p-4 sm:p-6">
+            {isLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-24 w-full rounded-lg" />
+                ))}
+              </div>
+            ) : banners && banners.length > 0 ? (
+              <div className="space-y-3">
+                {banners.map(
+                  (b: {
+                    id: string;
+                    title: string;
+                    subtitle?: string | null;
+                    imageUrl: string;
+                    linkUrl?: string | null;
+                    position: string;
+                    displayOrder: number;
+                    isActive: boolean;
+                  }) => (
+                    <div
+                      key={b.id}
+                      className="border border-border rounded-lg p-3 sm:p-4 flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center hover:bg-muted/30 transition-colors"
+                    >
+                      <img
+                        src={b.imageUrl}
+                        alt={b.title}
+                        className="h-20 w-full sm:h-16 sm:w-24 rounded object-cover bg-muted flex-shrink-0"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = "none";
+                        }}
+                      />
+                      <div className="flex-1 min-w-0 w-full">
+                        <div className="flex items-start flex-wrap gap-2 mb-1">
+                          <span className="font-medium text-foreground">
+                            {b.title}
+                          </span>
+                          <Badge variant="outline" className="text-xs">
+                            {positionLabel(b.position)}
+                          </Badge>
+                          {!b.isActive && (
+                            <Badge variant="destructive" className="text-xs">
+                              Hidden
+                            </Badge>
+                          )}
+                        </div>
+                        {b.subtitle && (
+                          <p className="text-sm text-muted-foreground truncate mb-1">
+                            {b.subtitle}
+                          </p>
+                        )}
+                        <p className="text-xs text-muted-foreground">
+                          Order: {b.displayOrder}
+                          {b.linkUrl && (
+                            <span className="hidden sm:inline">
+                              {" "}
+                              | Link: {b.linkUrl}
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 self-end sm:self-center">
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          onClick={() => toggleActiveMutation.mutate(b)}
+                          title={b.isActive ? "Hide" : "Show"}
+                        >
+                          {b.isActive ? (
+                            <Eye className="h-4 w-4" />
+                          ) : (
+                            <EyeOff className="h-4 w-4" />
+                          )}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          onClick={() => openEdit(b)}
+                          title="Edit"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          onClick={() => {
+                            if (confirm("Delete this banner?")) {
+                              deleteMutation.mutate(b.id);
+                            }
+                          }}
+                          title="Delete"
+                          className="text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ),
+                )}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+                <ImageIcon className="h-12 w-12 mb-3 opacity-30" />
+                <p className="text-sm">
+                  No banners yet. Create one to get started.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Banner Dialog */}
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>
+                {editing ? "Edit Banner" : "Create Banner"}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label>Title</Label>
+                <Input
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Banner title"
+                />
+              </div>
+              <div>
+                <Label>Subtitle (optional)</Label>
+                <Input
+                  value={subtitle}
+                  onChange={(e) => setSubtitle(e.target.value)}
+                  placeholder="Banner subtitle"
+                />
+              </div>
+              <div>
+                <Label>Image URL</Label>
+                <Input
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                  placeholder="https://..."
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Link URL (optional)</Label>
+                  <Input
+                    value={linkUrl}
+                    onChange={(e) => setLinkUrl(e.target.value)}
+                    placeholder="/products/all"
+                  />
+                </div>
+                <div>
+                  <Label>Link Text (optional)</Label>
+                  <Input
+                    value={linkText}
+                    onChange={(e) => setLinkText(e.target.value)}
+                    placeholder="Shop Now"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Position</Label>
+                  <Select
+                    value={position}
+                    onChange={(e) => setPosition(e.target.value)}
+                  >
+                    <option value="hero">Hero</option>
+                    <option value="side_top">Side Top</option>
+                    <option value="side_bottom">Side Bottom</option>
+                  </Select>
+                </div>
+                <div>
+                  <Label>Display Order</Label>
+                  <Input
+                    type="number"
+                    value={displayOrder}
+                    onChange={(e) => setDisplayOrder(Number(e.target.value))}
+                  />
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSave}
+                disabled={
+                  !title ||
+                  !imageUrl ||
+                  createMutation.isPending ||
+                  updateMutation.isPending
+                }
+              >
+                {editing ? "Update" : "Create"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
     </div>
   );
 }

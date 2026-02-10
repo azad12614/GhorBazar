@@ -1,11 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle,
   XCircle,
   Clock,
-  ArrowLeft,
   User,
   Mail,
   Calendar,
@@ -160,16 +159,12 @@ function RouteComponent() {
   };
 
   return (
-    <div className="container mx-auto py-10">
-      <div className="mb-8">
-        <Link to="/iamadmin">
-          <Button variant="ghost" size="sm" className="mb-4">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Dashboard
-          </Button>
-        </Link>
-        <h1 className="text-4xl font-bold mb-2">Admin Requests</h1>
-        <p className="text-gray-600">Review and manage admin access requests</p>
+    <div className="p-6 max-w-7xl mx-auto">
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold mb-1">Admin Requests</h1>
+        <p className="text-muted-foreground">
+          Review and manage admin access requests
+        </p>
       </div>
 
       <Card>
@@ -211,18 +206,18 @@ function RouteComponent() {
                     <CardContent className="p-6">
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 rounded-full bg-gray-100 flex items-center justify-center">
-                            <User className="h-6 w-6 text-gray-600" />
+                          <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
+                            <User className="h-6 w-6 text-muted-foreground" />
                           </div>
                           <div>
                             <h3 className="font-semibold text-lg">
                               {request.user?.name || "Unknown User"}
                             </h3>
-                            <div className="flex items-center gap-2 text-sm text-gray-500">
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
                               <Mail className="h-3 w-3" />
                               {request.user?.email || "No email"}
                             </div>
-                            <div className="flex items-center gap-2 text-xs text-gray-400 mt-1">
+                            <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
                               <Calendar className="h-3 w-3" />
                               Requested{" "}
                               {new Date(request.createdAt).toLocaleDateString()}
@@ -256,7 +251,7 @@ function RouteComponent() {
                         <h4 className="text-sm font-semibold mb-2">
                           Reason for Request:
                         </h4>
-                        <p className="text-sm text-gray-700 bg-gray-50 p-4 rounded-lg">
+                        <p className="text-sm text-foreground bg-muted p-4 rounded-lg">
                           {request.reason}
                         </p>
                       </div>
@@ -264,17 +259,17 @@ function RouteComponent() {
                       {request.status === "rejected" &&
                         request.rejectionReason && (
                           <div className="mb-4">
-                            <h4 className="text-sm font-semibold mb-2 text-red-600">
+                            <h4 className="text-sm font-semibold mb-2 text-destructive">
                               Rejection Reason:
                             </h4>
-                            <p className="text-sm text-gray-700 bg-red-50 p-4 rounded-lg border border-red-200">
+                            <p className="text-sm text-foreground bg-destructive/10 p-4 rounded-lg border border-destructive/20">
                               {request.rejectionReason}
                             </p>
                           </div>
                         )}
 
                       {request.reviewedBy && request.reviewedAt && (
-                        <div className="text-xs text-gray-500 mb-4">
+                        <div className="text-xs text-muted-foreground mb-4">
                           Reviewed by {request.reviewer?.name || "Admin"} on{" "}
                           {new Date(request.reviewedAt).toLocaleDateString()}
                         </div>
@@ -306,7 +301,7 @@ function RouteComponent() {
                 ))
               ) : (
                 <div className="text-center py-12">
-                  <p className="text-gray-500">
+                  <p className="text-muted-foreground">
                     No {selectedTab === "all" ? "" : selectedTab} requests found
                   </p>
                 </div>
@@ -331,7 +326,7 @@ function RouteComponent() {
               <p className="font-semibold">
                 {selectedRequest.user?.name || "Unknown User"}
               </p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 {selectedRequest.user?.email || "No email"}
               </p>
             </div>
@@ -368,13 +363,13 @@ function RouteComponent() {
                 <p className="font-semibold">
                   {selectedRequest.user?.name || "Unknown User"}
                 </p>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted-foreground">
                   {selectedRequest.user?.email || "No email"}
                 </p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="rejection-reason">
-                  Rejection Reason <span className="text-red-500">*</span>
+                  Rejection Reason <span className="text-destructive">*</span>
                 </Label>
                 <Textarea
                   id="rejection-reason"
@@ -385,7 +380,7 @@ function RouteComponent() {
                   minLength={10}
                   maxLength={500}
                 />
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-muted-foreground">
                   {rejectionReason.length}/500 characters (minimum 10 required)
                 </p>
               </div>

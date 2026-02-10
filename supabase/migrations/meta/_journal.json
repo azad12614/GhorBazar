@@ -5,22 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1770466817761,
-      "tag": "0000_careless_ezekiel",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1770564256590,
-      "tag": "0001_clumsy_ricochet",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1770619100339,
-      "tag": "0002_cool_tag",
+      "when": 1770718511045,
+      "tag": "0013_brainy_loki",
       "breakpoints": true
     }
   ]

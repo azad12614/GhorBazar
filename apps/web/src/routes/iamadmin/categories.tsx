@@ -271,7 +271,7 @@ function CategoriesPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-3xl font-bold mb-1">Category Management</h1>
-          <p className="text-gray-500">
+          <p className="text-muted-foreground">
             Manage product categories and subcategories
           </p>
         </div>
@@ -320,7 +320,7 @@ function CategoriesPage() {
                       <div className="flex items-center gap-3">
                         <button
                           onClick={() => toggleCategory(cat.id)}
-                          className="text-gray-400 hover:text-gray-600"
+                          className="text-muted-foreground hover:text-foreground"
                         >
                           {expandedCategories.has(cat.id) ? (
                             <ChevronDown className="h-4 w-4" />
@@ -340,7 +340,9 @@ function CategoriesPage() {
                               </Badge>
                             )}
                           </div>
-                          <p className="text-xs text-gray-500">/{cat.slug}</p>
+                          <p className="text-xs text-muted-foreground">
+                            /{cat.slug}
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
@@ -381,7 +383,7 @@ function CategoriesPage() {
                     {expandedCategories.has(cat.id) &&
                       cat.subcategories &&
                       cat.subcategories.length > 0 && (
-                        <div className="border-t bg-gray-50 px-4 py-2">
+                        <div className="border-t bg-muted px-4 py-2">
                           {cat.subcategories.map(
                             (sub: {
                               id: string;
@@ -403,7 +405,7 @@ function CategoriesPage() {
                                       Inactive
                                     </Badge>
                                   )}
-                                  <p className="text-xs text-gray-400">
+                                  <p className="text-xs text-muted-foreground">
                                     /{sub.slug}
                                   </p>
                                 </div>
@@ -439,7 +441,7 @@ function CategoriesPage() {
               )}
             </div>
           ) : (
-            <p className="text-center text-gray-500 py-8">
+            <p className="text-center text-muted-foreground py-8">
               No categories yet. Create one to get started.
             </p>
           )}

@@ -173,25 +173,13 @@ export async function createOrderFromCart(
         stockReservedAt: new Date(),
       });
 
-      // For COD: Deduct stock immediately (payment commitment made)
-      // For digital payments: Only reserve stock (payment not confirmed yet)
-      if (paymentMethod === "cod") {
-        // Deduct from actual stock for COD
-        await tx
-          .update(product)
-          .set({
-            stockQuantity: sql`GREATEST(0, ${product.stockQuantity} - ${itemData.quantity})`,
-          })
-          .where(eq(product.id, itemData.productId));
-      } else {
-        // Reserve stock for digital payment orders
-        await tx
-          .update(product)
-          .set({
-            reservedStock: sql`${product.reservedStock} + ${itemData.quantity}`,
-          })
-          .where(eq(product.id, itemData.productId));
-      }
+      // Deduct stock immediately for ALL payment methods
+      await tx
+        .update(product)
+        .set({
+          stockQuantity: sql`GREATEST(0, ${product.stockQuantity} - ${itemData.quantity})`,
+        })
+        .where(eq(product.id, itemData.productId));
     }
 
     // Create initial tracking entry
@@ -382,33 +370,61 @@ export async function updateOrderStatus(
       updatedBy,
     });
 
-    // If cancelled / failed, restore stock correctly for both COD and digital
-    if (newStatus === "cancelled" || newStatus === "failed") {
+    // COD Payment Flow: When moving from out_for_delivery → payment_pending
+    // COD payment marked as pending when delivery starts
+    if (newStatus === "payment_pending") {
+      const paymentRecord = await tx.query.payment.findFirst({
+        where: eq(payment.orderId, orderId),
+      });
+
+      if (paymentRecord?.paymentMethod === "cod") {
+        await tx
+          .update(payment)
+          .set({
+            status: "pending",
+          })
+          .where(eq(payment.id, paymentRecord.id));
+      }
+    }
+
+    // COD Payment Confirmation: When moving to payment_confirmed after cash collection
+    if (newStatus === "payment_confirmed") {
+      const paymentRecord = await tx.query.payment.findFirst({
+        where: eq(payment.orderId, orderId),
+      });
+
+      if (
+        paymentRecord?.paymentMethod === "cod" &&
+        paymentRecord?.status === "pending"
+      ) {
+        await tx
+          .update(payment)
+          .set({
+            status: "completed",
+            verifiedAt: new Date(),
+            verifiedBy: updatedBy || null,
+          })
+          .where(eq(payment.id, paymentRecord.id));
+      }
+    }
+
+    // If cancelled / failed / refunded, restore stock
+    if (
+      newStatus === "cancelled" ||
+      newStatus === "failed" ||
+      newStatus === "refunded"
+    ) {
       const items = await tx.query.orderItem.findMany({
         where: eq(orderItem.orderId, orderId),
       });
 
-      // COD deducted stockQuantity directly; digital only incremented reservedStock
-      const paymentRow = await tx.query.payment.findFirst({
-        where: eq(payment.orderId, orderId),
-      });
-      const isCOD = paymentRow?.paymentMethod === "cod";
-
       for (const item of items) {
-        if (isCOD) {
+        if (!item.stockReleasedAt) {
           // Restore stock that was deducted at order creation
           await tx
             .update(product)
             .set({
               stockQuantity: sql`${product.stockQuantity} + ${item.quantity}`,
-            })
-            .where(eq(product.id, item.productId));
-        } else if (item.stockReservedAt && !item.stockReleasedAt) {
-          // Release reservation made for digital-payment orders
-          await tx
-            .update(product)
-            .set({
-              reservedStock: sql`GREATEST(0, ${product.reservedStock} - ${item.quantity})`,
             })
             .where(eq(product.id, item.productId));
         }
@@ -423,21 +439,13 @@ export async function updateOrderStatus(
       }
     }
 
-    // If delivered, reduce actual stock and release reserved stock
+    // If delivered, mark items as confirmed (stock already deducted at order creation)
     if (newStatus === "delivered") {
       const items = await tx.query.orderItem.findMany({
         where: eq(orderItem.orderId, orderId),
       });
 
       for (const item of items) {
-        await tx
-          .update(product)
-          .set({
-            stockQuantity: sql`GREATEST(0, ${product.stockQuantity} - ${item.quantity})`,
-            reservedStock: sql`GREATEST(0, ${product.reservedStock} - ${item.quantity})`,
-          })
-          .where(eq(product.id, item.productId));
-
         await tx
           .update(orderItem)
           .set({

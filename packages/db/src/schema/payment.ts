@@ -76,6 +76,8 @@ export const payment = pgTable(
 
     // Refund tracking
     refundReason: text("refund_reason"),
+    refundTransactionId: text("refund_transaction_id"),
+    refundPayerPhone: text("refund_payer_phone"),
     refundedAt: timestamp("refunded_at"),
     refundedBy: text("refunded_by").references((): AnyPgColumn => user.id, {
       onDelete: "set null",

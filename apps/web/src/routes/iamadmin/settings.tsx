@@ -145,7 +145,9 @@ function SettingsPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-3xl font-bold mb-1">Platform Settings</h1>
-          <p className="text-gray-500">Configure platform-wide settings</p>
+          <p className="text-muted-foreground">
+            Configure platform-wide settings
+          </p>
         </div>
         <Button variant="outline" onClick={() => setAddDialogOpen(true)}>
           <Plus className="h-4 w-4 mr-1" />
@@ -194,7 +196,7 @@ function SettingsPage() {
                         </Button>
                       )}
                     </div>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-muted-foreground">
                       {setting.description}
                     </p>
                     {setting.key === "announcement_text" ? (
@@ -256,7 +258,7 @@ function SettingsPage() {
                           )}
                         </div>
                         {setting.description && (
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-muted-foreground">
                             {setting.description}
                           </p>
                         )}

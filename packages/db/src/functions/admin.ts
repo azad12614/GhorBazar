@@ -1,7 +1,7 @@
 import { eq, and, or, desc, asc, sql, ilike } from "drizzle-orm";
 import { db } from "../index";
 import { user, vendorProfile } from "../schema/auth";
-import { order } from "../schema/order";
+import { order, orderTracking } from "../schema/order";
 import { payment } from "../schema/payment";
 import { updateOrderStatus } from "./order";
 import { product, category, subcategory } from "../schema/products";
@@ -24,14 +24,16 @@ export async function getPlatformMetrics() {
     .from(user)
     .groupBy(user.role);
 
-  // Order counts by status
+  // Order counts by status, sorted by most recent activity first
   const orderCounts = await db
     .select({
       status: order.status,
       count: sql<number>`cast(count(*) as integer)`,
+      latest: sql<string>`max(${order.createdAt})`,
     })
     .from(order)
-    .groupBy(order.status);
+    .groupBy(order.status)
+    .orderBy(sql`max(${order.createdAt}) desc`);
 
   // Revenue totals
   const revenueResult = await db
@@ -88,12 +90,10 @@ export async function getPlatformMetrics() {
       ),
     },
     orders: {
-      byStatus: Object.fromEntries(
-        orderCounts.map((o: { status: string; count: number }) => [
-          o.status,
-          o.count,
-        ]),
-      ),
+      byStatus: orderCounts.map((o: { status: string; count: number }) => ({
+        status: o.status,
+        count: o.count,
+      })),
       total: orderCounts.reduce(
         (sum: number, o: { status: string; count: number }) => sum + o.count,
         0,
@@ -380,7 +380,6 @@ export async function suspendUser(
   adminId: string,
   reason: string,
 ) {
-  // For vendors, set verification status to suspended
   const targetUser = await db
     .select()
     .from(user)
@@ -388,13 +387,14 @@ export async function suspendUser(
     .limit(1);
 
   if (!targetUser[0]) throw new Error("User not found");
+  if (targetUser[0].role !== "vendor")
+    throw new Error("Only vendors can be suspended");
 
-  if (targetUser[0].role === "vendor") {
-    await db
-      .update(vendorProfile)
-      .set({ verificationStatus: "suspended" })
-      .where(eq(vendorProfile.userId, userId));
-  }
+  // Set vendor profile verification status to suspended
+  await db
+    .update(vendorProfile)
+    .set({ verificationStatus: "suspended" })
+    .where(eq(vendorProfile.userId, userId));
 
   // Log activity
   await db.insert(adminActivityLog).values({
@@ -402,7 +402,7 @@ export async function suspendUser(
     adminId,
     actionType: "user_suspend",
     targetUserId: userId,
-    description: `Suspended user: ${reason}`,
+    description: `Suspended vendor: ${reason}`,
   });
 }
 
@@ -414,13 +414,14 @@ export async function activateUser(userId: string, adminId: string) {
     .limit(1);
 
   if (!targetUser[0]) throw new Error("User not found");
+  if (targetUser[0].role !== "vendor")
+    throw new Error("Only vendors can be activated");
 
-  if (targetUser[0].role === "vendor") {
-    await db
-      .update(vendorProfile)
-      .set({ verificationStatus: "approved" })
-      .where(eq(vendorProfile.userId, userId));
-  }
+  // Restore vendor profile verification status
+  await db
+    .update(vendorProfile)
+    .set({ verificationStatus: "approved" })
+    .where(eq(vendorProfile.userId, userId));
 
   // Log activity
   await db.insert(adminActivityLog).values({
@@ -428,7 +429,7 @@ export async function activateUser(userId: string, adminId: string) {
     adminId,
     actionType: "user_activate",
     targetUserId: userId,
-    description: "Activated user account",
+    description: "Activated vendor account",
   });
 }
 
@@ -540,7 +541,7 @@ export async function getAdminOrderDetail(orderId: string) {
         },
       },
       tracking: {
-        orderBy: [desc(sql`created_at`)],
+        orderBy: [desc(orderTracking.createdAt)],
       },
       payment: true,
     },
@@ -557,8 +558,6 @@ export async function adminUpdateOrderStatus(
   adminId: string,
   notes?: string,
 ) {
-  // Import the function from order module to reuse stock logic
-  const { updateOrderStatus } = await import("./order");
   await updateOrderStatus(orderId, newStatus as any, notes, adminId);
 
   // Log activity
@@ -609,6 +608,7 @@ export async function adminVerifyDigitalPayment(
   orderId: string,
   adminId: string,
   transactionId: string,
+  payerPhone: string,
 ) {
   const paymentRecord = await db.query.payment.findFirst({
     where: eq(payment.orderId, orderId),
@@ -616,17 +616,36 @@ export async function adminVerifyDigitalPayment(
 
   if (!paymentRecord) throw new Error("Payment not found");
 
+  // Validate transaction ID matches buyer's provided transaction ID
+  if (paymentRecord.transactionId) {
+    if (paymentRecord.transactionId.trim() !== transactionId.trim()) {
+      throw new Error(
+        `Transaction ID mismatch. Buyer provided: ${paymentRecord.transactionId}, Admin provided: ${transactionId}`,
+      );
+    }
+  }
+
+  // Validate payer phone matches buyer's provided phone
+  if (paymentRecord.payerPhone) {
+    if (paymentRecord.payerPhone.trim() !== payerPhone.trim()) {
+      throw new Error(
+        `Payer phone number mismatch. Buyer provided: ${paymentRecord.payerPhone}, Admin provided: ${payerPhone}`,
+      );
+    }
+  }
+
   await db
     .update(payment)
     .set({
       status: "completed",
       transactionId,
+      payerPhone,
       verifiedAt: new Date(),
       verifiedBy: adminId,
     })
     .where(eq(payment.id, paymentRecord.id));
 
-  // Update order status
+  // Update order status to payment_confirmed (digital payment flow)
   await db
     .update(order)
     .set({ status: "payment_confirmed" })
@@ -638,7 +657,7 @@ export async function adminVerifyDigitalPayment(
     adminId,
     actionType: "order_update",
     targetResourceId: orderId,
-    description: `Verified digital payment (txn: ${transactionId})`,
+    description: `Verified digital payment (txn: ${transactionId}, phone: ${payerPhone})`,
   });
 }
 
@@ -649,6 +668,8 @@ export async function adminProcessRefund(
   orderId: string,
   adminId: string,
   refundReason: string,
+  refundTransactionId: string,
+  refundPayerPhone: string,
 ) {
   const orderData = await db.query.order.findFirst({
     where: eq(order.id, orderId),
@@ -687,6 +708,8 @@ export async function adminProcessRefund(
       status: "refunded",
       refundedAmount: totalAmount.toFixed(2),
       refundReason,
+      refundTransactionId,
+      refundPayerPhone,
       refundedAt: new Date(),
       refundedBy: adminId,
       updatedAt: new Date(),
@@ -904,6 +927,12 @@ export async function deleteBanner(bannerId: string) {
 export async function getPlatformSettings() {
   return await db.query.platformSetting.findMany({
     orderBy: [asc(platformSetting.key)],
+  });
+}
+
+export async function getPlatformSettingByKey(key: string) {
+  return await db.query.platformSetting.findFirst({
+    where: eq(platformSetting.key, key),
   });
 }
 

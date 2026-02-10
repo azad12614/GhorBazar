@@ -88,6 +88,12 @@ function CheckoutPage() {
     }
   }, [session, sessionLoading, navigate]);
 
+  // Fetch merchant number for payment instructions
+  const { data: merchantData } = useQuery({
+    queryKey: ["merchant-number"],
+    queryFn: () => client.order.getMerchantNumber(),
+  });
+
   // Fetch buyer profile (includes addresses)
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ["buyer-profile"],
@@ -540,6 +546,7 @@ function CheckoutPage() {
             paymentMethod={paymentMethod as "bkash" | "nagad"}
             orderTotal={total}
             isLoading={createOrderMutation.isPending}
+            merchantNumber={merchantData?.merchantNumber}
           />
         )}
     </div>

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { protectedProcedure } from "../index";
+import { publicProcedure, protectedProcedure } from "../index";
 import {
   createOrderFromCart,
   getOrderById,
@@ -8,6 +8,7 @@ import {
   cancelOrder as cancelOrderInDb,
   getPaymentByOrderId,
   updateOrderStatus,
+  getPlatformSettingByKey,
 } from "@GhorBazar/db";
 import { ORPCError } from "@orpc/server";
 
@@ -248,6 +249,14 @@ export const orderRouter = {
         throw new ORPCError("INTERNAL_SERVER_ERROR");
       }
     }),
+
+  /**
+   * Get merchant phone number for payment instructions (public)
+   */
+  getMerchantNumber: publicProcedure.input(z.void()).handler(async () => {
+    const setting = await getPlatformSettingByKey("support_phone");
+    return { merchantNumber: setting?.value || null };
+  }),
 
   /**
    * Request refund after order has shipped
