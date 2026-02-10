@@ -81,8 +81,8 @@ interface PayoutVendorSummary {
   netPayout: string;
   orderCount: number;
   payoutId: string | null;
-  payoutStatus: string;
-  paidAt: string | null;
+  payoutStatus: "pending" | "paid";
+  paidAt: Date | null;
   paymentReference: string | null;
 }
 
@@ -326,12 +326,12 @@ function PayoutsPage() {
       {/* Month selector + filters */}
       <div className="flex flex-col sm:flex-row gap-4">
         {/* Month navigation */}
-        <Card className="flex-shrink-0">
+        <Card className="shrink-0">
           <CardContent className="p-3 flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={prevMonth}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-sm font-medium min-w-[140px] text-center">
+            <span className="text-sm font-medium min-w-35 text-center">
               {formatMonth(selectedMonth)}
             </span>
             <Button
@@ -366,7 +366,7 @@ function PayoutsPage() {
 
         {/* Status filter */}
         <Select
-          className="w-[150px]"
+          className="w-37.5"
           value={statusFilter}
           onChange={(e) => {
             setStatusFilter(e.target.value as PayoutStatus);
@@ -683,7 +683,7 @@ function PayoutsPage() {
               {detailQuery.data.orders.length > 0 && (
                 <div>
                   <h4 className="font-medium text-sm mb-2">Order Breakdown</h4>
-                  <div className="space-y-3 max-h-[300px] overflow-y-auto">
+                  <div className="space-y-3 max-h-75 overflow-y-auto">
                     {detailQuery.data.orders.map((order: PayoutDetailOrder) => (
                       <div
                         key={order.orderId}

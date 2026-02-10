@@ -1,19 +1,8 @@
 import { Facebook, Twitter, Instagram, Linkedin, Mail } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
 
 export function Footer() {
-  const [email, setEmail] = useState("");
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    // TODO: Implement newsletter subscription
-    console.log("Subscribe:", email);
-    setEmail("");
-  };
-
   return (
     <footer className="bg-muted mt-16 border-t">
       <div className="container mx-auto px-4 py-12">
@@ -193,23 +182,18 @@ export function Footer() {
           {/* Newsletter */}
           <div>
             <h4 className="font-semibold mb-4">Newsletter</h4>
-            <p className="text-sm text-muted-foreground mb-4">
+            <p className="text-sm text-muted-foreground mb-3">
               Get exclusive deals and updates
             </p>
-            <form onSubmit={handleSubscribe} className="space-y-2">
-              <Input
-                type="email"
-                placeholder="Your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="bg-background"
-              />
-              <Button type="submit" className="w-full" size="sm">
-                <Mail className="w-4 h-4 mr-2" />
-                Subscribe
-              </Button>
-            </form>
+            <div className="flex items-center gap-2 mb-2">
+              <Mail className="w-4 h-4 text-muted-foreground" />
+              <Badge variant="secondary" className="text-xs">
+                Coming Soon
+              </Badge>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              We&apos;re working on this feature. Stay tuned!
+            </p>
           </div>
         </div>
 

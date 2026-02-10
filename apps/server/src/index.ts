@@ -24,26 +24,26 @@ import { Hono } from "hono";
 import type { Context as HonoContext } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { secureHeaders } from "hono/secure-headers";
 
 const app = new Hono();
 
 app.use(logger());
 
-// Security headers
-app.use("/*", async (c, next) => {
-  await next();
-  c.header("X-Content-Type-Options", "nosniff");
-  c.header("X-Frame-Options", "DENY");
-  c.header("X-XSS-Protection", "1; mode=block");
-  c.header("Referrer-Policy", "strict-origin-when-cross-origin");
-  c.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-  if (env.NODE_ENV === "production") {
-    c.header(
-      "Strict-Transport-Security",
-      "max-age=31536000; includeSubDomains",
-    );
-  }
-});
+// Security headers - using Hono's built-in secure headers middleware
+app.use(
+  secureHeaders({
+    xFrameOptions: "DENY",
+    xXssProtection: "1; mode=block",
+    referrerPolicy: "strict-origin-when-cross-origin",
+    strictTransportSecurity: "max-age=31536000; includeSubDomains",
+    permissionsPolicy: {
+      camera: ["none"],
+      microphone: ["none"],
+      geolocation: ["none"],
+    },
+  }),
+);
 
 app.use(
   "/*",
@@ -192,6 +192,18 @@ app.get("/api-docs", apiDocsRateLimiter, (c) => {
 
 app.get("/", (c) => {
   return c.text("OK");
+});
+
+// Global error handler - never expose raw 500 errors to end-users
+app.onError((err, c) => {
+  console.error(`[${new Date().toISOString()}] Unhandled error:`, err);
+  return c.json(
+    {
+      error:
+        "Something went wrong on our end. Please try again later or contact support if the issue persists.",
+    },
+    500,
+  );
 });
 
 export default app;
