@@ -163,8 +163,10 @@ export async function getAllUsers(options: {
       emailVerified: user.emailVerified,
       image: user.image,
       createdAt: user.createdAt,
+      verificationStatus: vendorProfile.verificationStatus,
     })
     .from(user)
+    .leftJoin(vendorProfile, eq(user.id, vendorProfile.userId))
     .where(whereClause)
     .orderBy(desc(user.createdAt))
     .limit(limit)

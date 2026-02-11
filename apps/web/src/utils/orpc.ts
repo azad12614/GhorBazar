@@ -22,7 +22,6 @@ export const queryClient = new QueryClient({
 });
 
 const link = new RPCLink({
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   url: `${String(env.VITE_SERVER_URL)}/rpc`,
   fetch: (url, options) => {
     return fetch(url, {

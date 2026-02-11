@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 
 import { client } from "@/utils/orpc";
+import { getErrorMessage } from "@/utils/error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -90,10 +91,15 @@ function CategoriesPage() {
     onSuccess: () => {
       toast.success("Category created");
       void queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      void queryClient.invalidateQueries({
+        predicate: (query) =>
+          JSON.stringify(query.queryKey).includes("getCategories"),
+      });
       resetForm();
       setCategoryDialogOpen(false);
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "creating category")),
   });
 
   const updateCategoryMutation = useMutation({
@@ -107,10 +113,15 @@ function CategoriesPage() {
     onSuccess: () => {
       toast.success("Category updated");
       void queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      void queryClient.invalidateQueries({
+        predicate: (query) =>
+          JSON.stringify(query.queryKey).includes("getCategories"),
+      });
       resetForm();
       setCategoryDialogOpen(false);
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "updating category")),
   });
 
   const deleteCategoryMutation = useMutation({
@@ -119,8 +130,13 @@ function CategoriesPage() {
     onSuccess: () => {
       toast.success("Category deleted");
       void queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      void queryClient.invalidateQueries({
+        predicate: (query) =>
+          JSON.stringify(query.queryKey).includes("getCategories"),
+      });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "deleting category")),
   });
 
   const createSubcategoryMutation = useMutation({
@@ -134,10 +150,15 @@ function CategoriesPage() {
     onSuccess: () => {
       toast.success("Subcategory created");
       void queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      void queryClient.invalidateQueries({
+        predicate: (query) =>
+          JSON.stringify(query.queryKey).includes("getCategories"),
+      });
       resetForm();
       setSubcategoryDialogOpen(false);
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "creating subcategory")),
   });
 
   const updateSubcategoryMutation = useMutation({
@@ -151,10 +172,15 @@ function CategoriesPage() {
     onSuccess: () => {
       toast.success("Subcategory updated");
       void queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      void queryClient.invalidateQueries({
+        predicate: (query) =>
+          JSON.stringify(query.queryKey).includes("getCategories"),
+      });
       resetForm();
       setSubcategoryDialogOpen(false);
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "updating subcategory")),
   });
 
   const deleteSubcategoryMutation = useMutation({
@@ -163,8 +189,13 @@ function CategoriesPage() {
     onSuccess: () => {
       toast.success("Subcategory deleted");
       void queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
+      void queryClient.invalidateQueries({
+        predicate: (query) =>
+          JSON.stringify(query.queryKey).includes("getCategories"),
+      });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "deleting subcategory")),
   });
 
   function resetForm() {
@@ -295,7 +326,24 @@ function CategoriesPage() {
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-16 w-full" />
+                <div key={i} className="border rounded-lg p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="h-4 w-4" />
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-2">
+                          <Skeleton className="h-5 w-32" />
+                          <Skeleton className="h-5 w-20 rounded-full" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Skeleton className="h-7 w-7 rounded" />
+                      <Skeleton className="h-7 w-7 rounded" />
+                      <Skeleton className="h-7 w-7 rounded" />
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
           ) : categories && categories.length > 0 ? (
@@ -340,9 +388,6 @@ function CategoriesPage() {
                               </Badge>
                             )}
                           </div>
-                          <p className="text-xs text-muted-foreground">
-                            /{cat.slug}
-                          </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
@@ -405,9 +450,6 @@ function CategoriesPage() {
                                       Inactive
                                     </Badge>
                                   )}
-                                  <p className="text-xs text-muted-foreground">
-                                    /{sub.slug}
-                                  </p>
                                 </div>
                                 <div className="flex items-center gap-1">
                                   <Button
@@ -456,8 +498,8 @@ function CategoriesPage() {
               {editingCategory ? "Edit Category" : "Create Category"}
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div>
+          <div className="space-y-4 px-6 py-5">
+            <div className="space-y-1.5">
               <Label>Name</Label>
               <Input
                 value={name}
@@ -468,7 +510,7 @@ function CategoriesPage() {
                 placeholder="Category name"
               />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label>Slug</Label>
               <Input
                 value={slug}
@@ -476,7 +518,7 @@ function CategoriesPage() {
                 placeholder="category-slug"
               />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label>Description (optional)</Label>
               <Textarea
                 value={description}
@@ -485,13 +527,22 @@ function CategoriesPage() {
                 rows={2}
               />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label>Display Order</Label>
               <Input
                 type="number"
+                min={0}
                 value={displayOrder}
-                onChange={(e) => setDisplayOrder(Number(e.target.value))}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  setDisplayOrder(val < 0 ? 0 : val);
+                }}
               />
+              {displayOrder < 0 && (
+                <p className="text-xs text-destructive mt-1">
+                  Display order cannot be negative
+                </p>
+              )}
             </div>
           </div>
           <DialogFooter>
@@ -506,6 +557,7 @@ function CategoriesPage() {
               disabled={
                 !name ||
                 !slug ||
+                displayOrder < 0 ||
                 createCategoryMutation.isPending ||
                 updateCategoryMutation.isPending
               }
@@ -527,8 +579,8 @@ function CategoriesPage() {
               {editingSubcategory ? "Edit Subcategory" : "Create Subcategory"}
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div>
+          <div className="space-y-4 px-6 py-5">
+            <div className="space-y-1.5">
               <Label>Name</Label>
               <Input
                 value={name}
@@ -539,7 +591,7 @@ function CategoriesPage() {
                 placeholder="Subcategory name"
               />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label>Slug</Label>
               <Input
                 value={slug}
@@ -547,7 +599,7 @@ function CategoriesPage() {
                 placeholder="subcategory-slug"
               />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label>Description (optional)</Label>
               <Textarea
                 value={description}
@@ -556,13 +608,22 @@ function CategoriesPage() {
                 rows={2}
               />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label>Display Order</Label>
               <Input
                 type="number"
+                min={0}
                 value={displayOrder}
-                onChange={(e) => setDisplayOrder(Number(e.target.value))}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  setDisplayOrder(val < 0 ? 0 : val);
+                }}
               />
+              {displayOrder < 0 && (
+                <p className="text-xs text-destructive mt-1">
+                  Display order cannot be negative
+                </p>
+              )}
             </div>
           </div>
           <DialogFooter>
@@ -577,6 +638,7 @@ function CategoriesPage() {
               disabled={
                 !name ||
                 !slug ||
+                displayOrder < 0 ||
                 createSubcategoryMutation.isPending ||
                 updateSubcategoryMutation.isPending
               }

@@ -88,7 +88,7 @@ export async function getVendorPayoutSummary(options: {
     .limit(limit)
     .offset(offset);
 
-  // Get existing payouts for this period
+  // Get existing payouts for this period (there may be multiple per vendor — paid + pending)
   const existingPayouts: PayoutRecord[] = (await db
     .select()
     .from(vendorPayout)
@@ -99,9 +99,20 @@ export async function getVendorPayoutSummary(options: {
       ),
     )) as PayoutRecord[];
 
-  const payoutMap = new Map(
-    existingPayouts.map((p: PayoutRecord) => [p.vendorId, p]),
-  );
+  // Group payouts by vendor — separate paid vs pending
+  const paidPayoutsByVendor = new Map<string, PayoutRecord[]>();
+  const pendingPayoutByVendor = new Map<string, PayoutRecord>();
+
+  for (const p of existingPayouts) {
+    if (p.status === "paid") {
+      const list = paidPayoutsByVendor.get(p.vendorId) || [];
+      list.push(p);
+      paidPayoutsByVendor.set(p.vendorId, list);
+    } else {
+      // Keep only the latest pending payout per vendor
+      pendingPayoutByVendor.set(p.vendorId, p);
+    }
+  }
 
   const COMMISSION_RATE = 5.0; // 5%
 
@@ -114,26 +125,52 @@ export async function getVendorPayoutSummary(options: {
       totalSales: string;
       orderCount: number;
     }) => {
-      const existingPayout = payoutMap.get(v.vendorId);
-      const totalSales = parseFloat(v.totalSales) || 0;
+      const pendingPayout = pendingPayoutByVendor.get(v.vendorId);
+      const paidPayouts = paidPayoutsByVendor.get(v.vendorId) || [];
+
+      const totalPeriodSales = parseFloat(v.totalSales) || 0;
+
+      // Sum up what has already been paid out
+      const alreadyPaidSales = paidPayouts.reduce(
+        (sum, p) => sum + (parseFloat(p.totalSales) || 0),
+        0,
+      );
+
+      // Unpaid sales = total period sales minus already paid out amounts
+      const unpaidSales = Math.max(0, totalPeriodSales - alreadyPaidSales);
       const commissionAmount =
-        Math.round(totalSales * (COMMISSION_RATE / 100) * 100) / 100;
-      const netPayout = Math.round((totalSales - commissionAmount) * 100) / 100;
+        Math.round(unpaidSales * (COMMISSION_RATE / 100) * 100) / 100;
+      const netPayout =
+        Math.round((unpaidSales - commissionAmount) * 100) / 100;
+
+      // If there's a pending payout, show it; if everything is paid, show paid status
+      const effectivePayout =
+        pendingPayout ||
+        (paidPayouts.length > 0 ? paidPayouts[paidPayouts.length - 1] : null);
+      const effectiveStatus: "pending" | "paid" = pendingPayout
+        ? "pending"
+        : unpaidSales > 0
+          ? "pending" // New orders exist but no pending payout yet
+          : paidPayouts.length > 0
+            ? "paid"
+            : "pending";
 
       return {
         vendorId: v.vendorId,
         vendorName: v.vendorName,
         vendorEmail: v.vendorEmail,
         businessName: v.businessName,
-        totalSales: totalSales.toFixed(2),
+        totalSales: unpaidSales.toFixed(2),
         commissionRate: COMMISSION_RATE.toFixed(2),
         commissionAmount: commissionAmount.toFixed(2),
         netPayout: netPayout.toFixed(2),
         orderCount: v.orderCount,
-        payoutId: existingPayout?.id || null,
-        payoutStatus: existingPayout?.status || "pending",
-        paidAt: existingPayout?.paidAt || null,
-        paymentReference: existingPayout?.paymentReference || null,
+        payoutId: pendingPayout?.id || null,
+        payoutStatus: effectiveStatus,
+        paidAt: effectivePayout?.paidAt || null,
+        paymentReference: effectivePayout?.paymentReference || null,
+        // Include paid total for reference
+        alreadyPaidTotal: alreadyPaidSales.toFixed(2),
       };
     },
   );
@@ -299,6 +336,7 @@ export async function getVendorPayoutDetail(
 
 /**
  * Create or update a vendor payout record for a given period.
+ * If a paid payout already exists, a new payout is created for the remaining unpaid orders.
  */
 export async function createVendorPayout(
   vendorId: string,
@@ -306,11 +344,11 @@ export async function createVendorPayout(
   periodEnd: string,
   adminId: string,
 ) {
-  // Calculate the payout
+  // Calculate the full period detail
   const detail = await getVendorPayoutDetail(vendorId, periodStart, periodEnd);
 
-  // Check for existing payout
-  const existing = (await db
+  // Get ALL existing payouts for this vendor + period
+  const existingPayouts = (await db
     .select()
     .from(vendorPayout)
     .where(
@@ -319,33 +357,59 @@ export async function createVendorPayout(
         eq(vendorPayout.periodStart, periodStart),
         eq(vendorPayout.periodEnd, periodEnd),
       ),
-    )
-    .limit(1)) as PayoutRecord[];
+    )) as PayoutRecord[];
 
-  if (existing[0]) {
-    // Update existing payout with recalculated values
-    if (existing[0].status === "paid") {
-      throw new Error(
-        "Cannot update a payout that has already been marked as paid",
-      );
-    }
+  // Sum up already-paid amounts
+  const paidPayouts = existingPayouts.filter((p) => p.status === "paid");
+  const alreadyPaidSales = paidPayouts.reduce(
+    (sum, p) => sum + (parseFloat(p.totalSales) || 0),
+    0,
+  );
 
+  // Find any existing pending payout
+  const pendingPayout = existingPayouts.find((p) => p.status === "pending");
+
+  // Calculate unpaid portion
+  const totalPeriodSales = parseFloat(detail.summary.totalSales) || 0;
+  const unpaidSales = Math.max(0, totalPeriodSales - alreadyPaidSales);
+
+  if (unpaidSales <= 0) {
+    throw new Error("No unpaid sales to create a payout for");
+  }
+
+  const COMMISSION_RATE = 5.0;
+  const commissionAmount =
+    Math.round(unpaidSales * (COMMISSION_RATE / 100) * 100) / 100;
+  const netPayout = Math.round((unpaidSales - commissionAmount) * 100) / 100;
+
+  // Count orders not covered by paid payouts
+  const paidOrderCount = paidPayouts.reduce(
+    (sum, p) => sum + (parseInt(p.orderCount) || 0),
+    0,
+  );
+  const unpaidOrderCount = Math.max(
+    0,
+    detail.summary.orderCount - paidOrderCount,
+  );
+
+  if (pendingPayout) {
+    // Update existing pending payout with recalculated values
     const [updated] = await db
       .update(vendorPayout)
       .set({
-        totalSales: detail.summary.totalSales,
-        commissionRate: detail.summary.commissionRate,
-        commissionAmount: detail.summary.commissionAmount,
-        netPayout: detail.summary.netPayout,
-        orderCount: String(detail.summary.orderCount),
+        totalSales: unpaidSales.toFixed(2),
+        commissionRate: COMMISSION_RATE.toFixed(2),
+        commissionAmount: commissionAmount.toFixed(2),
+        netPayout: netPayout.toFixed(2),
+        orderCount: String(unpaidOrderCount),
       })
-      .where(eq(vendorPayout.id, existing[0].id))
+      .where(eq(vendorPayout.id, pendingPayout.id))
       .returning();
 
     return updated;
   }
 
-  // Create new payout record
+  // Create new payout record (paid payouts remain untouched)
   const [created] = await db
     .insert(vendorPayout)
     .values({
@@ -353,11 +417,11 @@ export async function createVendorPayout(
       vendorId,
       periodStart,
       periodEnd,
-      totalSales: detail.summary.totalSales,
-      commissionRate: detail.summary.commissionRate,
-      commissionAmount: detail.summary.commissionAmount,
-      netPayout: detail.summary.netPayout,
-      orderCount: String(detail.summary.orderCount),
+      totalSales: unpaidSales.toFixed(2),
+      commissionRate: COMMISSION_RATE.toFixed(2),
+      commissionAmount: commissionAmount.toFixed(2),
+      netPayout: netPayout.toFixed(2),
+      orderCount: String(unpaidOrderCount),
       status: "pending",
     })
     .returning();
@@ -368,7 +432,7 @@ export async function createVendorPayout(
     adminId,
     actionType: "other",
     targetUserId: vendorId,
-    description: `Created payout record for period ${periodStart} to ${periodEnd} (Net: ৳${detail.summary.netPayout})`,
+    description: `Created payout record for period ${periodStart} to ${periodEnd} (Net: ৳${netPayout.toFixed(2)})`,
   });
 
   return created;
