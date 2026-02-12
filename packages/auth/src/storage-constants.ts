@@ -9,6 +9,7 @@ export enum StorageBucket {
   PRODUCT_IMG = "Product_Img",
   VENDOR_DOC = "Vendor_Doc",
   SITE_IMG = "Site_Img",
+  BANNER_IMG = "Banner_Img",
 }
 
 // Upload type categories for determining the correct bucket
@@ -17,6 +18,7 @@ export enum UploadType {
   PRODUCT_IMAGE = "product_image",
   VENDOR_DOCUMENT = "vendor_document",
   SITE_IMAGE = "site_image",
+  BANNER_IMAGE = "banner_image",
 }
 
 // Map upload types to their corresponding storage buckets
@@ -26,6 +28,7 @@ const UPLOAD_TYPE_TO_BUCKET_MAP: Record<UploadType, StorageBucket> = {
   [UploadType.PRODUCT_IMAGE]: StorageBucket.PRODUCT_IMG,
   [UploadType.VENDOR_DOCUMENT]: StorageBucket.VENDOR_DOC,
   [UploadType.SITE_IMAGE]: StorageBucket.SITE_IMG,
+  [UploadType.BANNER_IMAGE]: StorageBucket.BANNER_IMG,
 };
 
 /**
@@ -58,6 +61,7 @@ export function getMaxFileSize(bucket: StorageBucket): number {
     [StorageBucket.PRODUCT_IMG]: 20 * 1024 * 1024, // 20MB
     [StorageBucket.VENDOR_DOC]: 20 * 1024 * 1024, // 20MB
     [StorageBucket.SITE_IMG]: 10 * 1024 * 1024, // 10MB
+    [StorageBucket.BANNER_IMG]: 10 * 1024 * 1024, // 10MB
   };
 
   const maxSize = MAX_FILE_SIZES[bucket];
@@ -86,6 +90,7 @@ export function validateFileType(
     [StorageBucket.PRODUCT_IMG]: (ct) => ct.startsWith("image/"),
     [StorageBucket.USER_PROFILE]: (ct) => ct.startsWith("image/"),
     [StorageBucket.SITE_IMG]: (ct) => ct.startsWith("image/"),
+    [StorageBucket.BANNER_IMG]: (ct) => ct.startsWith("image/"),
   };
 
   const validator = validationRules[bucket];
@@ -120,6 +125,12 @@ export function getAllowedMimeTypes(bucket: StorageBucket): string[] {
       "image/webp",
     ],
     [StorageBucket.SITE_IMG]: [
+      "image/jpeg",
+      "image/png",
+      "image/gif",
+      "image/webp",
+    ],
+    [StorageBucket.BANNER_IMG]: [
       "image/jpeg",
       "image/png",
       "image/gif",

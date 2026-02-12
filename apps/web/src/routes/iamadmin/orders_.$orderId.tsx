@@ -13,11 +13,11 @@ import {
   AlertCircle,
   ArrowRight,
   RefreshCw,
-  RotateCcw,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { client } from "@/utils/orpc";
+import { getErrorMessage } from "@/utils/error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -35,7 +35,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-export const Route = createFileRoute("/iamadmin/orders/$orderId")({
+export const Route = createFileRoute("/iamadmin/orders_/$orderId")({
   component: OrderDetailPage,
 });
 
@@ -44,16 +44,18 @@ const ORDER_STATUSES = [
   "payment_pending",
   "payment_confirmed",
   "processing",
-  "ready_to_ship",
   "shipped",
   "in_transit",
-  "out_for_delivery",
   "delivered",
   "cancelled",
   "refund_requested",
   "refunded",
   "failed",
 ];
+
+function formatStatus(status: string): string {
+  return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
 
 function getStatusVariant(
   status: string,
@@ -99,11 +101,9 @@ function getNextStatus(
   if (paymentMethod === "cod") {
     const codFlow: Record<string, string> = {
       pending: "processing",
-      processing: "ready_to_ship",
-      ready_to_ship: "shipped",
+      processing: "shipped",
       shipped: "in_transit",
-      in_transit: "out_for_delivery",
-      out_for_delivery: "payment_pending",
+      in_transit: "payment_pending",
       payment_pending: "payment_confirmed",
       payment_confirmed: "delivered",
     };
@@ -114,11 +114,9 @@ function getNextStatus(
   const digitalFlow: Record<string, string> = {
     pending: "payment_confirmed",
     payment_confirmed: "processing",
-    processing: "ready_to_ship",
-    ready_to_ship: "shipped",
+    processing: "shipped",
     shipped: "in_transit",
-    in_transit: "out_for_delivery",
-    out_for_delivery: "delivered",
+    in_transit: "delivered",
   };
 
   if (currentStatus === "pending" && paymentStatus !== "completed") {
@@ -135,11 +133,9 @@ function getPreviousStatus(
   if (paymentMethod === "cod") {
     const codReverseFlow: Record<string, string> = {
       processing: "pending",
-      ready_to_ship: "processing",
-      shipped: "ready_to_ship",
+      shipped: "processing",
       in_transit: "shipped",
-      out_for_delivery: "in_transit",
-      payment_pending: "out_for_delivery",
+      payment_pending: "in_transit",
       payment_confirmed: "payment_pending",
       delivered: "payment_confirmed",
     };
@@ -149,27 +145,11 @@ function getPreviousStatus(
   const digitalReverseFlow: Record<string, string> = {
     payment_confirmed: "pending",
     processing: "payment_confirmed",
-    ready_to_ship: "processing",
-    shipped: "ready_to_ship",
+    shipped: "processing",
     in_transit: "shipped",
-    out_for_delivery: "in_transit",
-    delivered: "out_for_delivery",
+    delivered: "in_transit",
   };
   return digitalReverseFlow[currentStatus] || null;
-}
-
-function getNextStatusLabel(nextStatus: string): string {
-  const labels: Record<string, string> = {
-    processing: "Start Processing",
-    ready_to_ship: "Ready to Ship",
-    shipped: "Mark as Shipped",
-    in_transit: "Mark In Transit",
-    out_for_delivery: "Out for Delivery",
-    payment_pending: "Payment Pending",
-    payment_confirmed: "Confirm Payment",
-    delivered: "Mark as Delivered",
-  };
-  return labels[nextStatus] || "Next Step";
 }
 
 function OrderDetailPage() {
@@ -205,7 +185,8 @@ function OrderDetailPage() {
       setNewStatus("");
       setStatusNotes("");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "updating order status")),
   });
 
   const verifyDigitalMutation = useMutation({
@@ -224,7 +205,8 @@ function OrderDetailPage() {
       setTransactionId("");
       setPayerPhone("");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "verifying payment")),
   });
 
   const processRefundMutation = useMutation({
@@ -244,7 +226,8 @@ function OrderDetailPage() {
       setRefundPayerPhone("");
       setRefundReason("");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "processing refund")),
   });
 
   if (isLoading) {
@@ -286,7 +269,7 @@ function OrderDetailPage() {
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <Badge variant={getStatusVariant(order.status)} className="text-sm">
-              {order.status.replace(/_/g, " ")}
+              {formatStatus(order.status)}
             </Badge>
 
             {/* Verify Payment - For digital payments at pending */}
@@ -322,13 +305,13 @@ function OrderDetailPage() {
                     updateStatusMutation.mutate({
                       orderId,
                       status: nextStatus,
-                      notes: `Advanced to ${nextStatus.replace(/_/g, " ")}`,
+                      notes: `Advanced to ${formatStatus(nextStatus)}`,
                     });
                   }}
                   disabled={updateStatusMutation.isPending}
                 >
                   <ArrowRight className="mr-2 h-4 w-4" />
-                  {getNextStatusLabel(nextStatus)}
+                  {formatStatus(nextStatus)}
                 </Button>
               ) : null;
             })()}
@@ -353,13 +336,13 @@ function OrderDetailPage() {
                     updateStatusMutation.mutate({
                       orderId,
                       status: prevStatus,
-                      notes: `Reverted to ${prevStatus.replace(/_/g, " ")}`,
+                      notes: `Reverted to ${formatStatus(prevStatus)}`,
                     });
                   }}
                   disabled={updateStatusMutation.isPending}
                 >
-                  <RotateCcw className="mr-2 h-4 w-4" />
-                  Revert
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Revert to {formatStatus(prevStatus)}
                 </Button>
               ) : null;
             })()}
@@ -510,7 +493,7 @@ function OrderDetailPage() {
                               }
                               className="text-xs"
                             >
-                              {track.status.replace(/_/g, " ")}
+                              {formatStatus(track.status)}
                             </Badge>
                             {track.notes && (
                               <p className="text-sm text-muted-foreground mt-1">
@@ -606,7 +589,7 @@ function OrderDetailPage() {
                     </div>
                     {order.payment.paymentMethod === "cod" &&
                       order.payment.status !== "completed" &&
-                      order.status === "out_for_delivery" && (
+                      order.status === "in_transit" && (
                         <div className="rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 p-2">
                           <div className="flex items-center gap-1.5 text-xs text-amber-800 dark:text-amber-200">
                             <AlertCircle className="h-3 w-3 flex-shrink-0" />
@@ -735,17 +718,17 @@ function OrderDetailPage() {
                 Change the status for order {order.orderNumber}
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
-              <div>
+            <div className="space-y-4 px-6 py-5">
+              <div className="space-y-1.5">
                 <Label>Current Status</Label>
                 <Badge
                   variant={getStatusVariant(order.status)}
                   className="ml-2"
                 >
-                  {order.status.replace(/_/g, " ")}
+                  {formatStatus(order.status)}
                 </Badge>
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>New Status</Label>
                 <Select
                   value={newStatus}
@@ -754,29 +737,12 @@ function OrderDetailPage() {
                   <option value="">Select status...</option>
                   {ORDER_STATUSES.filter((s) => s !== order.status).map((s) => (
                     <option key={s} value={s}>
-                      {s.replace(/_/g, " ")}
+                      {formatStatus(s)}
                     </option>
                   ))}
                 </Select>
               </div>
-              {newStatus === "out_for_delivery" &&
-                order.payment?.paymentMethod === "cod" &&
-                order.payment?.status !== "completed" && (
-                  <div className="rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 p-3">
-                    <div className="flex items-start gap-2">
-                      <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-                      <div className="text-xs text-amber-800 dark:text-amber-200">
-                        <strong className="font-semibold">
-                          COD Payment Auto-Completion:
-                        </strong>{" "}
-                        The payment for this COD order will be automatically
-                        marked as <strong>completed</strong> when you update to
-                        {" &quot;"}Out for Delivery{"&quot;"}.
-                      </div>
-                    </div>
-                  </div>
-                )}
-              <div>
+              <div className="space-y-1.5">
                 <Label>Notes (optional)</Label>
                 <Textarea
                   placeholder="Add notes about this status change..."
@@ -821,7 +787,7 @@ function OrderDetailPage() {
                 {order.payment?.paymentMethod.toUpperCase()} payment
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
+            <div className="space-y-4 px-6 py-5">
               <div className="rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 p-3 text-sm">
                 <p className="text-amber-800 dark:text-amber-200">
                   <strong className="text-amber-900 dark:text-amber-100">
@@ -851,7 +817,7 @@ function OrderDetailPage() {
                   </p>
                 </div>
               )}
-              <div>
+              <div className="space-y-1.5">
                 <Label>Transaction ID *</Label>
                 <Input
                   placeholder="Enter transaction ID..."
@@ -860,7 +826,7 @@ function OrderDetailPage() {
                   className="font-mono shadow-sm"
                 />
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>Payer Phone Number *</Label>
                 <Input
                   placeholder="Enter payer phone number..."
@@ -907,8 +873,8 @@ function OrderDetailPage() {
                 {Number(order.payment?.amount || 0).toLocaleString()}
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
-              <div>
+            <div className="space-y-4 px-6 py-5">
+              <div className="space-y-1.5">
                 <Label>Refund Transaction ID *</Label>
                 <Input
                   placeholder="Enter the refund transaction ID..."
@@ -920,7 +886,7 @@ function OrderDetailPage() {
                   Transaction reference for the return payment
                 </p>
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>Payer Phone Number *</Label>
                 <Input
                   placeholder="Phone number where money was sent..."
@@ -933,7 +899,7 @@ function OrderDetailPage() {
                   Account where the refund was sent
                 </p>
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>Refund Reason *</Label>
                 <Textarea
                   placeholder="Enter reason for the refund..."

@@ -5,6 +5,7 @@ import { Search, UserX, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 
 import { client } from "@/utils/orpc";
+import { getErrorMessage } from "@/utils/error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -74,7 +75,8 @@ function UsersPage() {
       setSelectedUserId(null);
       setSuspendReason("");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "suspending user")),
   });
 
   const activateMutation = useMutation({
@@ -83,7 +85,8 @@ function UsersPage() {
       toast.success("User activated");
       void queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "activating user")),
   });
 
   return (
@@ -148,10 +151,31 @@ function UsersPage() {
 
             {/* Table */}
             {isLoading ? (
-              <div className="space-y-3">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Skeleton key={i} className="h-16 w-full rounded-lg" />
-                ))}
+              <div className="space-y-4">
+                <div className="rounded-lg border overflow-hidden">
+                  <div className="bg-muted/50 p-3 flex gap-4">
+                    {["w-32", "w-44", "w-20", "w-20", "w-24", "w-24"].map(
+                      (w, i) => (
+                        <Skeleton key={i} className={`h-4 ${w}`} />
+                      ),
+                    )}
+                  </div>
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <div
+                      key={i}
+                      className="p-3 border-t flex gap-4 items-center"
+                    >
+                      <Skeleton className="h-4 w-28" />
+                      <Skeleton className="h-4 w-40" />
+                      <Skeleton className="h-5 w-16 rounded-full" />
+                      <Skeleton className="h-5 w-16 rounded-full" />
+                      <Skeleton className="h-4 w-20" />
+                      <div className="flex gap-1 ml-auto">
+                        <Skeleton className="h-7 w-20 rounded" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : (
               <>
@@ -189,6 +213,7 @@ function UsersPage() {
                             role: string;
                             emailVerified: Date | null;
                             createdAt: Date;
+                            verificationStatus?: string | null;
                           }) => (
                             <TableRow
                               key={u.id}
@@ -201,17 +226,28 @@ function UsersPage() {
                                 {u.email}
                               </TableCell>
                               <TableCell>
-                                <Badge
-                                  variant={
-                                    u.role === "admin"
-                                      ? "default"
-                                      : u.role === "vendor"
-                                        ? "secondary"
-                                        : "outline"
-                                  }
-                                >
-                                  {u.role}
-                                </Badge>
+                                <div className="flex items-center gap-1.5">
+                                  <Badge
+                                    variant={
+                                      u.role === "admin"
+                                        ? "default"
+                                        : u.role === "vendor"
+                                          ? "secondary"
+                                          : "outline"
+                                    }
+                                  >
+                                    {u.role}
+                                  </Badge>
+                                  {u.role === "vendor" &&
+                                    u.verificationStatus === "suspended" && (
+                                      <Badge
+                                        variant="destructive"
+                                        className="text-xs"
+                                      >
+                                        Suspended
+                                      </Badge>
+                                    )}
+                                </div>
                               </TableCell>
                               <TableCell>
                                 {u.emailVerified ? (
@@ -230,28 +266,33 @@ function UsersPage() {
                               <TableCell className="text-right sticky right-0 bg-background">
                                 {u.role === "vendor" && (
                                   <div className="flex justify-end gap-1 flex-wrap">
-                                    <Button
-                                      variant="ghost"
-                                      size="xs"
-                                      onClick={() => {
-                                        setSelectedUserId(u.id);
-                                        setSuspendDialogOpen(true);
-                                      }}
-                                    >
-                                      <UserX className="h-3 w-3 mr-1" />
-                                      Suspend
-                                    </Button>
-                                    <Button
-                                      variant="ghost"
-                                      size="xs"
-                                      onClick={() =>
-                                        activateMutation.mutate(u.id)
-                                      }
-                                      disabled={activateMutation.isPending}
-                                    >
-                                      <UserCheck className="h-3 w-3 mr-1" />
-                                      Activate
-                                    </Button>
+                                    {u.verificationStatus === "suspended" ? (
+                                      <Button
+                                        variant="ghost"
+                                        size="xs"
+                                        onClick={() =>
+                                          activateMutation.mutate(u.id)
+                                        }
+                                        disabled={activateMutation.isPending}
+                                        className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                                      >
+                                        <UserCheck className="h-3 w-3 mr-1" />
+                                        Unsuspend
+                                      </Button>
+                                    ) : (
+                                      <Button
+                                        variant="ghost"
+                                        size="xs"
+                                        onClick={() => {
+                                          setSelectedUserId(u.id);
+                                          setSuspendDialogOpen(true);
+                                        }}
+                                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                      >
+                                        <UserX className="h-3 w-3 mr-1" />
+                                        Suspend
+                                      </Button>
+                                    )}
                                   </div>
                                 )}
                               </TableCell>
@@ -313,12 +354,14 @@ function UsersPage() {
                 Provide a reason for suspending this user.
               </DialogDescription>
             </DialogHeader>
-            <Textarea
-              placeholder="Reason for suspension (min 10 characters)..."
-              value={suspendReason}
-              onChange={(e) => setSuspendReason(e.target.value)}
-              rows={3}
-            />
+            <div className="px-6 py-5">
+              <Textarea
+                placeholder="Reason for suspension (min 10 characters)..."
+                value={suspendReason}
+                onChange={(e) => setSuspendReason(e.target.value)}
+                rows={3}
+              />
+            </div>
             <DialogFooter>
               <Button
                 variant="outline"

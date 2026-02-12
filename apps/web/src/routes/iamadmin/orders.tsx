@@ -4,16 +4,16 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Search,
   Eye,
-  RefreshCw,
   CheckCircle,
   RotateCcw,
   Truck,
-  AlertCircle,
   ArrowRight,
+  MoreVertical,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { client } from "@/utils/orpc";
+import { getErrorMessage } from "@/utils/error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -37,6 +37,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  DropdownMenuGroup,
+} from "@/components/ui/dropdown-menu";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -54,16 +63,18 @@ const ORDER_STATUSES = [
   "payment_pending",
   "payment_confirmed",
   "processing",
-  "ready_to_ship",
   "shipped",
   "in_transit",
-  "out_for_delivery",
   "delivered",
   "cancelled",
   "refund_requested",
   "refunded",
   "failed",
 ];
+
+function formatStatus(status: string): string {
+  return status.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
 
 function getStatusVariant(
   status: string,
@@ -105,16 +116,14 @@ function getNextStatus(
   paymentMethod?: string,
   paymentStatus?: string,
 ): string | null {
-  // COD Flow: pending → processing → ready_to_ship → shipped → in_transit →
-  //           out_for_delivery → payment_pending → payment_confirmed → delivered
+  // COD Flow: pending → processing → shipped → in_transit →
+  //           payment_pending → payment_confirmed → delivered
   if (paymentMethod === "cod") {
     const codFlow: Record<string, string> = {
       pending: "processing",
-      processing: "ready_to_ship",
-      ready_to_ship: "shipped",
+      processing: "shipped",
       shipped: "in_transit",
-      in_transit: "out_for_delivery",
-      out_for_delivery: "payment_pending",
+      in_transit: "payment_pending",
       payment_pending: "payment_confirmed",
       payment_confirmed: "delivered",
     };
@@ -122,16 +131,13 @@ function getNextStatus(
   }
 
   // Digital Payment Flow: pending → [verify payment] → payment_confirmed →
-  //                       processing → ready_to_ship → shipped → in_transit →
-  //                       out_for_delivery → delivered
+  //                       processing → shipped → in_transit → delivered
   const digitalFlow: Record<string, string> = {
-    pending: "payment_confirmed", // After admin verifies
+    pending: "payment_confirmed",
     payment_confirmed: "processing",
-    processing: "ready_to_ship",
-    ready_to_ship: "shipped",
+    processing: "shipped",
     shipped: "in_transit",
-    in_transit: "out_for_delivery",
-    out_for_delivery: "delivered",
+    in_transit: "delivered",
   };
 
   // For digital payments, can't advance from pending without payment confirmation
@@ -150,11 +156,9 @@ function getPreviousStatus(
   if (paymentMethod === "cod") {
     const codReverseFlow: Record<string, string> = {
       processing: "pending",
-      ready_to_ship: "processing",
-      shipped: "ready_to_ship",
+      shipped: "processing",
       in_transit: "shipped",
-      out_for_delivery: "in_transit",
-      payment_pending: "out_for_delivery",
+      payment_pending: "in_transit",
       payment_confirmed: "payment_pending",
       delivered: "payment_confirmed",
     };
@@ -165,11 +169,9 @@ function getPreviousStatus(
   const digitalReverseFlow: Record<string, string> = {
     payment_confirmed: "pending",
     processing: "payment_confirmed",
-    ready_to_ship: "processing",
-    shipped: "ready_to_ship",
+    shipped: "processing",
     in_transit: "shipped",
-    out_for_delivery: "in_transit",
-    delivered: "out_for_delivery",
+    delivered: "in_transit",
   };
   return digitalReverseFlow[currentStatus] || null;
 }
@@ -228,7 +230,8 @@ function OrdersPage() {
       setNewStatus("");
       setStatusNotes("");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "updating order status")),
   });
 
   const verifyDigitalMutation = useMutation({
@@ -244,7 +247,8 @@ function OrdersPage() {
       setTransactionId("");
       setPayerPhone("");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "verifying payment")),
   });
 
   const processRefundMutation = useMutation({
@@ -262,7 +266,8 @@ function OrdersPage() {
       setRefundPayerPhone("");
       setRefundReason("");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "processing refund")),
   });
 
   return (
@@ -304,9 +309,8 @@ function OrdersPage() {
                   </strong>{" "}
                   Fulfillment first, payment on delivery
                   <div className="mt-1 text-[11px] font-mono bg-blue-100/50 dark:bg-blue-950/50 p-2 rounded">
-                    pending → processing → ready_to_ship → shipped → in_transit
-                    → out_for_delivery → payment_pending → payment_confirmed →
-                    delivered
+                    Pending → Processing → Shipped → In Transit → Payment
+                    Pending → Payment Confirmed → Delivered
                   </div>
                 </div>
                 <div>
@@ -315,9 +319,9 @@ function OrdersPage() {
                   </strong>{" "}
                   Verify payment first, then fulfill
                   <div className="mt-1 text-[11px] font-mono bg-blue-100/50 dark:bg-blue-950/50 p-2 rounded">
-                    pending → [verify with transaction ID + payer number] →
-                    payment_confirmed → processing → ready_to_ship → shipped →
-                    in_transit → out_for_delivery → delivered
+                    Pending → [Verify with Transaction ID + Payer Number] →
+                    Payment Confirmed → Processing → Shipped → In Transit →
+                    Delivered
                   </div>
                 </div>
               </div>
@@ -362,7 +366,7 @@ function OrdersPage() {
                 <option value="">All Statuses</option>
                 {ORDER_STATUSES.map((s) => (
                   <option key={s} value={s}>
-                    {s.replace(/_/g, " ")}
+                    {formatStatus(s)}
                   </option>
                 ))}
               </Select>
@@ -370,10 +374,45 @@ function OrdersPage() {
 
             {/* Table */}
             {isLoading ? (
-              <div className="space-y-3">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Skeleton key={i} className="h-16 w-full rounded-lg" />
-                ))}
+              <div className="space-y-4">
+                {/* Table header skeleton */}
+                <div className="rounded-xl border overflow-hidden">
+                  <div className="bg-muted/50 p-3 flex gap-4">
+                    {[
+                      "w-32",
+                      "w-40",
+                      "w-16",
+                      "w-20",
+                      "w-28",
+                      "w-28",
+                      "w-20",
+                      "w-12",
+                    ].map((w, i) => (
+                      <Skeleton key={i} className={`h-4 ${w}`} />
+                    ))}
+                  </div>
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <div
+                      key={i}
+                      className="p-3 border-t flex gap-4 items-center"
+                    >
+                      <Skeleton className="h-5 w-32 rounded" />
+                      <div className="flex-1 space-y-1">
+                        <Skeleton className="h-4 w-28" />
+                        <Skeleton className="h-3 w-40" />
+                      </div>
+                      <Skeleton className="h-4 w-12" />
+                      <Skeleton className="h-4 w-20" />
+                      <div className="space-y-1">
+                        <Skeleton className="h-5 w-16 rounded-full" />
+                        <Skeleton className="h-5 w-14 rounded-full" />
+                      </div>
+                      <Skeleton className="h-5 w-20 rounded-full" />
+                      <Skeleton className="h-4 w-16" />
+                      <Skeleton className="h-8 w-8 rounded" />
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : (
               <>
@@ -393,16 +432,16 @@ function OrdersPage() {
                         <TableHead className="font-semibold min-w-[100px]">
                           Total
                         </TableHead>
-                        <TableHead className="font-semibold min-w-[120px]">
+                        <TableHead className="font-semibold w-[140px]">
                           Payment
                         </TableHead>
-                        <TableHead className="font-semibold min-w-[140px]">
+                        <TableHead className="font-semibold w-[150px]">
                           Status
                         </TableHead>
                         <TableHead className="font-semibold min-w-[100px]">
                           Date
                         </TableHead>
-                        <TableHead className="text-right font-semibold min-w-[200px] sticky right-0 bg-muted/50">
+                        <TableHead className="text-right font-semibold w-[60px] sticky right-0 bg-muted/50">
                           Actions
                         </TableHead>
                       </TableRow>
@@ -450,7 +489,7 @@ function OrdersPage() {
                                 <span className="text-primary">৳</span>
                                 {Number(o.total).toLocaleString()}
                               </TableCell>
-                              <TableCell>
+                              <TableCell className="w-[140px]">
                                 {o.payment ? (
                                   <div className="space-y-1.5">
                                     <Badge
@@ -459,26 +498,14 @@ function OrdersPage() {
                                     >
                                       {o.payment.paymentMethod.toUpperCase()}
                                     </Badge>
-                                    <div className="flex items-center gap-1.5">
-                                      <Badge
-                                        variant={getPaymentStatusVariant(
-                                          o.payment.status,
-                                        )}
-                                        className="text-xs"
-                                      >
-                                        {o.payment.status}
-                                      </Badge>
-                                      {o.payment.paymentMethod === "cod" &&
-                                        o.payment.status !== "completed" &&
-                                        o.status === "out_for_delivery" && (
-                                          <div className="flex items-center text-xs text-amber-600 dark:text-amber-400">
-                                            <AlertCircle className="h-3 w-3 mr-1" />
-                                            <span className="font-medium">
-                                              Auto-completing
-                                            </span>
-                                          </div>
-                                        )}
-                                    </div>
+                                    <Badge
+                                      variant={getPaymentStatusVariant(
+                                        o.payment.status,
+                                      )}
+                                      className="text-xs mt-1.5"
+                                    >
+                                      {o.payment.status}
+                                    </Badge>
                                   </div>
                                 ) : (
                                   <span className="text-xs text-muted-foreground">
@@ -486,174 +513,173 @@ function OrdersPage() {
                                   </span>
                                 )}
                               </TableCell>
-                              <TableCell>
+                              <TableCell className="w-[150px]">
                                 <Badge
                                   variant={getStatusVariant(o.status)}
-                                  className="text-xs"
+                                  className="text-xs whitespace-nowrap"
                                 >
-                                  {o.status.replace(/_/g, " ")}
+                                  {formatStatus(o.status)}
                                 </Badge>
                               </TableCell>
                               <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                                {new Date(o.createdAt).toLocaleDateString()}
+                                {new Date(o.createdAt).toLocaleDateString(
+                                  "en-GB",
+                                  {
+                                    day: "2-digit",
+                                    month: "2-digit",
+                                    year: "2-digit",
+                                  },
+                                )}
                               </TableCell>
                               <TableCell className="text-right sticky right-0 bg-background">
-                                <div className="flex justify-end gap-1.5 flex-wrap">
-                                  <Link
-                                    to="/iamadmin/orders/$orderId"
-                                    params={{ orderId: o.id }}
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      className="h-8 w-8 p-0"
+                                    >
+                                      <MoreVertical className="h-4 w-4" />
+                                      <span className="sr-only">Open menu</span>
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent
+                                    align="end"
+                                    className="w-56"
                                   >
-                                    <Button
-                                      variant="ghost"
-                                      size="xs"
-                                      className="rounded-md shadow-sm hover:shadow"
-                                    >
-                                      <Eye className="h-3 w-3 mr-1" />
-                                      View
-                                    </Button>
-                                  </Link>
+                                    <DropdownMenuGroup>
+                                      <DropdownMenuLabel>
+                                        Actions
+                                      </DropdownMenuLabel>
 
-                                  {/* Verify Payment - For digital payments at pending status */}
-                                  {o.payment &&
-                                    o.payment.paymentMethod !== "cod" &&
-                                    o.status === "pending" &&
-                                    o.payment.status !== "completed" && (
-                                      <Button
-                                        variant="default"
-                                        size="xs"
-                                        className="text-green-600 hover:text-green-700 rounded-md shadow-sm hover:shadow bg-green-50 dark:bg-green-950 border-green-600"
-                                        onClick={() => {
-                                          setVerifyOrderId(o.id);
-                                          setVerifyPaymentMethod(
-                                            o.payment!.paymentMethod,
-                                          );
-                                          setTransactionId("");
-                                          setPayerPhone("");
-                                          setVerifyDialogOpen(true);
-                                        }}
+                                      <Link
+                                        to="/iamadmin/orders/$orderId"
+                                        params={{ orderId: o.id }}
                                       >
-                                        <CheckCircle className="h-3 w-3 mr-1" />
-                                        Verify Payment
-                                      </Button>
-                                    )}
+                                        <DropdownMenuItem className="cursor-pointer">
+                                          <Eye className="h-4 w-4 mr-2" />
+                                          View Details
+                                        </DropdownMenuItem>
+                                      </Link>
 
-                                  {/* Next Step Button - hidden for cancelled/refund_requested/refunded */}
-                                  {(() => {
-                                    const nextStatus = getNextStatus(
-                                      o.status,
-                                      o.payment?.paymentMethod,
-                                      o.payment?.status,
-                                    );
-                                    return nextStatus &&
-                                      o.status !== "delivered" &&
-                                      o.status !== "cancelled" &&
-                                      o.status !== "refund_requested" &&
-                                      o.status !== "refunded" ? (
-                                      <Button
-                                        variant="default"
-                                        size="xs"
-                                        className="rounded-md shadow-sm hover:shadow"
-                                        onClick={() => {
-                                          updateStatusMutation.mutate({
-                                            orderId: o.id,
-                                            status: nextStatus,
-                                            notes: `Advanced to ${nextStatus.replace(/_/g, " ")}`,
-                                          });
-                                        }}
-                                        disabled={
-                                          updateStatusMutation.isPending
-                                        }
-                                      >
-                                        <ArrowRight className="h-3 w-3 mr-1" />
-                                        Next
-                                      </Button>
-                                    ) : null;
-                                  })()}
+                                      {/* Verify Payment - For digital payments at pending status */}
+                                      {o.payment &&
+                                        o.payment.paymentMethod !== "cod" &&
+                                        o.status === "pending" &&
+                                        o.payment.status !== "completed" && (
+                                          <>
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem
+                                              onClick={() => {
+                                                setVerifyOrderId(o.id);
+                                                setVerifyPaymentMethod(
+                                                  o.payment!.paymentMethod,
+                                                );
+                                                setTransactionId("");
+                                                setPayerPhone("");
+                                                setVerifyDialogOpen(true);
+                                              }}
+                                              className="text-green-600 dark:text-green-400"
+                                            >
+                                              <CheckCircle className="h-4 w-4 mr-2" />
+                                              Verify Payment
+                                            </DropdownMenuItem>
+                                          </>
+                                        )}
 
-                                  {/* Revert Button - hidden for cancelled/refund_requested/refunded */}
-                                  {(() => {
-                                    const prevStatus = getPreviousStatus(
-                                      o.status,
-                                      o.payment?.paymentMethod,
-                                    );
-                                    return prevStatus &&
-                                      o.status !== "pending" &&
-                                      o.status !== "cancelled" &&
-                                      o.status !== "refund_requested" &&
-                                      o.status !== "refunded" &&
-                                      o.status !== "delivered" ? (
-                                      <Button
-                                        variant="ghost"
-                                        size="xs"
-                                        className="text-orange-600 hover:text-orange-700 rounded-md shadow-sm hover:shadow"
-                                        onClick={() => {
-                                          updateStatusMutation.mutate({
-                                            orderId: o.id,
-                                            status: prevStatus,
-                                            notes: `Reverted to ${prevStatus.replace(/_/g, " ")}`,
-                                          });
-                                        }}
-                                        disabled={
-                                          updateStatusMutation.isPending
-                                        }
-                                      >
-                                        <RotateCcw className="h-3 w-3 mr-1" />
-                                        Revert
-                                      </Button>
-                                    ) : null;
-                                  })()}
+                                      {/* Next Step - hidden for terminal statuses */}
+                                      {(() => {
+                                        const nextStatus = getNextStatus(
+                                          o.status,
+                                          o.payment?.paymentMethod,
+                                          o.payment?.status,
+                                        );
+                                        return nextStatus &&
+                                          o.status !== "delivered" &&
+                                          o.status !== "cancelled" &&
+                                          o.status !== "refund_requested" &&
+                                          o.status !== "refunded" ? (
+                                          <>
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem
+                                              onClick={() => {
+                                                updateStatusMutation.mutate({
+                                                  orderId: o.id,
+                                                  status: nextStatus,
+                                                  notes: `Advanced to ${formatStatus(nextStatus)}`,
+                                                });
+                                              }}
+                                              disabled={
+                                                updateStatusMutation.isPending
+                                              }
+                                            >
+                                              <ArrowRight className="h-4 w-4 mr-2" />
+                                              Next: {formatStatus(nextStatus)}
+                                            </DropdownMenuItem>
+                                          </>
+                                        ) : null;
+                                      })()}
 
-                                  {/* Manual Status Change - hidden for terminal states */}
-                                  {![
-                                    "delivered",
-                                    "cancelled",
-                                    "refund_requested",
-                                    "refunded",
-                                    "failed",
-                                  ].includes(o.status) && (
-                                    <Button
-                                      variant="ghost"
-                                      size="xs"
-                                      className="rounded-md shadow-sm hover:shadow text-xs"
-                                      onClick={() => {
-                                        setSelectedOrder({
-                                          id: o.id,
-                                          orderNumber: o.orderNumber,
-                                          status: o.status,
-                                        });
-                                        setNewStatus("");
-                                        setStatusNotes("");
-                                        setStatusDialogOpen(true);
-                                      }}
-                                    >
-                                      <RefreshCw className="h-3 w-3 mr-1" />
-                                      Change
-                                    </Button>
-                                  )}
+                                      {/* Revert - hidden for terminal statuses */}
+                                      {(() => {
+                                        const prevStatus = getPreviousStatus(
+                                          o.status,
+                                          o.payment?.paymentMethod,
+                                        );
+                                        return prevStatus &&
+                                          o.status !== "pending" &&
+                                          o.status !== "cancelled" &&
+                                          o.status !== "refund_requested" &&
+                                          o.status !== "refunded" &&
+                                          o.status !== "delivered" ? (
+                                          <DropdownMenuItem
+                                            onClick={() => {
+                                              updateStatusMutation.mutate({
+                                                orderId: o.id,
+                                                status: prevStatus,
+                                                notes: `Reverted to ${formatStatus(prevStatus)}`,
+                                              });
+                                            }}
+                                            disabled={
+                                              updateStatusMutation.isPending
+                                            }
+                                            className="text-orange-600 dark:text-orange-400"
+                                          >
+                                            <RotateCcw className="h-4 w-4 mr-2" />
+                                            Revert: {formatStatus(prevStatus)}
+                                          </DropdownMenuItem>
+                                        ) : null;
+                                      })()}
 
-                                  {/* Refund Button */}
-                                  {o.payment?.status === "completed" &&
-                                    ["refund_requested", "cancelled"].includes(
-                                      o.status,
-                                    ) && (
-                                      <Button
-                                        variant="ghost"
-                                        size="xs"
-                                        className="text-destructive rounded-md shadow-sm hover:shadow"
-                                        onClick={() => {
-                                          setRefundOrderId(o.id);
-                                          setRefundOrderNumber(o.orderNumber);
-                                          setRefundTransactionId("");
-                                          setRefundPayerPhone("");
-                                          setRefundReason("");
-                                          setRefundDialogOpen(true);
-                                        }}
-                                      >
-                                        <RotateCcw className="h-3 w-3 mr-1" />
-                                        Refund
-                                      </Button>
-                                    )}
-                                </div>
+                                      {/* Refund */}
+                                      {o.payment?.status === "completed" &&
+                                        [
+                                          "refund_requested",
+                                          "cancelled",
+                                        ].includes(o.status) && (
+                                          <>
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem
+                                              onClick={() => {
+                                                setRefundOrderId(o.id);
+                                                setRefundOrderNumber(
+                                                  o.orderNumber,
+                                                );
+                                                setRefundTransactionId("");
+                                                setRefundPayerPhone("");
+                                                setRefundReason("");
+                                                setRefundDialogOpen(true);
+                                              }}
+                                              className="text-destructive"
+                                            >
+                                              <RotateCcw className="h-4 w-4 mr-2" />
+                                              Process Refund
+                                            </DropdownMenuItem>
+                                          </>
+                                        )}
+                                    </DropdownMenuGroup>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
                               </TableCell>
                             </TableRow>
                           ),
@@ -713,17 +739,17 @@ function OrdersPage() {
                 Change the status for order {selectedOrder?.orderNumber}
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
-              <div>
+            <div className="space-y-4 px-6 py-5">
+              <div className="space-y-1.5">
                 <Label>Current Status</Label>
                 <Badge
                   variant={getStatusVariant(selectedOrder?.status || "")}
                   className="ml-2"
                 >
-                  {(selectedOrder?.status || "").replace(/_/g, " ")}
+                  {formatStatus(selectedOrder?.status || "")}
                 </Badge>
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>New Status</Label>
                 <Select
                   value={newStatus}
@@ -734,25 +760,12 @@ function OrdersPage() {
                     (s) => s !== selectedOrder?.status,
                   ).map((s) => (
                     <option key={s} value={s}>
-                      {s.replace(/_/g, " ")}
+                      {formatStatus(s)}
                     </option>
                   ))}
                 </Select>
               </div>
-              {newStatus === "out_for_delivery" && (
-                <div className="rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 p-3">
-                  <div className="flex items-start gap-2">
-                    <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-                    <div className="text-xs text-amber-800 dark:text-amber-200">
-                      <strong className="font-semibold">Note:</strong> If this
-                      is a COD order, the payment will be automatically marked
-                      as <strong>completed</strong> when you update to
-                      {" &quot;"}Out for Delivery{"&quot;"}.
-                    </div>
-                  </div>
-                </div>
-              )}
-              <div>
+              <div className="space-y-1.5">
                 <Label>Notes (optional)</Label>
                 <Textarea
                   placeholder="Add notes about this status change..."
@@ -799,7 +812,7 @@ function OrdersPage() {
                 {verifyPaymentMethod.toUpperCase()} payment
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
+            <div className="space-y-4 px-6 py-5">
               <div className="rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 p-3 text-sm">
                 <p className="text-amber-800 dark:text-amber-200">
                   <strong className="text-amber-900 dark:text-amber-100">
@@ -810,7 +823,7 @@ function OrdersPage() {
                   before confirming payment.
                 </p>
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>Transaction ID *</Label>
                 <Input
                   placeholder="Enter transaction ID..."
@@ -822,7 +835,7 @@ function OrdersPage() {
                   Must match buyer&apos;s submitted transaction ID
                 </p>
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>Payer Phone Number *</Label>
                 <Input
                   placeholder="Enter payer phone number..."
@@ -876,8 +889,8 @@ function OrdersPage() {
                 Process a refund for order {refundOrderNumber}
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
-              <div>
+            <div className="space-y-4 px-6 py-5">
+              <div className="space-y-1.5">
                 <Label>Refund Transaction ID *</Label>
                 <Input
                   placeholder="Enter the refund transaction ID..."
@@ -889,7 +902,7 @@ function OrdersPage() {
                   Transaction reference for the return payment
                 </p>
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>Payer Phone Number *</Label>
                 <Input
                   placeholder="Phone number where money was sent..."
@@ -902,7 +915,7 @@ function OrdersPage() {
                   Account where the refund was sent
                 </p>
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>Refund Reason *</Label>
                 <Textarea
                   placeholder="Enter reason for the refund..."

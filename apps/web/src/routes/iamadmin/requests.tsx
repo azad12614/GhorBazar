@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 
 import { client } from "@/utils/orpc";
+import { getErrorMessage } from "@/utils/error";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -102,7 +103,7 @@ function RouteComponent() {
       setSelectedRequest(null);
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to approve request");
+      toast.error(getErrorMessage(error, "approving request"));
     },
   });
 
@@ -129,7 +130,7 @@ function RouteComponent() {
       setRejectionReason("");
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to reject request");
+      toast.error(getErrorMessage(error, "rejecting request"));
     },
   });
 
@@ -322,7 +323,7 @@ function RouteComponent() {
             </DialogDescription>
           </DialogHeader>
           {selectedRequest && (
-            <div className="py-4">
+            <div className="px-6 py-4">
               <p className="font-semibold">
                 {selectedRequest.user?.name || "Unknown User"}
               </p>
@@ -358,7 +359,7 @@ function RouteComponent() {
             </DialogDescription>
           </DialogHeader>
           {selectedRequest && (
-            <div className="py-4 space-y-4">
+            <div className="px-6 py-4 space-y-4">
               <div>
                 <p className="font-semibold">
                   {selectedRequest.user?.name || "Unknown User"}

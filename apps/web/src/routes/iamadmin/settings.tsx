@@ -5,6 +5,7 @@ import { Save, Plus, Settings } from "lucide-react";
 import { toast } from "sonner";
 
 import { client } from "@/utils/orpc";
+import { getErrorMessage } from "@/utils/error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -98,7 +99,8 @@ function SettingsPage() {
         return next;
       });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "updating settings")),
   });
 
   function getSettingValue(key: string) {

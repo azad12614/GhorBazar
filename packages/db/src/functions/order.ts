@@ -144,7 +144,7 @@ export async function createOrderFromCart(
         id: crypto.randomUUID(),
         orderNumber,
         userId,
-        status: paymentMethod === "cod" ? "payment_pending" : "pending",
+        status: "pending", // All orders start at pending, regardless of payment method
         subtotal: subtotal.toFixed(2),
         deliveryFee: deliveryFee.toFixed(2),
         tax: tax.toFixed(2),

@@ -39,6 +39,7 @@ import {
   getVendorPayoutHistory,
   getAllPayouts,
 } from "@GhorBazar/db";
+import { uploadFile, StorageBucket } from "@GhorBazar/auth/storage-service-s3";
 import { protectedProcedure, o } from "../index";
 
 // Admin-only procedure middleware
@@ -595,6 +596,43 @@ export const adminRouter = {
   getAdminBanners: adminProcedure.input(z.void()).handler(async () => {
     return await getAdminBanners();
   }),
+
+  uploadBannerImage: adminProcedure
+    .input(
+      z.object({
+        base64: z.string(),
+        fileName: z.string(),
+        contentType: z.string(),
+      }),
+    )
+    .handler(async ({ input }) => {
+      const { base64, fileName, contentType } = input;
+
+      if (!contentType.startsWith("image/")) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "Only image files are allowed for banners",
+        });
+      }
+
+      const ext = fileName.split(".").pop() || "jpg";
+      const uniqueName = `banner_${Date.now()}_${crypto.randomUUID().slice(0, 8)}.${ext}`;
+      const path = `banners/${uniqueName}`;
+
+      try {
+        const publicUrl = await uploadFile(
+          StorageBucket.BANNER_IMG,
+          path,
+          base64,
+          contentType,
+        );
+        return { url: publicUrl };
+      } catch (error) {
+        console.error("Banner image upload error:", error);
+        throw new ORPCError("BAD_REQUEST", {
+          message: `Failed to upload banner image: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+      }
+    }),
 
   createBanner: adminProcedure
     .input(

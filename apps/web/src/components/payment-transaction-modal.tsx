@@ -101,21 +101,19 @@ export function PaymentTransactionModal({
     >
       <DialogContent className="max-w-[95vw] sm:max-w-[550px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-xl sm:text-2xl">
-            Complete {paymentMethodName} Payment
-          </DialogTitle>
-          <DialogDescription className="text-xs sm:text-sm">
+          <DialogTitle>Complete {paymentMethodName} Payment</DialogTitle>
+          <DialogDescription>
             Follow the steps below to complete your payment
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3 sm:space-y-4 py-2 sm:py-4">
+        <div className="space-y-4 px-6 py-5">
           {/* Payment Instructions */}
-          <Alert>
+          <Alert className="border-border/60">
             <InfoIcon className="h-4 w-4" />
             <AlertDescription>
               <div className="space-y-2 text-xs sm:text-sm">
-                <p className="font-semibold">Payment Instructions:</p>
+                <p className="font-semibold text-sm">Payment Instructions:</p>
                 <ol className="list-decimal list-inside space-y-1.5 ml-1 sm:ml-2">
                   <li>
                     Open your <strong>{paymentMethodName}</strong> mobile app
@@ -146,7 +144,7 @@ export function PaymentTransactionModal({
 
           {/* Transaction ID Input */}
           <div className="space-y-2">
-            <Label htmlFor="transactionId" className="text-sm sm:text-base">
+            <Label htmlFor="transactionId" className="text-sm font-medium">
               Transaction ID <span className="text-destructive">*</span>
             </Label>
             <Input
@@ -158,9 +156,9 @@ export function PaymentTransactionModal({
                 setError("");
               }}
               disabled={isLoading}
-              className="font-mono text-sm sm:text-base"
+              className="font-mono"
             />
-            <p className="text-[10px] sm:text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               The transaction ID is provided by {paymentMethodName} after you
               complete the payment
             </p>
@@ -168,7 +166,7 @@ export function PaymentTransactionModal({
 
           {/* Payer Phone */}
           <div className="space-y-2">
-            <Label htmlFor="payerPhone" className="text-sm sm:text-base">
+            <Label htmlFor="payerPhone" className="text-sm font-medium">
               Your Phone Number <span className="text-destructive">*</span>
             </Label>
             <Input
@@ -178,9 +176,8 @@ export function PaymentTransactionModal({
               value={payerPhone}
               onChange={(e) => setPayerPhone(e.target.value)}
               disabled={isLoading}
-              className="text-sm sm:text-base"
             />
-            <p className="text-[10px] sm:text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Required for refund verification
             </p>
           </div>
@@ -193,22 +190,16 @@ export function PaymentTransactionModal({
           )}
         </div>
 
-        <DialogFooter className="gap-2">
+        <DialogFooter className="gap-2 sm:gap-0">
           <Button
             variant="outline"
             onClick={handleClose}
             disabled={isLoading}
             type="button"
-            className="w-full sm:w-auto"
           >
             Cancel
           </Button>
-          <Button
-            onClick={handleSubmit}
-            disabled={isLoading}
-            type="button"
-            className="w-full sm:w-auto"
-          >
+          <Button onClick={handleSubmit} disabled={isLoading} type="button">
             {isLoading ? "Processing..." : "Confirm & Place Order"}
           </Button>
         </DialogFooter>

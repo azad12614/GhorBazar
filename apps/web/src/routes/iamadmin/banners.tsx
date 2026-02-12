@@ -1,10 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Pencil, Trash2, ImageIcon, Eye, EyeOff } from "lucide-react";
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  ImageIcon,
+  Eye,
+  EyeOff,
+  Upload,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { client } from "@/utils/orpc";
+import { getErrorMessage } from "@/utils/error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -46,11 +55,63 @@ function BannersPage() {
   const [linkText, setLinkText] = useState("");
   const [position, setPosition] = useState<string>("hero");
   const [displayOrder, setDisplayOrder] = useState(0);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: banners, isLoading } = useQuery({
     queryKey: ["admin-banners"],
     queryFn: () => client.admin.getAdminBanners(),
   });
+
+  const uploadBannerMutation = useMutation({
+    mutationFn: (data: {
+      base64: string;
+      fileName: string;
+      contentType: string;
+    }) => client.admin.uploadBannerImage(data),
+    onSuccess: (data: { url: string }) => {
+      setImageUrl(data.url);
+      setIsUploading(false);
+      toast.success("Image uploaded successfully");
+    },
+    onError: (err: Error) => {
+      setIsUploading(false);
+      toast.error(getErrorMessage(err, "uploading banner image"));
+    },
+  });
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Image must be less than 10MB");
+      return;
+    }
+
+    setIsUploading(true);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const dataUrl = reader.result as string;
+      setImagePreview(dataUrl);
+      uploadBannerMutation.mutate({
+        base64: dataUrl,
+        fileName: file.name,
+        contentType: file.type,
+      });
+    };
+    reader.onerror = () => {
+      toast.error("Failed to read file");
+      setIsUploading(false);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const createMutation = useMutation({
     mutationFn: (data: {
@@ -68,7 +129,8 @@ function BannersPage() {
       resetForm();
       setDialogOpen(false);
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "creating banner")),
   });
 
   const updateMutation = useMutation({
@@ -89,7 +151,8 @@ function BannersPage() {
       resetForm();
       setDialogOpen(false);
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "updating banner")),
   });
 
   const deleteMutation = useMutation({
@@ -98,7 +161,8 @@ function BannersPage() {
       toast.success("Banner deleted");
       void queryClient.invalidateQueries({ queryKey: ["admin-banners"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "deleting banner")),
   });
 
   const toggleActiveMutation = useMutation({
@@ -111,7 +175,8 @@ function BannersPage() {
       toast.success("Banner visibility updated");
       void queryClient.invalidateQueries({ queryKey: ["admin-banners"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "toggling banner status")),
   });
 
   function resetForm() {
@@ -123,6 +188,8 @@ function BannersPage() {
     setPosition("hero");
     setDisplayOrder(0);
     setEditing(null);
+    setImagePreview(null);
+    setIsUploading(false);
   }
 
   function openCreate() {
@@ -225,7 +292,25 @@ function BannersPage() {
             {isLoading ? (
               <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-24 w-full rounded-lg" />
+                  <div
+                    key={i}
+                    className="border border-border rounded-lg p-4 flex gap-4 items-center"
+                  >
+                    <Skeleton className="h-16 w-24 rounded flex-shrink-0" />
+                    <div className="flex-1 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Skeleton className="h-5 w-36" />
+                        <Skeleton className="h-5 w-16 rounded-full" />
+                      </div>
+                      <Skeleton className="h-4 w-48" />
+                      <Skeleton className="h-3 w-24" />
+                    </div>
+                    <div className="flex gap-1">
+                      <Skeleton className="h-8 w-8 rounded" />
+                      <Skeleton className="h-8 w-8 rounded" />
+                      <Skeleton className="h-8 w-8 rounded" />
+                    </div>
+                  </div>
                 ))}
               </div>
             ) : banners && banners.length > 0 ? (
@@ -340,8 +425,8 @@ function BannersPage() {
                 {editing ? "Edit Banner" : "Create Banner"}
               </DialogTitle>
             </DialogHeader>
-            <div className="space-y-4">
-              <div>
+            <div className="space-y-4 px-6 py-5">
+              <div className="space-y-1.5">
                 <Label>Title</Label>
                 <Input
                   value={title}
@@ -349,7 +434,7 @@ function BannersPage() {
                   placeholder="Banner title"
                 />
               </div>
-              <div>
+              <div className="space-y-1.5">
                 <Label>Subtitle (optional)</Label>
                 <Input
                   value={subtitle}
@@ -357,16 +442,54 @@ function BannersPage() {
                   placeholder="Banner subtitle"
                 />
               </div>
-              <div>
-                <Label>Image URL</Label>
-                <Input
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://..."
+              <div className="space-y-1.5">
+                <Label>Banner Image</Label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileSelect}
+                  className="hidden"
                 />
+                <div className="mt-1.5 space-y-2">
+                  {(imagePreview || imageUrl) && (
+                    <div className="relative rounded-lg overflow-hidden border border-border bg-muted">
+                      <img
+                        src={imagePreview || imageUrl}
+                        alt="Banner preview"
+                        className="w-full h-32 object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = "none";
+                        }}
+                      />
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isUploading}
+                      className="gap-1.5"
+                    >
+                      <Upload className="h-3.5 w-3.5" />
+                      {isUploading
+                        ? "Uploading..."
+                        : imageUrl
+                          ? "Change Image"
+                          : "Upload Image"}
+                    </Button>
+                    {imageUrl && (
+                      <span className="text-xs text-muted-foreground truncate max-w-[200px]">
+                        Image uploaded
+                      </span>
+                    )}
+                  </div>
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
                   <Label>Link URL (optional)</Label>
                   <Input
                     value={linkUrl}
@@ -374,7 +497,7 @@ function BannersPage() {
                     placeholder="/products/all"
                   />
                 </div>
-                <div>
+                <div className="space-y-1.5">
                   <Label>Link Text (optional)</Label>
                   <Input
                     value={linkText}
@@ -383,8 +506,8 @@ function BannersPage() {
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
                   <Label>Position</Label>
                   <Select
                     value={position}
@@ -395,7 +518,7 @@ function BannersPage() {
                     <option value="side_bottom">Side Bottom</option>
                   </Select>
                 </div>
-                <div>
+                <div className="space-y-1.5">
                   <Label>Display Order</Label>
                   <Input
                     type="number"

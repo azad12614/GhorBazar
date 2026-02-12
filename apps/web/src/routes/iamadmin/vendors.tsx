@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 
 import { client } from "@/utils/orpc";
+import { getErrorMessage } from "@/utils/error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -85,7 +86,8 @@ function VendorsPage() {
       void queryClient.invalidateQueries({ queryKey: ["admin-vendor-detail"] });
       void queryClient.invalidateQueries({ queryKey: ["admin-vendors"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "approving document")),
   });
 
   const rejectDocMutation = useMutation({
@@ -99,7 +101,8 @@ function VendorsPage() {
       setRejectDocId(null);
       setRejectReason("");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) =>
+      toast.error(getErrorMessage(err, "rejecting document")),
   });
 
   const getStatusColor = (status: string) => {
@@ -291,12 +294,12 @@ function VendorsPage() {
           </DialogHeader>
 
           {detailLoading ? (
-            <div className="space-y-4">
+            <div className="space-y-4 px-6 py-5">
               <Skeleton className="h-20 w-full" />
               <Skeleton className="h-40 w-full" />
             </div>
           ) : vendorDetail ? (
-            <div className="space-y-6">
+            <div className="space-y-6 px-6 py-5">
               {/* Vendor Info */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -429,7 +432,7 @@ function VendorsPage() {
               </div>
             </div>
           ) : (
-            <p className="text-muted-foreground">Vendor not found</p>
+            <p className="text-muted-foreground px-6 py-5">Vendor not found</p>
           )}
         </DialogContent>
       </Dialog>
@@ -443,12 +446,14 @@ function VendorsPage() {
               Provide a reason for rejecting this document.
             </DialogDescription>
           </DialogHeader>
-          <Textarea
-            placeholder="Reason for rejection (min 10 characters)..."
-            value={rejectReason}
-            onChange={(e) => setRejectReason(e.target.value)}
-            rows={3}
-          />
+          <div className="px-6 py-5">
+            <Textarea
+              placeholder="Reason for rejection (min 10 characters)..."
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              rows={3}
+            />
+          </div>
           <DialogFooter>
             <Button
               variant="outline"

@@ -43,7 +43,7 @@ import { Route as VendorProductsIndexRouteImport } from './routes/vendor/product
 import { Route as VendorOrdersIndexRouteImport } from './routes/vendor/orders/index'
 import { Route as VendorProductsAddRouteImport } from './routes/vendor/products/add'
 import { Route as VendorOrdersOrderIdRouteImport } from './routes/vendor/orders/$orderId'
-import { Route as IamadminOrdersOrderIdRouteImport } from './routes/iamadmin/orders.$orderId'
+import { Route as IamadminOrdersOrderIdRouteImport } from './routes/iamadmin/orders_.$orderId'
 import { Route as VendorProductsProductIdEditRouteImport } from './routes/vendor/products/$productId/edit'
 
 const WishlistRoute = WishlistRouteImport.update({
@@ -218,9 +218,9 @@ const VendorOrdersOrderIdRoute = VendorOrdersOrderIdRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const IamadminOrdersOrderIdRoute = IamadminOrdersOrderIdRouteImport.update({
-  id: '/$orderId',
-  path: '/$orderId',
-  getParentRoute: () => IamadminOrdersRoute,
+  id: '/orders_/$orderId',
+  path: '/orders/$orderId',
+  getParentRoute: () => IamadminRouteRoute,
 } as any)
 const VendorProductsProductIdEditRoute =
   VendorProductsProductIdEditRouteImport.update({
@@ -245,7 +245,7 @@ export interface FileRoutesByFullPath {
   '/wishlist': typeof WishlistRoute
   '/iamadmin/banners': typeof IamadminBannersRoute
   '/iamadmin/categories': typeof IamadminCategoriesRoute
-  '/iamadmin/orders': typeof IamadminOrdersRouteWithChildren
+  '/iamadmin/orders': typeof IamadminOrdersRoute
   '/iamadmin/payouts': typeof IamadminPayoutsRoute
   '/iamadmin/requests': typeof IamadminRequestsRoute
   '/iamadmin/settings': typeof IamadminSettingsRoute
@@ -282,7 +282,7 @@ export interface FileRoutesByTo {
   '/wishlist': typeof WishlistRoute
   '/iamadmin/banners': typeof IamadminBannersRoute
   '/iamadmin/categories': typeof IamadminCategoriesRoute
-  '/iamadmin/orders': typeof IamadminOrdersRouteWithChildren
+  '/iamadmin/orders': typeof IamadminOrdersRoute
   '/iamadmin/payouts': typeof IamadminPayoutsRoute
   '/iamadmin/requests': typeof IamadminRequestsRoute
   '/iamadmin/settings': typeof IamadminSettingsRoute
@@ -321,7 +321,7 @@ export interface FileRoutesById {
   '/wishlist': typeof WishlistRoute
   '/iamadmin/banners': typeof IamadminBannersRoute
   '/iamadmin/categories': typeof IamadminCategoriesRoute
-  '/iamadmin/orders': typeof IamadminOrdersRouteWithChildren
+  '/iamadmin/orders': typeof IamadminOrdersRoute
   '/iamadmin/payouts': typeof IamadminPayoutsRoute
   '/iamadmin/requests': typeof IamadminRequestsRoute
   '/iamadmin/settings': typeof IamadminSettingsRoute
@@ -336,7 +336,7 @@ export interface FileRoutesById {
   '/iamadmin/': typeof IamadminIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/products/': typeof ProductsIndexRoute
-  '/iamadmin/orders/$orderId': typeof IamadminOrdersOrderIdRoute
+  '/iamadmin/orders_/$orderId': typeof IamadminOrdersOrderIdRoute
   '/vendor/orders/$orderId': typeof VendorOrdersOrderIdRoute
   '/vendor/products/add': typeof VendorProductsAddRoute
   '/vendor/orders/': typeof VendorOrdersIndexRoute
@@ -451,7 +451,7 @@ export interface FileRouteTypes {
     | '/iamadmin/'
     | '/orders/'
     | '/products/'
-    | '/iamadmin/orders/$orderId'
+    | '/iamadmin/orders_/$orderId'
     | '/vendor/orders/$orderId'
     | '/vendor/products/add'
     | '/vendor/orders/'
@@ -728,12 +728,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VendorOrdersOrderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/iamadmin/orders/$orderId': {
-      id: '/iamadmin/orders/$orderId'
-      path: '/$orderId'
+    '/iamadmin/orders_/$orderId': {
+      id: '/iamadmin/orders_/$orderId'
+      path: '/orders/$orderId'
       fullPath: '/iamadmin/orders/$orderId'
       preLoaderRoute: typeof IamadminOrdersOrderIdRouteImport
-      parentRoute: typeof IamadminOrdersRoute
+      parentRoute: typeof IamadminRouteRoute
     }
     '/vendor/products/$productId/edit': {
       id: '/vendor/products/$productId/edit'
@@ -745,40 +745,30 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface IamadminOrdersRouteChildren {
-  IamadminOrdersOrderIdRoute: typeof IamadminOrdersOrderIdRoute
-}
-
-const IamadminOrdersRouteChildren: IamadminOrdersRouteChildren = {
-  IamadminOrdersOrderIdRoute: IamadminOrdersOrderIdRoute,
-}
-
-const IamadminOrdersRouteWithChildren = IamadminOrdersRoute._addFileChildren(
-  IamadminOrdersRouteChildren,
-)
-
 interface IamadminRouteRouteChildren {
   IamadminBannersRoute: typeof IamadminBannersRoute
   IamadminCategoriesRoute: typeof IamadminCategoriesRoute
-  IamadminOrdersRoute: typeof IamadminOrdersRouteWithChildren
+  IamadminOrdersRoute: typeof IamadminOrdersRoute
   IamadminPayoutsRoute: typeof IamadminPayoutsRoute
   IamadminRequestsRoute: typeof IamadminRequestsRoute
   IamadminSettingsRoute: typeof IamadminSettingsRoute
   IamadminUsersRoute: typeof IamadminUsersRoute
   IamadminVendorsRoute: typeof IamadminVendorsRoute
   IamadminIndexRoute: typeof IamadminIndexRoute
+  IamadminOrdersOrderIdRoute: typeof IamadminOrdersOrderIdRoute
 }
 
 const IamadminRouteRouteChildren: IamadminRouteRouteChildren = {
   IamadminBannersRoute: IamadminBannersRoute,
   IamadminCategoriesRoute: IamadminCategoriesRoute,
-  IamadminOrdersRoute: IamadminOrdersRouteWithChildren,
+  IamadminOrdersRoute: IamadminOrdersRoute,
   IamadminPayoutsRoute: IamadminPayoutsRoute,
   IamadminRequestsRoute: IamadminRequestsRoute,
   IamadminSettingsRoute: IamadminSettingsRoute,
   IamadminUsersRoute: IamadminUsersRoute,
   IamadminVendorsRoute: IamadminVendorsRoute,
   IamadminIndexRoute: IamadminIndexRoute,
+  IamadminOrdersOrderIdRoute: IamadminOrdersOrderIdRoute,
 }
 
 const IamadminRouteRouteWithChildren = IamadminRouteRoute._addFileChildren(

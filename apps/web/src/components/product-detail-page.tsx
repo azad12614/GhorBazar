@@ -290,9 +290,9 @@ export function ProductDetailPage({
         {/* Main Product Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12 mb-12 lg:items-start">
           {/* Product Images Gallery */}
-          <div className="relative space-y-6">
+          <div className="relative space-y-6 lg:sticky lg:top-4">
             {/* Main Image */}
-            <div className="aspect-square rounded-2xl overflow-hidden bg-linear-to-br from-muted/50 to-muted shadow-2xl lg:sticky lg:top-4 group relative">
+            <div className="aspect-square rounded-2xl overflow-hidden bg-linear-to-br from-muted/50 to-muted shadow-2xl group relative">
               {currentImage ? (
                 <img
                   src={currentImage.url}

@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 
 import { client } from "@/utils/orpc";
+import { getErrorMessage } from "@/utils/error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -82,8 +83,9 @@ interface PayoutVendorSummary {
   orderCount: number;
   payoutId: string | null;
   payoutStatus: string;
-  paidAt: string | null;
+  paidAt: Date | null;
   paymentReference: string | null;
+  alreadyPaidTotal: string;
 }
 
 interface PayoutDetailOrder {
@@ -164,30 +166,26 @@ function PayoutsPage() {
   });
 
   // ─── Mutations ───────────────────────────────────────────────
-  const createPayoutMutation = useMutation({
-    mutationFn: (vendorId: string) =>
-      client.admin.createVendorPayout({ vendorId, periodStart, periodEnd }),
-    onSuccess: () => {
-      toast.success("Payout record created");
-      void queryClient.invalidateQueries({
-        queryKey: ["admin", "payoutSummary"],
-      });
-      void queryClient.invalidateQueries({
-        queryKey: ["admin", "payoutDetail"],
-      });
-    },
-    onError: (error: Error) => {
-      toast.error(error.message || "Failed to create payout");
-    },
-  });
-
   const markPaidMutation = useMutation({
-    mutationFn: () =>
-      client.admin.markPayoutAsPaid({
-        payoutId: payingVendor!.payoutId!,
+    mutationFn: async () => {
+      let payoutId = payingVendor!.payoutId;
+
+      // Auto-create payout record if it doesn't exist yet
+      if (!payoutId) {
+        const result = await client.admin.createVendorPayout({
+          vendorId: payingVendor!.vendorId,
+          periodStart,
+          periodEnd,
+        });
+        payoutId = result.payout.id;
+      }
+
+      return client.admin.markPayoutAsPaid({
+        payoutId,
         paymentReference,
         notes: paymentNotes || undefined,
-      }),
+      });
+    },
     onSuccess: () => {
       toast.success("Payout marked as paid");
       setPayingVendor(null);
@@ -201,7 +199,7 @@ function PayoutsPage() {
       });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to mark as paid");
+      toast.error(getErrorMessage(error, "marking payout as paid"));
     },
   });
 
@@ -326,12 +324,12 @@ function PayoutsPage() {
       {/* Month selector + filters */}
       <div className="flex flex-col sm:flex-row gap-4">
         {/* Month navigation */}
-        <Card className="flex-shrink-0">
+        <Card className="shrink-0">
           <CardContent className="p-3 flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={prevMonth}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-sm font-medium min-w-[140px] text-center">
+            <span className="text-sm font-medium min-w-35 text-center">
               {formatMonth(selectedMonth)}
             </span>
             <Button
@@ -366,7 +364,7 @@ function PayoutsPage() {
 
         {/* Status filter */}
         <Select
-          className="w-[150px]"
+          className="w-37.5"
           value={statusFilter}
           onChange={(e) => {
             setStatusFilter(e.target.value as PayoutStatus);
@@ -534,36 +532,16 @@ function PayoutsPage() {
                               </Button>
                               {vendor.payoutStatus !== "paid" &&
                                 parseFloat(vendor.totalSales) > 0 && (
-                                  <>
-                                    {!vendor.payoutId && (
-                                      <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() =>
-                                          createPayoutMutation.mutate(
-                                            vendor.vendorId,
-                                          )
-                                        }
-                                        disabled={
-                                          createPayoutMutation.isPending
-                                        }
-                                      >
-                                        Create
-                                      </Button>
-                                    )}
-                                    {vendor.payoutId && (
-                                      <Button
-                                        size="sm"
-                                        onClick={() => {
-                                          setPayingVendor(vendor);
-                                          setPaymentReference("");
-                                          setPaymentNotes("");
-                                        }}
-                                      >
-                                        Mark Paid
-                                      </Button>
-                                    )}
-                                  </>
+                                  <Button
+                                    size="sm"
+                                    onClick={() => {
+                                      setPayingVendor(vendor);
+                                      setPaymentReference("");
+                                      setPaymentNotes("");
+                                    }}
+                                  >
+                                    Mark Paid
+                                  </Button>
                                 )}
                             </div>
                           </TableCell>
@@ -622,13 +600,13 @@ function PayoutsPage() {
           </DialogHeader>
 
           {detailQuery.isLoading ? (
-            <div className="space-y-3">
+            <div className="space-y-3 px-6 py-5">
               {Array.from({ length: 3 }).map((_, i) => (
                 <Skeleton key={i} className="h-16 w-full" />
               ))}
             </div>
           ) : detailQuery.data ? (
-            <div className="space-y-4">
+            <div className="space-y-4 px-6 py-5">
               {/* Vendor info */}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
@@ -683,7 +661,7 @@ function PayoutsPage() {
               {detailQuery.data.orders.length > 0 && (
                 <div>
                   <h4 className="font-medium text-sm mb-2">Order Breakdown</h4>
-                  <div className="space-y-3 max-h-[300px] overflow-y-auto">
+                  <div className="space-y-3 max-h-75 overflow-y-auto">
                     {detailQuery.data.orders.map((order: PayoutDetailOrder) => (
                       <div
                         key={order.orderId}
@@ -761,7 +739,9 @@ function PayoutsPage() {
               )}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No data available</p>
+            <p className="text-sm text-muted-foreground px-6 py-5">
+              No data available
+            </p>
           )}
         </DialogContent>
       </Dialog>
@@ -773,7 +753,7 @@ function PayoutsPage() {
             <DialogTitle>Mark Payout as Paid</DialogTitle>
           </DialogHeader>
           {payingVendor && (
-            <div className="space-y-4">
+            <div className="space-y-4 px-6 py-5">
               <div className="bg-muted rounded-lg p-4 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Vendor</span>

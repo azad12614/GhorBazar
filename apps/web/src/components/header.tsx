@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { authClient } from "@/lib/auth-client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Search,
   Heart,
@@ -52,6 +52,7 @@ export default function Header() {
   const [showCategories, setShowCategories] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const categoriesRef = useRef<HTMLDivElement>(null);
 
   // Clear cart cache when user signs out
   useEffect(() => {
@@ -59,6 +60,26 @@ export default function Header() {
       queryClient.removeQueries({ queryKey: ["cart"] });
     }
   }, [session?.user, isClient]);
+
+  // Handle click outside to close categories dropdown
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        categoriesRef.current &&
+        !categoriesRef.current.contains(event.target as Node)
+      ) {
+        setShowCategories(false);
+      }
+    };
+
+    if (showCategories) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showCategories]);
 
   // Get search from URL
   const getSearchFromUrl = () => {
@@ -313,7 +334,7 @@ export default function Header() {
         <div className="max-w-[1400px] mx-auto px-4 lg:px-6">
           <div className="flex items-center gap-4 h-12">
             {/* All Categories Dropdown */}
-            <div className="relative">
+            <div className="relative" ref={categoriesRef}>
               <button
                 onClick={() => setShowCategories(!showCategories)}
                 className="flex items-center gap-2 px-4 py-2 bg-[#1eb3e0] text-white rounded-lg text-sm font-medium hover:bg-[#1eb3e0]/90 transition-colors"
