@@ -271,6 +271,10 @@ export async function getAllProducts(
     conditions.push(sql`${product.salePrice} IS NOT NULL`);
   }
 
+  if (filters.rating !== undefined) {
+    conditions.push(gte(product.rating, filters.rating.toString()));
+  }
+
   if (filters.search) {
     conditions.push(
       or(
