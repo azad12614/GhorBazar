@@ -155,11 +155,28 @@ export async function getVendorPayoutSummary(options: {
             ? "paid"
             : "pending";
 
+      // Gross commission and net payable (on full period sales)
+      const grossCommission =
+        Math.round(totalPeriodSales * (COMMISSION_RATE / 100) * 100) / 100;
+      const grossNetPayable =
+        Math.round((totalPeriodSales - grossCommission) * 100) / 100;
+
+      // Already paid net amount (from paid payout records)
+      const alreadyPaidNet = paidPayouts.reduce(
+        (sum, p) => sum + (parseFloat(p.netPayout) || 0),
+        0,
+      );
+
       return {
         vendorId: v.vendorId,
         vendorName: v.vendorName,
         vendorEmail: v.vendorEmail,
         businessName: v.businessName,
+        // Gross figures (never go to 0 after payment)
+        grossSales: totalPeriodSales.toFixed(2),
+        grossCommission: grossCommission.toFixed(2),
+        grossNetPayable: grossNetPayable.toFixed(2),
+        // Unpaid figures (for "mark as paid" logic)
         totalSales: unpaidSales.toFixed(2),
         commissionRate: COMMISSION_RATE.toFixed(2),
         commissionAmount: commissionAmount.toFixed(2),
@@ -169,8 +186,9 @@ export async function getVendorPayoutSummary(options: {
         payoutStatus: effectiveStatus,
         paidAt: effectivePayout?.paidAt || null,
         paymentReference: effectivePayout?.paymentReference || null,
-        // Include paid total for reference
+        // Already disbursed
         alreadyPaidTotal: alreadyPaidSales.toFixed(2),
+        alreadyPaidNet: alreadyPaidNet.toFixed(2),
       };
     },
   );
@@ -190,8 +208,41 @@ export async function getVendorPayoutSummary(options: {
     .innerJoin(vendorProfile, eq(user.id, vendorProfile.userId))
     .where(and(...conditions));
 
+  // ─── Overview metrics (computed from ALL vendors in result, not just filtered page) ───
+  const overview = result.reduce(
+    (acc, v) => {
+      acc.grossSales += parseFloat(v.grossSales);
+      acc.totalCommission += parseFloat(v.grossCommission);
+      acc.totalNetPayable += parseFloat(v.grossNetPayable);
+      acc.totalPaid += parseFloat(v.alreadyPaidNet);
+      acc.totalPending += parseFloat(v.netPayout);
+      if (v.payoutStatus === "paid") acc.paidVendorCount++;
+      else acc.pendingVendorCount++;
+      return acc;
+    },
+    {
+      grossSales: 0,
+      totalCommission: 0,
+      totalNetPayable: 0,
+      totalPaid: 0,
+      totalPending: 0,
+      paidVendorCount: 0,
+      pendingVendorCount: 0,
+    },
+  );
+
   return {
     vendors: filtered,
+    overview: {
+      grossSales: overview.grossSales.toFixed(2),
+      totalCommission: overview.totalCommission.toFixed(2),
+      totalNetPayable: overview.totalNetPayable.toFixed(2),
+      totalPaid: overview.totalPaid.toFixed(2),
+      totalPending: overview.totalPending.toFixed(2),
+      paidVendorCount: overview.paidVendorCount,
+      pendingVendorCount: overview.pendingVendorCount,
+      vendorCount: result.length,
+    },
     period: { start: periodStart, end: periodEnd },
     pagination: {
       totalCount: totalResult[0]?.count || 0,
@@ -585,5 +636,106 @@ export async function getAllPayouts(options: {
       currentPage: page,
       pageSize: limit,
     },
+  };
+}
+
+/**
+ * Get yearly payout overview with monthly breakdown.
+ * Aggregates all delivered order sales by month for the given year.
+ */
+export async function getYearlyPayoutOverview(year: number) {
+  const yearStart = `${year}-01-01`;
+  const yearEnd = `${year}-12-31`;
+
+  // Get monthly sales breakdown from delivered orders
+  const monthlySales = (await db.execute(sql`
+    SELECT
+      EXTRACT(MONTH FROM o.delivered_at)::integer AS month,
+      COALESCE(SUM(CAST(oi.subtotal AS numeric)), 0)::numeric(12,2) AS gross_sales,
+      COUNT(DISTINCT o.id)::integer AS order_count
+    FROM order_item oi
+    INNER JOIN "order" o ON oi.order_id = o.id
+    WHERE o.status = 'delivered'
+      AND o.delivered_at >= ${yearStart}::date
+      AND o.delivered_at < (${yearEnd}::date + interval '1 day')
+    GROUP BY EXTRACT(MONTH FROM o.delivered_at)
+    ORDER BY month
+  `)) as {
+    rows: { month: number; gross_sales: string; order_count: number }[];
+  };
+
+  // Get total paid out for the year from payout records
+  const paidResult = (await db.execute(sql`
+    SELECT
+      COALESCE(SUM(CAST(total_sales AS numeric)), 0)::numeric(12,2) AS total_paid_sales,
+      COALESCE(SUM(CAST(net_payout AS numeric)), 0)::numeric(12,2) AS total_paid_net,
+      COALESCE(SUM(CAST(commission_amount AS numeric)), 0)::numeric(12,2) AS total_paid_commission,
+      COUNT(*)::integer AS paid_count
+    FROM vendor_payout
+    WHERE status = 'paid'
+      AND period_start >= ${yearStart}::date
+      AND period_end <= ${yearEnd}::date
+  `)) as {
+    rows: {
+      total_paid_sales: string;
+      total_paid_net: string;
+      total_paid_commission: string;
+      paid_count: number;
+    }[];
+  };
+
+  const COMMISSION_RATE = 5.0;
+
+  // Build monthly breakdown (12 months)
+  const salesByMonth = new Map<
+    number,
+    { grossSales: number; orderCount: number }
+  >();
+  for (const row of monthlySales.rows) {
+    salesByMonth.set(row.month, {
+      grossSales: parseFloat(row.gross_sales) || 0,
+      orderCount: row.order_count || 0,
+    });
+  }
+
+  const monthlyBreakdown = Array.from({ length: 12 }, (_, i) => {
+    const month = i + 1;
+    const data = salesByMonth.get(month) || { grossSales: 0, orderCount: 0 };
+    const commission =
+      Math.round(data.grossSales * (COMMISSION_RATE / 100) * 100) / 100;
+    const netPayable = Math.round((data.grossSales - commission) * 100) / 100;
+    return {
+      month,
+      grossSales: data.grossSales.toFixed(2),
+      commission: commission.toFixed(2),
+      netPayable: netPayable.toFixed(2),
+      orderCount: data.orderCount,
+    };
+  });
+
+  // Yearly totals
+  const yearlyGrossSales = monthlyBreakdown.reduce(
+    (sum, m) => sum + parseFloat(m.grossSales),
+    0,
+  );
+  const yearlyCommission =
+    Math.round(yearlyGrossSales * (COMMISSION_RATE / 100) * 100) / 100;
+  const yearlyNetPayable =
+    Math.round((yearlyGrossSales - yearlyCommission) * 100) / 100;
+
+  const paid = paidResult.rows[0];
+  const totalPaidNet = parseFloat(paid?.total_paid_net || "0");
+  const totalPaidCommission = parseFloat(paid?.total_paid_commission || "0");
+
+  return {
+    year,
+    grossSales: yearlyGrossSales.toFixed(2),
+    totalCommission: yearlyCommission.toFixed(2),
+    totalNetPayable: yearlyNetPayable.toFixed(2),
+    totalPaid: totalPaidNet.toFixed(2),
+    totalPaidCommission: totalPaidCommission.toFixed(2),
+    totalPending: Math.max(0, yearlyNetPayable - totalPaidNet).toFixed(2),
+    totalOrders: monthlyBreakdown.reduce((sum, m) => sum + m.orderCount, 0),
+    monthlyBreakdown,
   };
 }

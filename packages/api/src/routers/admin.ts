@@ -38,6 +38,7 @@ import {
   markPayoutAsPaid,
   getVendorPayoutHistory,
   getAllPayouts,
+  getYearlyPayoutOverview,
 } from "@GhorBazar/db";
 import { uploadFile, StorageBucket } from "@GhorBazar/auth/storage-service-s3";
 import { protectedProcedure, o } from "../index";
@@ -780,5 +781,15 @@ export const adminRouter = {
     )
     .handler(async ({ input }) => {
       return await getAllPayouts(input);
+    }),
+
+  getYearlyPayoutOverview: adminProcedure
+    .input(
+      z.object({
+        year: z.number().min(2020).max(2100),
+      }),
+    )
+    .handler(async ({ input }) => {
+      return await getYearlyPayoutOverview(input.year);
     }),
 };
