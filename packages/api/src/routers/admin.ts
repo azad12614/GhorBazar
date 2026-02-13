@@ -13,6 +13,8 @@ import {
   rejectVendorDocument,
   suspendUser,
   activateUser,
+  getAdminProducts,
+  adminUpdateProductStatus,
   getAdminOrders,
   getAdminOrderDetail,
   adminUpdateOrderStatus,
@@ -377,6 +379,40 @@ export const adminRouter = {
     .handler(async ({ input, context }) => {
       await activateUser(input.userId, context.session.user.id!);
       return { success: true, message: "User activated" };
+    }),
+
+  // ─── Product Management ──────────────────────────────────────────
+
+  getAdminProducts: adminProcedure
+    .input(
+      z.object({
+        status: z.string().optional(),
+        search: z.string().optional(),
+        page: z.number().min(1).default(1),
+        limit: z.number().min(1).max(100).default(20),
+      }),
+    )
+    .handler(async ({ input }) => {
+      return await getAdminProducts(input);
+    }),
+
+  updateProductStatus: adminProcedure
+    .input(
+      z.object({
+        productId: z.string(),
+        status: z.enum(["active", "inactive"]),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      await adminUpdateProductStatus(
+        input.productId,
+        input.status,
+        context.session.user.id!,
+      );
+      return {
+        success: true,
+        message: `Product status updated to ${input.status}`,
+      };
     }),
 
   // ─── US-6.3: Order Oversight ──────────────────────────────────────

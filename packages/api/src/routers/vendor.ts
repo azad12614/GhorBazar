@@ -759,6 +759,17 @@ export const vendorRouter = {
       return { success: true };
     }),
 
+  // Get vendor revenue for current month
+  getRevenue: protectedProcedure.handler(async ({ context }) => {
+    const userRole = context.session?.user?.role;
+    if (userRole !== "vendor") {
+      throw new ORPCError("FORBIDDEN");
+    }
+
+    const { getVendorRevenue } = await import("@GhorBazar/db");
+    return await getVendorRevenue(context.session.user.id);
+  }),
+
   // Get vendor product count (for dashboard)
   getProductCount: protectedProcedure.handler(async ({ context }) => {
     const userRole = context.session?.user?.role;

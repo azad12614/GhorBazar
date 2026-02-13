@@ -59,6 +59,13 @@ function VendorDashboard() {
     },
   });
 
+  const { data: revenueData } = useQuery({
+    queryKey: ["vendor", "revenue"],
+    queryFn: async () => {
+      return await client.vendor.getRevenue();
+    },
+  });
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-soft">
@@ -74,6 +81,7 @@ function VendorDashboard() {
   const isVerified = vendorProfile?.verificationStatus === "approved";
   const isPending = vendorProfile?.verificationStatus === "pending";
   const isRejected = vendorProfile?.verificationStatus === "rejected";
+  const isSuspended = vendorProfile?.verificationStatus === "suspended";
 
   return (
     <div className="min-h-screen bg-gradient-soft">
@@ -155,6 +163,38 @@ function VendorDashboard() {
                 <p className="text-sm text-muted-foreground">
                   Your vendor account verification was rejected. Please contact
                   support for more information.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {isSuspended && (
+          <div className="mb-6 rounded-2xl border border-destructive/30 bg-destructive/5 p-5">
+            <div className="flex items-start gap-4">
+              <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center flex-shrink-0">
+                <svg
+                  className="h-5 w-5 text-destructive"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+                  />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <h3 className="font-semibold text-foreground mb-1">
+                  Account Suspended
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Your account has been suspended. Your products are no longer
+                  visible to buyers. Please contact support for more
+                  information.
                 </p>
               </div>
             </div>
@@ -249,10 +289,14 @@ function VendorDashboard() {
               <CardDescription className="text-xs uppercase tracking-wider">
                 Revenue
               </CardDescription>
-              <CardTitle className="text-3xl font-bold">৳0</CardTitle>
+              <CardTitle className="text-3xl font-bold">
+                ৳{Number(revenueData?.monthlyRevenue || 0).toLocaleString()}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-xs text-muted-foreground">This month</p>
+              <p className="text-xs text-muted-foreground">
+                This month ({revenueData?.deliveredOrderCount || 0} delivered)
+              </p>
             </CardContent>
           </Card>
 
