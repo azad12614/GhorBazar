@@ -14,6 +14,7 @@ import { seedBanners } from "./seeds/banners.seed";
 import { seedOrders } from "./seeds/orders.seed";
 import { seedCartAndWishlist } from "./seeds/cart-wishlist.seed";
 import { seedNotifications } from "./seeds/notifications.seed";
+import { seedReviews } from "./seeds/reviews.seed";
 
 export async function seed() {
   console.log("🌱 Starting database seeding...\n");
@@ -42,16 +43,23 @@ export async function seed() {
     const { buyerId } = await seedBuyers();
 
     // 6. Orders & Payments
-    const { orderId, orderNumber } = await seedOrders({
+    const { orderId, orderNumber, orderItems } = await seedOrders({
       buyerId,
       productRecords,
       vendorRecords: vendors,
     });
 
-    // 7. Cart & Wishlist
+    // 7. Product Reviews
+    await seedReviews({
+      buyerId,
+      orderId,
+      orderItems,
+    });
+
+    // 8. Cart & Wishlist
     await seedCartAndWishlist({ buyerId, productRecords });
 
-    // 8. Notifications
+    // 9. Notifications
     await seedNotifications({
       buyerId,
       vendorRecords: vendors,
@@ -67,7 +75,7 @@ export async function seed() {
     console.log(`   • ${subcategories.length} Subcategories`);
     console.log(`   • ${productRecords.length} Products`);
     console.log(`   • 1 Buyer with cart & wishlist`);
-    console.log(`   • 1 Sample order`);
+    console.log(`   • 1 Sample order with reviews`);
     console.log(`   • Banners & Featured products`);
     console.log(`   • Notifications`);
   } catch (error) {

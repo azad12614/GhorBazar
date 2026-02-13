@@ -120,13 +120,7 @@ export const adminRouter = {
       const request = await db.query.adminRequest.findFirst({
         where: eq(adminRequest.userId, userId),
         with: {
-          reviewer: {
-            columns: {
-              id: true,
-              name: true,
-              email: true,
-            },
-          },
+          reviewer: true,
         },
       });
 
@@ -151,22 +145,8 @@ export const adminRouter = {
                 input.status as "pending" | "approved" | "rejected",
               ),
         with: {
-          user: {
-            columns: {
-              id: true,
-              name: true,
-              email: true,
-              role: true,
-              createdAt: true,
-            },
-          },
-          reviewer: {
-            columns: {
-              id: true,
-              name: true,
-              email: true,
-            },
-          },
+          user: true,
+          reviewer: true,
         },
       });
 

@@ -47,15 +47,16 @@ export async function seedOrders(context: {
       unitPrice: "500.00",
       salePrice: "480.00",
       subtotal: "9600.00",
-      status: "confirmed",
+      status: "confirmed" as const,
       stockReservedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
       stockReleasedAt: new Date(),
     },
   ];
 
-  await db
+  const insertedOrderItems = await db
     .insert(orderItem)
-    .values(orderItems.filter((i) => i.productId && i.vendorId));
+    .values(orderItems.filter((i) => i.productId && i.vendorId))
+    .returning();
 
   const trackingEntries = [
     {
@@ -120,5 +121,5 @@ export async function seedOrders(context: {
 
   console.log("✅ Created payment record");
 
-  return { orderId, orderNumber };
+  return { orderId, orderNumber, orderItems: insertedOrderItems };
 }

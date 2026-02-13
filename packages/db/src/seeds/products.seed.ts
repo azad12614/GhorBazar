@@ -32,7 +32,7 @@ export async function seedProducts(context: SeedContext) {
       rating: "4.8",
       reviewCount: 42,
       thumbnail:
-        "https://bsrm.com/wp-content/uploads/2022/08/birds-eye-view-of-BSRMSML.jpg",
+        "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=500",
     },
     {
       name: "BSRM 500W TMT Bar 20mm",
@@ -48,7 +48,7 @@ export async function seedProducts(context: SeedContext) {
       rating: "4.9",
       reviewCount: 38,
       thumbnail:
-        "https://bsrm.com/wp-content/uploads/2022/08/birds-eye-view-of-BSRMSML.jpg",
+        "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=500",
     },
 
     // HB Bricks (Real URLs)
@@ -149,7 +149,8 @@ export async function seedProducts(context: SeedContext) {
       minOrder: 100,
       rating: "4.3",
       reviewCount: 95,
-      thumbnail: "https://images.unsplash.com/photo-1500015000000?w=500",
+      thumbnail:
+        "https://images.unsplash.com/photo-1527847263472-aa5338d178b8?w=500",
     },
 
     // Berger Paints (Real URLs)
@@ -182,7 +183,8 @@ export async function seedProducts(context: SeedContext) {
       minOrder: 1,
       rating: "4.7",
       reviewCount: 118,
-      thumbnail: "https://images.unsplash.com/photo-1500019000000?w=500",
+      thumbnail:
+        "https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=500",
     },
 
     // RAK Ceramics (Real URLs)
@@ -233,7 +235,8 @@ export async function seedProducts(context: SeedContext) {
       minOrder: 10,
       rating: "4.7",
       reviewCount: 189,
-      thumbnail: "https://images.unsplash.com/photo-1500026000000?w=500",
+      thumbnail:
+        "https://images.unsplash.com/photo-1607400201889-565b1ee75f8e?w=500",
     },
     {
       name: "RFL Commode Set White",
@@ -266,7 +269,8 @@ export async function seedProducts(context: SeedContext) {
       minOrder: 50,
       rating: "4.6",
       reviewCount: 178,
-      thumbnail: "https://images.unsplash.com/photo-1500030000000?w=500",
+      thumbnail:
+        "https://images.unsplash.com/photo-1473186578172-c141e6798cf4?w=500",
     },
     {
       name: "Walton LED Bulb 12W Cool White",
@@ -281,7 +285,278 @@ export async function seedProducts(context: SeedContext) {
       minOrder: 10,
       rating: "4.5",
       reviewCount: 203,
-      thumbnail: "https://images.unsplash.com/photo-1500033000000?w=500",
+      thumbnail:
+        "https://images.unsplash.com/photo-1550985616-10810253b84d?w=500",
+    },
+
+    // Stella Sanitary Products
+    {
+      name: "Stella One Piece Commode ST-100",
+      category: 6,
+      sub: 23,
+      price: "18500.00",
+      sale: "17999.00",
+      stock: 45,
+      brand: "Stella",
+      desc: "Stella premium one-piece commode with soft-close seat. Dual flush system, water-saving design.",
+      unitType: "piece" as const,
+      minOrder: 1,
+      rating: "4.9",
+      reviewCount: 87,
+      thumbnail:
+        "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=500",
+    },
+    {
+      name: "Stella Wall Mixer ST-205",
+      category: 6,
+      sub: 22,
+      price: "4500.00",
+      sale: "4200.00",
+      stock: 120,
+      brand: "Stella",
+      desc: "Stella brass wall mixer with single lever control. Chrome finish, long-lasting.",
+      unitType: "piece" as const,
+      minOrder: 1,
+      rating: "4.7",
+      reviewCount: 64,
+      thumbnail:
+        "https://images.unsplash.com/photo-1620626011761-996317b8d101?w=500",
+    },
+    {
+      name: "Stella Basin Mixer ST-310",
+      category: 6,
+      sub: 22,
+      price: "3800.00",
+      sale: null,
+      stock: 90,
+      brand: "Stella",
+      desc: "Stella premium basin mixer with aerator. Water-saving, elegant design.",
+      unitType: "piece" as const,
+      minOrder: 1,
+      rating: "4.8",
+      reviewCount: 52,
+      thumbnail:
+        "https://images.unsplash.com/photo-1620626011761-996317b8d101?w=500",
+    },
+
+    // Adhunik Metal Products
+    {
+      name: "SS Window Grill Design 001",
+      category: 2,
+      sub: 8,
+      price: "2500.00",
+      sale: null,
+      stock: 50,
+      brand: "Adhunik",
+      desc: "Stainless steel window grill with powder-coated finish. Corrosion-resistant, ideal for Bangladesh humid climate. Customizable design.",
+      unitType: "sqft" as const,
+      minOrder: 10,
+      rating: "4.9",
+      reviewCount: 42,
+      thumbnail:
+        "https://images.unsplash.com/photo-1565008576549-57569a49371d?w=500",
+    },
+    {
+      name: "SS Stair Railing Model 022",
+      category: 2,
+      sub: 8,
+      price: "3200.00",
+      sale: "3000.00",
+      stock: 30,
+      brand: "Adhunik",
+      desc: "Premium stainless steel stair railing with modern design. CNC laser cut precision, rust-proof. Price per running meter.",
+      unitType: "meter" as const,
+      minOrder: 5,
+      rating: "4.8",
+      reviewCount: 35,
+      thumbnail:
+        "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500",
+    },
+    {
+      name: "SS Main Gate Design 005",
+      category: 2,
+      sub: 8,
+      price: "85000.00",
+      sale: null,
+      stock: 8,
+      brand: "Adhunik",
+      desc: "Stainless steel main gate with intricate design. High-grade steel, powder-coated for superior durability.",
+      unitType: "piece" as const,
+      minOrder: 1,
+      rating: "5.0",
+      reviewCount: 18,
+      thumbnail:
+        "https://images.unsplash.com/photo-1565008576549-57569a49371d?w=500",
+    },
+
+    // Shah Cement Products
+    {
+      name: "Shah OPC Cement 50kg",
+      category: 0,
+      sub: 0,
+      price: "495.00",
+      sale: "475.00",
+      stock: 1500,
+      brand: "Shah Cement",
+      desc: "Shah Ordinary Portland Cement 50kg bag. High compressive strength, premium quality.",
+      unitType: "bag" as const,
+      minOrder: 10,
+      rating: "4.7",
+      reviewCount: 312,
+      thumbnail:
+        "https://images.unsplash.com/photo-1581094271901-8022df4466f9?w=500",
+    },
+    {
+      name: "Shah PCC Cement 50kg",
+      category: 0,
+      sub: 1,
+      price: "515.00",
+      sale: null,
+      stock: 1200,
+      brand: "Shah Cement",
+      desc: "Shah Portland Composite Cement 50kg. Eco-friendly, suitable for all construction work.",
+      unitType: "bag" as const,
+      minOrder: 10,
+      rating: "4.6",
+      reviewCount: 245,
+      thumbnail:
+        "https://images.unsplash.com/photo-1581094271901-8022df4466f9?w=500",
+    },
+
+    // ACI Bricks
+    {
+      name: "ACI Auto Bricks 1st Class",
+      category: 1,
+      sub: 4,
+      price: "11.00",
+      sale: "10.50",
+      stock: 15000,
+      brand: "ACI",
+      desc: "ACI premium auto bricks 1st class. Uniform size, high strength, ideal for construction.",
+      unitType: "piece" as const,
+      minOrder: 1000,
+      rating: "4.6",
+      reviewCount: 189,
+      thumbnail:
+        "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=500",
+    },
+    {
+      name: "ACI Concrete Hollow Blocks 4 inch",
+      category: 1,
+      sub: 5,
+      price: "30.00",
+      sale: null,
+      stock: 8000,
+      brand: "ACI",
+      desc: "ACI hollow concrete blocks 4 inch. Lightweight, thermal insulation, soundproof.",
+      unitType: "piece" as const,
+      minOrder: 100,
+      rating: "4.5",
+      reviewCount: 76,
+      thumbnail:
+        "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500",
+    },
+
+    // Asian Paints
+    {
+      name: "Asian Paints Apex Weather Proof 20L",
+      category: 4,
+      sub: 13,
+      price: "9200.00",
+      sale: "8799.00",
+      stock: 120,
+      brand: "Asian Paints",
+      desc: "Asian Paints Apex exterior emulsion 20L. All-weather protection, fade-resistant.",
+      unitType: "piece" as const,
+      minOrder: 1,
+      rating: "4.9",
+      reviewCount: 167,
+      thumbnail:
+        "https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=500",
+    },
+    {
+      name: "Asian Paints Royale Luxury 20L",
+      category: 4,
+      sub: 14,
+      price: "8500.00",
+      sale: null,
+      stock: 95,
+      brand: "Asian Paints",
+      desc: "Asian Paints Royale interior luxury emulsion 20L. Rich finish, washable.",
+      unitType: "piece" as const,
+      minOrder: 1,
+      rating: "4.8",
+      reviewCount: 134,
+      thumbnail:
+        "https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=500",
+    },
+
+    // Akij Ceramics
+    {
+      name: "Akij Vitrified Tiles 600x600mm Dark Grey",
+      category: 5,
+      sub: 18,
+      price: "420.00",
+      sale: "395.00",
+      stock: 2500,
+      brand: "Akij",
+      desc: "Akij premium vitrified tiles 600x600mm dark grey. Polished finish, anti-slip.",
+      unitType: "piece" as const,
+      minOrder: 10,
+      rating: "4.7",
+      reviewCount: 145,
+      thumbnail:
+        "https://images.unsplash.com/photo-1615971677499-5467cbab01c0?w=500",
+    },
+    {
+      name: "Akij Wall Tiles 300x450mm White Glossy",
+      category: 5,
+      sub: 17,
+      price: "180.00",
+      sale: null,
+      stock: 3000,
+      brand: "Akij",
+      desc: "Akij ceramic wall tiles 300x450mm white glossy. Perfect for bathroom and kitchen.",
+      unitType: "piece" as const,
+      minOrder: 20,
+      rating: "4.6",
+      reviewCount: 98,
+      thumbnail:
+        "https://images.unsplash.com/photo-1615971677499-5467cbab01c0?w=500",
+    },
+
+    // Bangladesh Cable Shilpa
+    {
+      name: "BCS Copper Cable 4mm Single Core",
+      category: 7,
+      sub: 25,
+      price: "72.00",
+      sale: "68.00",
+      stock: 8000,
+      brand: "BCS",
+      desc: "BCS pure copper electrical cable 4mm single core. High conductivity, ISI certified.",
+      unitType: "meter" as const,
+      minOrder: 50,
+      rating: "4.8",
+      reviewCount: 234,
+      thumbnail:
+        "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=500",
+    },
+    {
+      name: "BCS MCB 32A Single Pole",
+      category: 7,
+      sub: 27,
+      price: "420.00",
+      sale: null,
+      stock: 500,
+      brand: "BCS",
+      desc: "BCS miniature circuit breaker 32A single pole. Overload protection, reliable.",
+      unitType: "piece" as const,
+      minOrder: 5,
+      rating: "4.7",
+      reviewCount: 112,
+      thumbnail:
+        "https://images.unsplash.com/photo-1473186578172-c141e6798cf4?w=500",
     },
   ];
 

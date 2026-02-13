@@ -372,7 +372,8 @@ export const vendorRouter = {
 
       // Check vendor verification status
       const vendorData = await getUserWithVendorProfile(vendorId);
-      if (vendorData?.vendorProfile?.verificationStatus !== "approved") {
+      const vendorProfile = vendorData?.vendorProfile as any;
+      if (vendorProfile?.verificationStatus !== "approved") {
         throw new ORPCError("FORBIDDEN", {
           message:
             "Your vendor account must be verified before adding products",
@@ -423,8 +424,14 @@ export const vendorRouter = {
         });
 
         // Add images if provided
-        if (input.images && input.images.length > 0) {
+        if (newProduct && input.images && input.images.length > 0) {
           await addProductImages(newProduct.id, input.images);
+        }
+
+        if (!newProduct) {
+          throw new ORPCError("INTERNAL_SERVER_ERROR", {
+            message: "Failed to create product",
+          });
         }
 
         return { success: true, product: newProduct };
@@ -878,7 +885,8 @@ export const vendorRouter = {
       const orderData = await fetchOrder(input.orderId);
 
       // Only expose items belonging to this vendor
-      const vendorItems = orderData.items.filter(
+      const items = orderData.items as any[];
+      const vendorItems = items.filter(
         (item: { vendorId: string }) => item.vendorId === vendorId,
       );
       if (vendorItems.length === 0) {

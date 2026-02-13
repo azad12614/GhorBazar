@@ -193,14 +193,17 @@ export async function updateCartItemQuantity(
     throw new Error("Cart item not found");
   }
 
-  if (item.cart.userId !== userId) {
+  const cartData = item.cart as any;
+  const productData = item.product as any;
+
+  if (cartData.userId !== userId) {
     throw new Error("Unauthorized");
   }
 
   // Check stock availability only when increasing quantity
   // Allow decreasing quantity even if current quantity exceeds stock
   const availableStock =
-    item.product.stockQuantity - (item.product.reservedStock || 0);
+    productData.stockQuantity - (productData.reservedStock || 0);
 
   if (quantity > item.quantity && quantity > availableStock) {
     throw new Error(`Only ${availableStock} units available`);
@@ -234,7 +237,8 @@ export async function removeFromCart(userId: string, cartItemId: string) {
     throw new Error("Cart item not found");
   }
 
-  if (item.cart.userId !== userId) {
+  const cartData = item.cart as any;
+  if (cartData.userId !== userId) {
     throw new Error("Unauthorized");
   }
 
@@ -274,7 +278,8 @@ export async function getCartWithTotals(userId: string) {
   let hasUnavailableItems = false;
   let hasPriceChanges = false;
 
-  const itemsWithInfo = userCart.items.map((item) => {
+  const items = userCart.items as any[];
+  const itemsWithInfo = items.map((item: any) => {
     const currentPrice = Number.parseFloat(
       item.product.salePrice || item.product.price,
     );
@@ -318,7 +323,7 @@ export async function getCartWithTotals(userId: string) {
       ...userCart,
       items: itemsWithInfo,
     },
-    itemCount: userCart.items.length,
+    itemCount: items.length,
     subtotal: subtotal.toFixed(2),
     hasUnavailableItems,
     hasPriceChanges,
@@ -335,7 +340,8 @@ export async function syncCartPrices(userId: string) {
     return;
   }
 
-  for (const item of userCart.items) {
+  const items = userCart.items as any[];
+  for (const item of items) {
     await db
       .update(cartItem)
       .set({

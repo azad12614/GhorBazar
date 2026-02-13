@@ -8,7 +8,7 @@
 
 | **Attribute**    | **Details**                        |
 | ---------------- | ---------------------------------- |
-| Document Version | 5.0                                |
+| Document Version | 4.0                                |
 | Created          | January 2026                       |
 | Last Updated     | February 2026                      |
 | Authors          | Team Optima Ratio (Rakib and Azad) |
@@ -737,15 +737,15 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-### Epic 4: Payment Integration (10 points)
+### Epic 4: Payment Integration (7 points)
 
 | Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Description**    | This epic enables secure payment processing on the platform. The primary integration is with bKash, Bangladesh's leading mobile financial service, allowing digital payments. Cash on Delivery (COD) serves as a fallback and trust-building option for first-time buyers. **Platform retains shipping fees** paid by buyers to cover logistics costs. **5% commission** is deducted from vendor earnings, calculated on product price only (excluding shipping). The system generates professional invoices for all transactions and maintains complete payment records for accounting and dispute resolution. Payment status is tracked and synchronized with order status throughout the fulfillment process. |
 | **Business Value** | Revenue enablement; enables digital transactions and financial tracking                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **Dependencies**   | Epic 3 (Shopping Cart & Checkout)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| **Total Points**   | **10**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| **Status**         | ⚠️ **PARTIALLY IMPLEMENTED** - Schema complete, COD functional, bKash/Nagad manual payment with transaction ID functional, commission tracking via dynamic payout calculation (5% on product sales). Invoice generation (US-4.3) not yet implemented                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Total Points**   | **7**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Status**         | ✅ **COMPLETED** - Schema complete, COD functional, bKash/Nagad manual payment with transaction ID functional, commission tracking via dynamic payout calculation (5% on product sales). Invoice generation moved to Phase 2 (Epic 10, US-10.3)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 #### User Stories
 
@@ -826,25 +826,6 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 - ✅ COD verification function for admin/delivery confirmation
 - ✅ Payment completion tracking on delivery
 - ✅ Order status automatically updates to "payment_confirmed" on COD verification
-
----
-
-**US-4.3: Invoice Generation** `3 points` ⚠️ **NOT YET IMPLEMENTED**
-
-| Attribute | Details                                             |
-| --------- | --------------------------------------------------- |
-| As a      | Buyer                                               |
-| I want to | Receive an invoice for my purchase                  |
-| So that   | I have a record for my records and potential claims |
-
-**Acceptance Criteria:**
-
-- ⚠️ Auto-generate invoice on order completion
-- ⚠️ PDF download option from order details
-- ⚠️ Invoice includes: Order ID, date, items, quantities, prices, taxes, totals
-- ⚠️ Seller information on invoice
-- ⚠️ Buyer information and delivery address
-- ⚠️ Invoice numbering system
 
 **Commission & Payout Notes for Epic 4:**
 
@@ -1412,14 +1393,14 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-### Epic 10: Communication and Notifications (8 points)
+### Epic 10: Communication and Notifications (11 points)
 
 | Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Description**    | This epic ensures users stay informed about important events and updates through multiple communication channels. Email notifications cover critical events like order confirmations, status updates, and password resets. In-app notifications provide real-time alerts within the platform interface. The notification system is configurable, allowing users to manage their preferences. Proper communication builds trust and reduces support inquiries by keeping users proactively informed about their orders and account activities. |
 | **Business Value** | User engagement and trust; reduces support burden through proactive communication                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | **Dependencies**   | Epic 1 (User Management), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Total Points**   | **11**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 #### User Stories
 
@@ -1460,6 +1441,25 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 - Click notification to navigate to relevant page
 - Notification types: Order updates, Reviews, Promotions, System alerts
 - Notification preferences management
+
+---
+
+**US-10.3: Invoice Generation** `3 points`
+
+| Attribute | Details                                             |
+| --------- | --------------------------------------------------- |
+| As a      | Buyer                                               |
+| I want to | Receive an invoice for my purchase                  |
+| So that   | I have a record for my records and potential claims |
+
+**Acceptance Criteria:**
+
+- Auto-generate invoice on order completion
+- PDF download option from order details
+- Invoice includes: Order ID, date, items, quantities, prices, taxes, totals
+- Seller information on invoice
+- Buyer information and delivery address
+- Invoice numbering system
 
 ---
 
