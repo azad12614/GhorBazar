@@ -372,7 +372,7 @@ export const vendorRouter = {
 
       // Check vendor verification status
       const vendorData = await getUserWithVendorProfile(vendorId);
-      const vendorProfile = vendorData?.vendorProfile as any;
+      const vendorProfile = vendorData?.vendorProfile;
       if (vendorProfile?.verificationStatus !== "approved") {
         throw new ORPCError("FORBIDDEN", {
           message:
