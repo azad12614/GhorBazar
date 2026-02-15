@@ -13,6 +13,8 @@ import {
   rejectVendorDocument,
   suspendUser,
   activateUser,
+  getAdminProducts,
+  adminUpdateProductStatus,
   getAdminOrders,
   getAdminOrderDetail,
   adminUpdateOrderStatus,
@@ -38,6 +40,7 @@ import {
   markPayoutAsPaid,
   getVendorPayoutHistory,
   getAllPayouts,
+  getYearlyPayoutOverview,
 } from "@GhorBazar/db";
 import { uploadFile, StorageBucket } from "@GhorBazar/auth/storage-service-s3";
 import { protectedProcedure, o } from "../index";
@@ -120,13 +123,7 @@ export const adminRouter = {
       const request = await db.query.adminRequest.findFirst({
         where: eq(adminRequest.userId, userId),
         with: {
-          reviewer: {
-            columns: {
-              id: true,
-              name: true,
-              email: true,
-            },
-          },
+          reviewer: true,
         },
       });
 
@@ -151,22 +148,8 @@ export const adminRouter = {
                 input.status as "pending" | "approved" | "rejected",
               ),
         with: {
-          user: {
-            columns: {
-              id: true,
-              name: true,
-              email: true,
-              role: true,
-              createdAt: true,
-            },
-          },
-          reviewer: {
-            columns: {
-              id: true,
-              name: true,
-              email: true,
-            },
-          },
+          user: true,
+          reviewer: true,
         },
       });
 
@@ -396,6 +379,40 @@ export const adminRouter = {
     .handler(async ({ input, context }) => {
       await activateUser(input.userId, context.session.user.id!);
       return { success: true, message: "User activated" };
+    }),
+
+  // ─── Product Management ──────────────────────────────────────────
+
+  getAdminProducts: adminProcedure
+    .input(
+      z.object({
+        status: z.string().optional(),
+        search: z.string().optional(),
+        page: z.number().min(1).default(1),
+        limit: z.number().min(1).max(100).default(20),
+      }),
+    )
+    .handler(async ({ input }) => {
+      return await getAdminProducts(input);
+    }),
+
+  updateProductStatus: adminProcedure
+    .input(
+      z.object({
+        productId: z.string(),
+        status: z.enum(["active", "inactive"]),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      await adminUpdateProductStatus(
+        input.productId,
+        input.status,
+        context.session.user.id!,
+      );
+      return {
+        success: true,
+        message: `Product status updated to ${input.status}`,
+      };
     }),
 
   // ─── US-6.3: Order Oversight ──────────────────────────────────────
@@ -800,5 +817,15 @@ export const adminRouter = {
     )
     .handler(async ({ input }) => {
       return await getAllPayouts(input);
+    }),
+
+  getYearlyPayoutOverview: adminProcedure
+    .input(
+      z.object({
+        year: z.number().min(2020).max(2100),
+      }),
+    )
+    .handler(async ({ input }) => {
+      return await getYearlyPayoutOverview(input.year);
     }),
 };

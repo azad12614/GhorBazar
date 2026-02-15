@@ -42,7 +42,7 @@ async function generateOrderNumber(): Promise<string> {
 export async function createOrderFromCart(
   userId: string,
   deliveryAddressId: string,
-  paymentMethod:
+  _paymentMethod:
     | "cod"
     | "bkash"
     | "nagad"
@@ -63,7 +63,8 @@ export async function createOrderFromCart(
     },
   });
 
-  if (!userCart?.items || userCart.items.length === 0) {
+  const items = userCart?.items as any[];
+  if (!items || items.length === 0) {
     throw new Error("Cart is empty");
   }
 
@@ -93,7 +94,7 @@ export async function createOrderFromCart(
     subtotal: string;
   }[] = [];
 
-  for (const item of userCart.items) {
+  for (const item of items) {
     const prod = item.product;
 
     // Verify product is available
@@ -191,7 +192,9 @@ export async function createOrderFromCart(
     });
 
     // Clear cart
-    await tx.delete(cartItem).where(eq(cartItem.cartId, userCart.id));
+    if (userCart) {
+      await tx.delete(cartItem).where(eq(cartItem.cartId, userCart.id));
+    }
 
     return newOrder[0];
   });

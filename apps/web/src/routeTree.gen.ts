@@ -35,6 +35,7 @@ import { Route as IamadminVendorsRouteImport } from './routes/iamadmin/vendors'
 import { Route as IamadminUsersRouteImport } from './routes/iamadmin/users'
 import { Route as IamadminSettingsRouteImport } from './routes/iamadmin/settings'
 import { Route as IamadminRequestsRouteImport } from './routes/iamadmin/requests'
+import { Route as IamadminProductsRouteImport } from './routes/iamadmin/products'
 import { Route as IamadminPayoutsRouteImport } from './routes/iamadmin/payouts'
 import { Route as IamadminOrdersRouteImport } from './routes/iamadmin/orders'
 import { Route as IamadminCategoriesRouteImport } from './routes/iamadmin/categories'
@@ -177,6 +178,11 @@ const IamadminRequestsRoute = IamadminRequestsRouteImport.update({
   path: '/requests',
   getParentRoute: () => IamadminRouteRoute,
 } as any)
+const IamadminProductsRoute = IamadminProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => IamadminRouteRoute,
+} as any)
 const IamadminPayoutsRoute = IamadminPayoutsRouteImport.update({
   id: '/payouts',
   path: '/payouts',
@@ -247,6 +253,7 @@ export interface FileRoutesByFullPath {
   '/iamadmin/categories': typeof IamadminCategoriesRoute
   '/iamadmin/orders': typeof IamadminOrdersRoute
   '/iamadmin/payouts': typeof IamadminPayoutsRoute
+  '/iamadmin/products': typeof IamadminProductsRoute
   '/iamadmin/requests': typeof IamadminRequestsRoute
   '/iamadmin/settings': typeof IamadminSettingsRoute
   '/iamadmin/users': typeof IamadminUsersRoute
@@ -284,6 +291,7 @@ export interface FileRoutesByTo {
   '/iamadmin/categories': typeof IamadminCategoriesRoute
   '/iamadmin/orders': typeof IamadminOrdersRoute
   '/iamadmin/payouts': typeof IamadminPayoutsRoute
+  '/iamadmin/products': typeof IamadminProductsRoute
   '/iamadmin/requests': typeof IamadminRequestsRoute
   '/iamadmin/settings': typeof IamadminSettingsRoute
   '/iamadmin/users': typeof IamadminUsersRoute
@@ -323,6 +331,7 @@ export interface FileRoutesById {
   '/iamadmin/categories': typeof IamadminCategoriesRoute
   '/iamadmin/orders': typeof IamadminOrdersRoute
   '/iamadmin/payouts': typeof IamadminPayoutsRoute
+  '/iamadmin/products': typeof IamadminProductsRoute
   '/iamadmin/requests': typeof IamadminRequestsRoute
   '/iamadmin/settings': typeof IamadminSettingsRoute
   '/iamadmin/users': typeof IamadminUsersRoute
@@ -363,6 +372,7 @@ export interface FileRouteTypes {
     | '/iamadmin/categories'
     | '/iamadmin/orders'
     | '/iamadmin/payouts'
+    | '/iamadmin/products'
     | '/iamadmin/requests'
     | '/iamadmin/settings'
     | '/iamadmin/users'
@@ -400,6 +410,7 @@ export interface FileRouteTypes {
     | '/iamadmin/categories'
     | '/iamadmin/orders'
     | '/iamadmin/payouts'
+    | '/iamadmin/products'
     | '/iamadmin/requests'
     | '/iamadmin/settings'
     | '/iamadmin/users'
@@ -438,6 +449,7 @@ export interface FileRouteTypes {
     | '/iamadmin/categories'
     | '/iamadmin/orders'
     | '/iamadmin/payouts'
+    | '/iamadmin/products'
     | '/iamadmin/requests'
     | '/iamadmin/settings'
     | '/iamadmin/users'
@@ -672,6 +684,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IamadminRequestsRouteImport
       parentRoute: typeof IamadminRouteRoute
     }
+    '/iamadmin/products': {
+      id: '/iamadmin/products'
+      path: '/products'
+      fullPath: '/iamadmin/products'
+      preLoaderRoute: typeof IamadminProductsRouteImport
+      parentRoute: typeof IamadminRouteRoute
+    }
     '/iamadmin/payouts': {
       id: '/iamadmin/payouts'
       path: '/payouts'
@@ -750,6 +769,7 @@ interface IamadminRouteRouteChildren {
   IamadminCategoriesRoute: typeof IamadminCategoriesRoute
   IamadminOrdersRoute: typeof IamadminOrdersRoute
   IamadminPayoutsRoute: typeof IamadminPayoutsRoute
+  IamadminProductsRoute: typeof IamadminProductsRoute
   IamadminRequestsRoute: typeof IamadminRequestsRoute
   IamadminSettingsRoute: typeof IamadminSettingsRoute
   IamadminUsersRoute: typeof IamadminUsersRoute
@@ -763,6 +783,7 @@ const IamadminRouteRouteChildren: IamadminRouteRouteChildren = {
   IamadminCategoriesRoute: IamadminCategoriesRoute,
   IamadminOrdersRoute: IamadminOrdersRoute,
   IamadminPayoutsRoute: IamadminPayoutsRoute,
+  IamadminProductsRoute: IamadminProductsRoute,
   IamadminRequestsRoute: IamadminRequestsRoute,
   IamadminSettingsRoute: IamadminSettingsRoute,
   IamadminUsersRoute: IamadminUsersRoute,

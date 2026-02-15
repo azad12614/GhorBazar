@@ -6,7 +6,8 @@ import {
   productImage,
 } from "../schema/products";
 import { user, vendorProfile } from "../schema/auth";
-import { eq, and, ne, desc, sql, asc } from "drizzle-orm";
+import { order, orderItem } from "../schema/order";
+import { eq, and, ne, desc, sql, asc, gte } from "drizzle-orm";
 
 /**
  * Get product by slug with all relations
@@ -55,7 +56,13 @@ export async function getProductBySlug(slug: string) {
     .leftJoin(subcategory, eq(product.subcategoryId, subcategory.id))
     .innerJoin(user, eq(product.vendorId, user.id))
     .innerJoin(vendorProfile, eq(user.id, vendorProfile.userId))
-    .where(and(eq(product.slug, slug), eq(product.status, "active")))
+    .where(
+      and(
+        eq(product.slug, slug),
+        eq(product.status, "active"),
+        ne(vendorProfile.verificationStatus, "suspended"),
+      ),
+    )
     .limit(1);
 
   const productData = result[0];
@@ -100,11 +107,13 @@ export async function getRelatedProducts(
       vendorId: product.vendorId,
     })
     .from(product)
+    .innerJoin(vendorProfile, eq(product.vendorId, vendorProfile.userId))
     .where(
       and(
         eq(product.categoryId, categoryId),
         ne(product.id, currentProductId),
         eq(product.status, "active"),
+        ne(vendorProfile.verificationStatus, "suspended"),
       ),
     )
     .orderBy(desc(product.viewCount), desc(product.createdAt))
@@ -559,4 +568,32 @@ export async function getVendorProductCount(vendorId: string) {
     .where(eq(product.vendorId, vendorId));
 
   return result[0]?.count ?? 0;
+}
+
+/**
+ * Get vendor revenue for the current month (delivered orders only)
+ */
+export async function getVendorRevenue(vendorId: string) {
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+  const result = await db
+    .select({
+      total: sql<string>`coalesce(sum(cast(${orderItem.subtotal} as numeric)), 0)`,
+      count: sql<number>`cast(count(distinct ${order.id}) as integer)`,
+    })
+    .from(orderItem)
+    .innerJoin(order, eq(orderItem.orderId, order.id))
+    .where(
+      and(
+        eq(orderItem.vendorId, vendorId),
+        eq(order.status, "delivered"),
+        gte(order.createdAt, monthStart),
+      ),
+    );
+
+  return {
+    monthlyRevenue: result[0]?.total || "0",
+    deliveredOrderCount: result[0]?.count || 0,
+  };
 }

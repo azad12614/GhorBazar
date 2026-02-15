@@ -71,20 +71,7 @@ export async function getUserWishlist(userId: string) {
   const items = await db.query.wishlist.findMany({
     where: eq(wishlist.userId, userId),
     with: {
-      product: {
-        columns: {
-          id: true,
-          name: true,
-          slug: true,
-          thumbnailUrl: true,
-          price: true,
-          salePrice: true,
-          stockQuantity: true,
-          reservedStock: true,
-          status: true,
-          brand: true,
-        },
-      },
+      product: true,
     },
     orderBy: (wishlist, { desc }) => [desc(wishlist.createdAt)],
   });

@@ -116,13 +116,7 @@ export async function getRecentActivity(limit = 20) {
     orderBy: [desc(adminActivityLog.createdAt)],
     limit,
     with: {
-      admin: {
-        columns: {
-          id: true,
-          name: true,
-          email: true,
-        },
-      },
+      admin: true,
     },
   });
 
@@ -204,14 +198,18 @@ export async function getAllVendors(options: {
   }
 
   if (search) {
-    conditions.push(
-      or(
-        ilike(user.name, `%${search}%`),
-        ilike(user.email, `%${search}%`),
-        ilike(vendorProfile.businessName, `%${search}%`),
-      ),
-    );
+    const searchConditions = [
+      ilike(user.name, `%${search}%`),
+      ilike(user.email, `%${search}%`),
+      ilike(vendorProfile.businessName, `%${search}%`),
+    ].filter((c): c is NonNullable<typeof c> => c !== undefined);
+
+    if (searchConditions.length > 0) {
+      conditions.push(or(...searchConditions)!);
+    }
   }
+
+  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
   const vendors = await db
     .select({
@@ -227,7 +225,7 @@ export async function getAllVendors(options: {
     })
     .from(user)
     .innerJoin(vendorProfile, eq(user.id, vendorProfile.userId))
-    .where(and(...conditions))
+    .where(whereClause)
     .orderBy(desc(user.createdAt))
     .limit(limit)
     .offset(offset);
@@ -236,7 +234,7 @@ export async function getAllVendors(options: {
     .select({ count: sql<number>`cast(count(*) as integer)` })
     .from(user)
     .innerJoin(vendorProfile, eq(user.id, vendorProfile.userId))
-    .where(and(...conditions));
+    .where(whereClause);
 
   return {
     vendors,
@@ -435,6 +433,99 @@ export async function activateUser(userId: string, adminId: string) {
   });
 }
 
+// ─── Admin Product Management ────────────────────────────────────────
+
+export async function getAdminProducts(options: {
+  status?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}) {
+  const { status, search, page = 1, limit = 20 } = options;
+  const offset = (page - 1) * limit;
+
+  const conditions = [];
+
+  if (status) {
+    conditions.push(eq(product.status, status));
+  }
+
+  if (search) {
+    conditions.push(
+      or(
+        ilike(product.name, `%${search}%`),
+        ilike(vendorProfile.businessName, `%${search}%`),
+      ),
+    );
+  }
+
+  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+  const products = await db
+    .select({
+      id: product.id,
+      name: product.name,
+      slug: product.slug,
+      thumbnailUrl: product.thumbnailUrl,
+      price: product.price,
+      salePrice: product.salePrice,
+      stockQuantity: product.stockQuantity,
+      status: product.status,
+      createdAt: product.createdAt,
+      vendorId: product.vendorId,
+      vendorName: vendorProfile.businessName,
+      vendorStatus: vendorProfile.verificationStatus,
+      categoryName: category.name,
+    })
+    .from(product)
+    .innerJoin(vendorProfile, eq(product.vendorId, vendorProfile.userId))
+    .innerJoin(category, eq(product.categoryId, category.id))
+    .where(whereClause)
+    .orderBy(desc(product.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  const totalResult = await db
+    .select({ count: sql<number>`cast(count(*) as integer)` })
+    .from(product)
+    .innerJoin(vendorProfile, eq(product.vendorId, vendorProfile.userId))
+    .where(whereClause);
+
+  return {
+    products,
+    pagination: {
+      totalCount: totalResult[0]?.count || 0,
+      totalPages: Math.ceil((totalResult[0]?.count || 0) / limit),
+      currentPage: page,
+      pageSize: limit,
+    },
+  };
+}
+
+export async function adminUpdateProductStatus(
+  productId: string,
+  newStatus: "active" | "inactive",
+  adminId: string,
+) {
+  const [updated] = await db
+    .update(product)
+    .set({ status: newStatus })
+    .where(eq(product.id, productId))
+    .returning();
+
+  if (!updated) throw new Error("Product not found");
+
+  await db.insert(adminActivityLog).values({
+    id: crypto.randomUUID(),
+    adminId,
+    actionType: newStatus === "active" ? "product_approve" : "product_reject",
+    targetResourceId: productId,
+    description: `Set product "${updated.name}" to ${newStatus}`,
+  });
+
+  return updated;
+}
+
 // ─── US-6.3: Order Oversight ────────────────────────────────────────
 
 export async function getAdminOrders(options: {
@@ -466,31 +557,9 @@ export async function getAdminOrders(options: {
   const orders = await db.query.order.findMany({
     where: whereClause,
     with: {
-      user: {
-        columns: {
-          id: true,
-          name: true,
-          email: true,
-        },
-      },
-      items: {
-        columns: {
-          id: true,
-          productName: true,
-          quantity: true,
-          subtotal: true,
-          vendorId: true,
-        },
-      },
-      payment: {
-        columns: {
-          id: true,
-          paymentMethod: true,
-          status: true,
-          transactionId: true,
-          verifiedAt: true,
-        },
-      },
+      user: true,
+      items: true,
+      payment: true,
     },
     orderBy: [desc(order.createdAt)],
     limit,
@@ -517,29 +586,11 @@ export async function getAdminOrderDetail(orderId: string) {
   const orderData = await db.query.order.findFirst({
     where: eq(order.id, orderId),
     with: {
-      user: {
-        columns: {
-          id: true,
-          name: true,
-          email: true,
-        },
-      },
+      user: true,
       items: {
         with: {
-          product: {
-            columns: {
-              id: true,
-              name: true,
-              thumbnailUrl: true,
-              slug: true,
-            },
-          },
-          vendor: {
-            columns: {
-              id: true,
-              name: true,
-            },
-          },
+          product: true,
+          vendor: true,
         },
       },
       tracking: {

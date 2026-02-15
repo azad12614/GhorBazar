@@ -10,6 +10,10 @@ import {
   CheckCircle,
   Clock,
   Download,
+  TrendingUp,
+  Calendar,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -68,6 +72,21 @@ function formatCurrency(amount: string | number): string {
   return `৳${Number(amount).toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
 type PayoutStatus = "all" | "pending" | "paid";
 
 // ─── Vendor detail type from API ─────────────────────────────────
@@ -76,6 +95,9 @@ interface PayoutVendorSummary {
   vendorName: string;
   vendorEmail: string;
   businessName: string;
+  grossSales: string;
+  grossCommission: string;
+  grossNetPayable: string;
   totalSales: string;
   commissionRate: string;
   commissionAmount: string;
@@ -86,6 +108,7 @@ interface PayoutVendorSummary {
   paidAt: Date | null;
   paymentReference: string | null;
   alreadyPaidTotal: string;
+  alreadyPaidNet: string;
 }
 
 interface PayoutDetailOrder {
@@ -104,6 +127,14 @@ interface PayoutDetailOrder {
   orderSubtotal: string;
 }
 
+interface MonthlyBreakdown {
+  month: number;
+  grossSales: string;
+  commission: string;
+  netPayable: string;
+  orderCount: number;
+}
+
 function PayoutsPage() {
   const queryClient = useQueryClient();
   const [selectedMonth, setSelectedMonth] = useState(new Date());
@@ -111,6 +142,8 @@ function PayoutsPage() {
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [page, setPage] = useState(1);
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [showYearlyBreakdown, setShowYearlyBreakdown] = useState(false);
 
   // Vendor detail modal
   const [detailVendor, setDetailVendor] = useState<PayoutVendorSummary | null>(
@@ -146,6 +179,11 @@ function PayoutsPage() {
         page,
         limit: 20,
       }),
+  });
+
+  const yearlyQuery = useQuery({
+    queryKey: ["admin", "yearlyPayoutOverview", selectedYear],
+    queryFn: () => client.admin.getYearlyPayoutOverview({ year: selectedYear }),
   });
 
   const detailQuery = useQuery({
@@ -197,6 +235,9 @@ function PayoutsPage() {
       void queryClient.invalidateQueries({
         queryKey: ["admin", "payoutDetail"],
       });
+      void queryClient.invalidateQueries({
+        queryKey: ["admin", "yearlyPayoutOverview"],
+      });
     },
     onError: (error: Error) => {
       toast.error(getErrorMessage(error, "marking payout as paid"));
@@ -240,10 +281,11 @@ function PayoutsPage() {
       "Vendor Name",
       "Business Name",
       "Email",
-      "Total Sales (BDT)",
-      "Commission Rate (%)",
-      "Commission Amount (BDT)",
-      "Net Payout (BDT)",
+      "Gross Sales (BDT)",
+      "Commission (BDT)",
+      "Net Payable (BDT)",
+      "Already Paid (BDT)",
+      "Remaining (BDT)",
       "Orders",
       "Status",
       "Paid At",
@@ -254,9 +296,10 @@ function PayoutsPage() {
       v.vendorName,
       v.businessName,
       v.vendorEmail,
-      v.totalSales,
-      v.commissionRate,
-      v.commissionAmount,
+      v.grossSales,
+      v.grossCommission,
+      v.grossNetPayable,
+      v.alreadyPaidNet,
       v.netPayout,
       v.orderCount,
       v.payoutStatus,
@@ -275,31 +318,8 @@ function PayoutsPage() {
     toast.success("CSV exported");
   };
 
-  // ─── Totals ──────────────────────────────────────────────────
-  const totalNetPayout =
-    summaryQuery.data?.vendors.reduce(
-      (sum: number, v: PayoutVendorSummary) => sum + parseFloat(v.netPayout),
-      0,
-    ) || 0;
-  const totalCommission =
-    summaryQuery.data?.vendors.reduce(
-      (sum: number, v: PayoutVendorSummary) =>
-        sum + parseFloat(v.commissionAmount),
-      0,
-    ) || 0;
-  const totalSales =
-    summaryQuery.data?.vendors.reduce(
-      (sum: number, v: PayoutVendorSummary) => sum + parseFloat(v.totalSales),
-      0,
-    ) || 0;
-  const paidCount =
-    summaryQuery.data?.vendors.filter(
-      (v: PayoutVendorSummary) => v.payoutStatus === "paid",
-    ).length || 0;
-  const pendingCount =
-    summaryQuery.data?.vendors.filter(
-      (v: PayoutVendorSummary) => v.payoutStatus === "pending",
-    ).length || 0;
+  // ─── Overview from server ─────────────────────────────────────
+  const overview = summaryQuery.data?.overview;
 
   return (
     <div className="p-6 space-y-6">
@@ -321,33 +341,181 @@ function PayoutsPage() {
         </Button>
       </div>
 
+      {/* ─── Yearly Overview ──────────────────────────────────────── */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-primary" />
+              <CardTitle className="text-lg">Yearly Overview</CardTitle>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setSelectedYear(selectedYear - 1)}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <span className="text-sm font-medium min-w-12 text-center">
+                {selectedYear}
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setSelectedYear(selectedYear + 1)}
+                disabled={selectedYear >= new Date().getFullYear()}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {yearlyQuery.isLoading ? (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-16 w-full" />
+              ))}
+            </div>
+          ) : yearlyQuery.data ? (
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="bg-muted rounded-lg p-3">
+                  <p className="text-xs text-muted-foreground uppercase font-medium">
+                    Gross Sales
+                  </p>
+                  <p className="text-xl font-bold text-foreground mt-1">
+                    {formatCurrency(yearlyQuery.data.grossSales)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {yearlyQuery.data.totalOrders} orders
+                  </p>
+                </div>
+                <div className="bg-muted rounded-lg p-3">
+                  <p className="text-xs text-muted-foreground uppercase font-medium">
+                    Commission (5%)
+                  </p>
+                  <p className="text-xl font-bold text-primary mt-1">
+                    {formatCurrency(yearlyQuery.data.totalCommission)}
+                  </p>
+                </div>
+                <div className="bg-primary/5 rounded-lg p-3">
+                  <p className="text-xs text-muted-foreground uppercase font-medium">
+                    Total Paid
+                  </p>
+                  <p className="text-xl font-bold text-primary mt-1">
+                    {formatCurrency(yearlyQuery.data.totalPaid)}
+                  </p>
+                </div>
+                <div className="bg-muted rounded-lg p-3">
+                  <p className="text-xs text-muted-foreground uppercase font-medium">
+                    Pending
+                  </p>
+                  <p className="text-xl font-bold text-foreground mt-1">
+                    {formatCurrency(yearlyQuery.data.totalPending)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Monthly breakdown toggle */}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mt-3 text-muted-foreground"
+                onClick={() => setShowYearlyBreakdown(!showYearlyBreakdown)}
+              >
+                <Calendar className="h-4 w-4 mr-1" />
+                Monthly Breakdown
+                {showYearlyBreakdown ? (
+                  <ChevronUp className="h-4 w-4 ml-1" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 ml-1" />
+                )}
+              </Button>
+
+              {showYearlyBreakdown && (
+                <div className="mt-3 overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Month</TableHead>
+                        <TableHead className="text-right">
+                          Gross Sales
+                        </TableHead>
+                        <TableHead className="text-right">Commission</TableHead>
+                        <TableHead className="text-right">
+                          Net Payable
+                        </TableHead>
+                        <TableHead className="text-center">Orders</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {yearlyQuery.data.monthlyBreakdown.map(
+                        (m: MonthlyBreakdown) => {
+                          const hasData = parseFloat(m.grossSales) > 0;
+                          return (
+                            <TableRow
+                              key={m.month}
+                              className={
+                                !hasData ? "text-muted-foreground/50" : ""
+                              }
+                            >
+                              <TableCell className="font-medium">
+                                {MONTH_NAMES[m.month - 1]}
+                              </TableCell>
+                              <TableCell className="text-right">
+                                {hasData ? formatCurrency(m.grossSales) : "—"}
+                              </TableCell>
+                              <TableCell className="text-right">
+                                {hasData ? formatCurrency(m.commission) : "—"}
+                              </TableCell>
+                              <TableCell className="text-right">
+                                {hasData ? formatCurrency(m.netPayable) : "—"}
+                              </TableCell>
+                              <TableCell className="text-center">
+                                {hasData ? m.orderCount : "—"}
+                              </TableCell>
+                            </TableRow>
+                          );
+                        },
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">No data available</p>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Month selector + filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
         {/* Month navigation */}
-        <Card className="shrink-0">
-          <CardContent className="p-3 flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={prevMonth}>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="text-sm font-medium min-w-35 text-center">
-              {formatMonth(selectedMonth)}
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={nextMonth}
-              disabled={
-                new Date(
-                  selectedMonth.getFullYear(),
-                  selectedMonth.getMonth() + 1,
-                  1,
-                ) > new Date()
-              }
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="flex items-center gap-1 border rounded-md px-2 py-1.5 shrink-0">
+          <Button variant="ghost" size="sm" onClick={prevMonth}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="text-sm font-medium min-w-35 text-center">
+            {formatMonth(selectedMonth)}
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={nextMonth}
+            disabled={
+              new Date(
+                selectedMonth.getFullYear(),
+                selectedMonth.getMonth() + 1,
+                1,
+              ) > new Date()
+            }
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
 
         {/* Search */}
         <div className="flex gap-2 flex-1 max-w-md">
@@ -377,18 +545,18 @@ function PayoutsPage() {
         </Select>
       </div>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Monthly Summary cards (from server overview) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <Card>
           <CardContent className="p-4">
             <p className="text-xs text-muted-foreground uppercase font-medium">
-              Total Sales
+              Gross Sales
             </p>
             <p className="text-2xl font-bold text-foreground mt-1">
               {summaryQuery.isLoading ? (
                 <Skeleton className="h-8 w-32" />
               ) : (
-                formatCurrency(totalSales)
+                formatCurrency(overview?.grossSales || 0)
               )}
             </p>
           </CardContent>
@@ -396,13 +564,13 @@ function PayoutsPage() {
         <Card>
           <CardContent className="p-4">
             <p className="text-xs text-muted-foreground uppercase font-medium">
-              Platform Commission (5%)
+              Commission (5%)
             </p>
             <p className="text-2xl font-bold text-primary mt-1">
               {summaryQuery.isLoading ? (
                 <Skeleton className="h-8 w-32" />
               ) : (
-                formatCurrency(totalCommission)
+                formatCurrency(overview?.totalCommission || 0)
               )}
             </p>
           </CardContent>
@@ -410,13 +578,13 @@ function PayoutsPage() {
         <Card>
           <CardContent className="p-4">
             <p className="text-xs text-muted-foreground uppercase font-medium">
-              Total Payouts
+              Total Paid
             </p>
             <p className="text-2xl font-bold text-primary mt-1">
               {summaryQuery.isLoading ? (
                 <Skeleton className="h-8 w-32" />
               ) : (
-                formatCurrency(totalNetPayout)
+                formatCurrency(overview?.totalPaid || 0)
               )}
             </p>
           </CardContent>
@@ -424,17 +592,34 @@ function PayoutsPage() {
         <Card>
           <CardContent className="p-4">
             <p className="text-xs text-muted-foreground uppercase font-medium">
-              Payout Status
+              Pending Payout
+            </p>
+            <p className="text-2xl font-bold text-foreground mt-1">
+              {summaryQuery.isLoading ? (
+                <Skeleton className="h-8 w-32" />
+              ) : (
+                formatCurrency(overview?.totalPending || 0)
+              )}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-xs text-muted-foreground uppercase font-medium">
+              Vendors
             </p>
             <div className="flex gap-3 mt-1">
               <span className="text-sm">
                 <span className="font-bold text-foreground">
-                  {pendingCount}
+                  {overview?.pendingVendorCount || 0}
                 </span>{" "}
                 Pending
               </span>
               <span className="text-sm">
-                <span className="font-bold text-primary">{paidCount}</span> Paid
+                <span className="font-bold text-primary">
+                  {overview?.paidVendorCount || 0}
+                </span>{" "}
+                Paid
               </span>
             </div>
           </CardContent>
@@ -471,9 +656,10 @@ function PayoutsPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Vendor</TableHead>
-                      <TableHead className="text-right">Sales</TableHead>
+                      <TableHead className="text-right">Gross Sales</TableHead>
                       <TableHead className="text-right">Commission</TableHead>
-                      <TableHead className="text-right">Net Payout</TableHead>
+                      <TableHead className="text-right">Paid</TableHead>
+                      <TableHead className="text-right">Remaining</TableHead>
                       <TableHead className="text-center">Orders</TableHead>
                       <TableHead className="text-center">Status</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
@@ -494,13 +680,20 @@ function PayoutsPage() {
                             </div>
                           </TableCell>
                           <TableCell className="text-right font-medium">
-                            {formatCurrency(vendor.totalSales)}
+                            {formatCurrency(vendor.grossSales)}
                           </TableCell>
                           <TableCell className="text-right text-sm text-muted-foreground">
-                            {formatCurrency(vendor.commissionAmount)}
+                            {formatCurrency(vendor.grossCommission)}
+                          </TableCell>
+                          <TableCell className="text-right text-sm text-primary">
+                            {parseFloat(vendor.alreadyPaidNet) > 0
+                              ? formatCurrency(vendor.alreadyPaidNet)
+                              : "—"}
                           </TableCell>
                           <TableCell className="text-right font-bold">
-                            {formatCurrency(vendor.netPayout)}
+                            {parseFloat(vendor.netPayout) > 0
+                              ? formatCurrency(vendor.netPayout)
+                              : "—"}
                           </TableCell>
                           <TableCell className="text-center text-sm">
                             {vendor.orderCount}
@@ -766,7 +959,7 @@ function PayoutsPage() {
                   <span>{formatMonth(selectedMonth)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Total Sales</span>
+                  <span className="text-muted-foreground">Unpaid Sales</span>
                   <span>{formatCurrency(payingVendor.totalSales)}</span>
                 </div>
                 <div className="flex justify-between text-sm text-destructive">

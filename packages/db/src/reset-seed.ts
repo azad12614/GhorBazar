@@ -21,6 +21,8 @@ import {
   payment,
   wishlist,
   notification,
+  productReview,
+  vendorPayout,
 } from "./schema";
 
 async function resetAndSeed() {
@@ -28,6 +30,7 @@ async function resetAndSeed() {
 
   // Clear in reverse order of dependencies
   await db.delete(notification);
+  await db.delete(productReview);
   await db.delete(wishlist);
   await db.delete(payment);
   await db.delete(orderTracking);
@@ -43,6 +46,7 @@ async function resetAndSeed() {
   await db.delete(product);
   await db.delete(subcategory);
   await db.delete(category);
+  await db.delete(vendorPayout);
   await db.delete(vendorDocument);
   await db.delete(vendorProfile);
   await db.delete(session);

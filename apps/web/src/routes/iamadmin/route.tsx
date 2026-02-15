@@ -18,6 +18,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  Package,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { requireAdmin } from "@/lib/auth-guards";
@@ -34,6 +35,7 @@ const navItems = [
   { to: "/iamadmin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/iamadmin/users", label: "Users", icon: Users },
   { to: "/iamadmin/vendors", label: "Vendors", icon: Store },
+  { to: "/iamadmin/products", label: "Products", icon: Package },
   { to: "/iamadmin/orders", label: "Orders", icon: ShoppingCart },
   { to: "/iamadmin/categories", label: "Categories", icon: FolderTree },
   { to: "/iamadmin/banners", label: "Banners", icon: ImageIcon },

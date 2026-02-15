@@ -13,6 +13,7 @@ import {
   or,
   like,
   isNull,
+  ne,
 } from "drizzle-orm";
 
 // Type definitions
@@ -73,6 +74,7 @@ export async function getFeaturedProducts(
     eq(featuredProduct.isActive, true),
     eq(featuredProduct.sectionType, sectionType),
     eq(product.status, "active"),
+    ne(vendorProfile.verificationStatus, "suspended"),
   ];
 
   // For deals, check if deal is still active
@@ -176,7 +178,12 @@ export async function getNewArrivals(limit = 20) {
     })
     .from(product)
     .innerJoin(vendorProfile, eq(product.vendorId, vendorProfile.userId))
-    .where(eq(product.status, "active"))
+    .where(
+      and(
+        eq(product.status, "active"),
+        ne(vendorProfile.verificationStatus, "suspended"),
+      ),
+    )
     .orderBy(desc(product.createdAt))
     .limit(limit);
 }
@@ -214,6 +221,7 @@ export async function getTodaysDeals() {
         eq(featuredProduct.isActive, true),
         eq(featuredProduct.sectionType, "deal"),
         eq(product.status, "active"),
+        ne(vendorProfile.verificationStatus, "suspended"),
         gte(featuredProduct.dealEndsAt, now),
       ),
     )
@@ -245,7 +253,10 @@ export async function getAllProducts(
   const offset = (page - 1) * limit;
 
   // Build conditions
-  const conditions = [eq(product.status, "active")];
+  const conditions = [
+    eq(product.status, "active"),
+    ne(vendorProfile.verificationStatus, "suspended"),
+  ];
 
   if (filters.categoryId) {
     conditions.push(eq(product.categoryId, filters.categoryId));
@@ -276,13 +287,15 @@ export async function getAllProducts(
   }
 
   if (filters.search) {
-    conditions.push(
-      or(
-        like(product.name, `%${filters.search}%`),
-        like(product.description, `%${filters.search}%`),
-        like(product.brand, `%${filters.search}%`),
-      ),
-    );
+    const searchConditions = [
+      like(product.name, `%${filters.search}%`),
+      like(product.description, `%${filters.search}%`),
+      like(product.brand, `%${filters.search}%`),
+    ].filter((c): c is NonNullable<typeof c> => c !== undefined);
+
+    if (searchConditions.length > 0) {
+      conditions.push(or(...searchConditions)!);
+    }
   }
 
   // Build sort order
@@ -306,10 +319,12 @@ export async function getAllProducts(
   }
 
   // Get total count
+  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
   const countResult = await db
     .select({ count: sql<number>`cast(count(*) as integer)` })
     .from(product)
-    .where(and(...conditions));
+    .innerJoin(vendorProfile, eq(product.vendorId, vendorProfile.userId))
+    .where(whereClause);
 
   const totalCount = countResult[0]?.count || 0;
   const totalPages = Math.ceil(totalCount / limit);
@@ -336,7 +351,7 @@ export async function getAllProducts(
     })
     .from(product)
     .innerJoin(vendorProfile, eq(product.vendorId, vendorProfile.userId))
-    .where(and(...conditions))
+    .where(whereClause)
     .orderBy(orderByClause)
     .limit(limit)
     .offset(offset);

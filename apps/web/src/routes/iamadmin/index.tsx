@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Users,
   UserPlus,
-  Shield,
   ShoppingCart,
   DollarSign,
   Package,
@@ -173,7 +172,7 @@ function RouteComponent() {
         <Card className="border-border bg-card shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <CardTitle className="text-sm font-semibold text-foreground">
-              Revenue
+              Gross Revenue
             </CardTitle>
             <div className="bg-primary/10 p-2 rounded-lg">
               <DollarSign className="h-5 w-5 text-primary" />
@@ -188,7 +187,8 @@ function RouteComponent() {
                   ৳{Number(metrics?.revenue?.total || 0).toLocaleString()}
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  From {metrics?.revenue?.paidOrders || 0} paid orders
+                  Incl. shipping, {metrics?.revenue?.paidOrders || 0} paid
+                  orders
                 </p>
               </div>
             )}
@@ -222,19 +222,28 @@ function RouteComponent() {
                   ))}
                 </div>
               ) : (
-                <div className="space-y-2">
-                  <div className="text-2xl font-bold text-foreground">
-                    {metrics?.products?.active || 0}
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="rounded-lg bg-primary/5 border border-primary/10 p-3 text-center">
+                      <div className="text-2xl font-bold text-primary">
+                        {metrics?.products?.active || 0}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Active
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-muted/50 border border-border p-3 text-center">
+                      <div className="text-2xl font-bold text-foreground">
+                        {metrics?.products?.total || 0}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Total
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <span className="text-lg font-normal text-muted-foreground">
-                      / {metrics?.products?.total || 0}
-                    </span>
-                    Active / Total products
-                  </div>
-                  <div className="w-full bg-muted rounded-full h-2 mt-3">
+                  <div className="w-full bg-muted rounded-full h-1.5">
                     <div
-                      className="bg-primary h-2 rounded-full transition-all duration-500"
+                      className="bg-primary h-1.5 rounded-full transition-all duration-500"
                       style={{
                         width: `${((metrics?.products?.active || 0) / (metrics?.products?.total || 1)) * 100}%`,
                       }}
@@ -318,12 +327,12 @@ function RouteComponent() {
             </CardContent>
           </Card>
 
-          {/* Admins Card */}
+          {/* Delivered Orders Card */}
           <Card className="border-border bg-card shadow-sm">
             <CardHeader>
               <CardTitle className="text-sm font-medium text-foreground flex items-center gap-2">
-                <Shield className="h-4 w-4 text-muted-foreground" />
-                Admins
+                <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+                Delivered Orders
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -335,11 +344,19 @@ function RouteComponent() {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <div className="text-2xl font-bold text-foreground">
-                    {metrics?.users?.admins || 0}
+                  <div className="flex items-center gap-3">
+                    <div className="text-2xl font-bold text-foreground">
+                      {metrics?.orders?.byStatus?.find(
+                        (s: { status: string; count: number }) =>
+                          s.status === "delivered",
+                      )?.count || 0}
+                    </div>
+                    <Badge variant="default" className="text-xs">
+                      Completed
+                    </Badge>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    Total admin users
+                    Successfully delivered orders
                   </p>
                 </div>
               )}
