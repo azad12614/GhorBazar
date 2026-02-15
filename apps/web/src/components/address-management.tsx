@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { client } from "@/utils/orpc";
 import { toast } from "sonner";
 import { AddressFormModal } from "@/components/address-form-modal";
+import { getErrorMessage } from "@/utils/error";
 
 interface Address {
   id: string;
@@ -43,7 +44,7 @@ export function AddressManagement() {
       toast.success("Address deleted successfully");
     },
     onError: (error: Error) => {
-      toast.error(error.message ?? "Failed to delete address");
+      toast.error(getErrorMessage(error, "deleting your address"));
     },
   });
 
@@ -57,7 +58,7 @@ export function AddressManagement() {
       toast.success("Default address updated");
     },
     onError: (error: Error) => {
-      toast.error(error.message ?? "Failed to set default address");
+      toast.error(getErrorMessage(error, "setting default address"));
     },
   });
 

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-misused-promises */
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -216,7 +215,7 @@ function ResetPasswordPage() {
                     <Button
                       type="button"
                       variant="link"
-                      onClick={handleResendOTP}
+                      onClick={() => void handleResendOTP()}
                       disabled={isResending}
                       className="text-link hover:text-link-hover p-0 h-auto"
                     >

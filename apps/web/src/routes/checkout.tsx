@@ -14,6 +14,7 @@ import { AddressFormModal } from "@/components/address-form-modal";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { PaymentTransactionModal } from "@/components/payment-transaction-modal";
 import { authClient } from "@/lib/auth-client";
+import { getErrorMessage } from "@/utils/error";
 
 export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
@@ -154,7 +155,7 @@ function CheckoutPage() {
       void navigate({ to: `/order-confirmation/${data.orderId}` });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to create order");
+      toast.error(getErrorMessage(error, "placing your order"));
     },
   });
 

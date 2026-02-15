@@ -9,6 +9,7 @@ import { client, queryClient } from "@/utils/orpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { getErrorMessage } from "@/utils/error";
 import {
   Card,
   CardContent,
@@ -188,7 +189,7 @@ function EditProduct() {
       void navigate({ to: "/vendor/products" });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update product");
+      toast.error(getErrorMessage(error, "updating your product"));
     },
   });
 

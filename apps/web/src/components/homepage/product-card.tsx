@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { client } from "@/utils/orpc";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
+import { getErrorMessage } from "@/utils/error";
 import {
   addToGuestCart,
   getGuestCart,
@@ -167,7 +168,7 @@ export function ProductCard({
     onError: (error: Error, _variables, context) => {
       // Rollback on error
       queryClient.setQueryData(["cart"], context?.previousCart);
-      toast.error(error.message || "Failed to add to cart");
+      toast.error(getErrorMessage(error, "adding item to cart"));
     },
     onSettled: () => {
       // Refetch to ensure we have the correct data
@@ -217,7 +218,7 @@ export function ProductCard({
     onError: (error: Error, _variables, context) => {
       // Rollback on error
       queryClient.setQueryData(["cart"], context?.previousCart);
-      toast.error(error.message || "Failed to update quantity");
+      toast.error(getErrorMessage(error, "updating cart quantity"));
     },
     onSettled: () => {
       // Refetch to ensure we have the correct data
@@ -242,7 +243,7 @@ export function ProductCard({
       });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update wishlist");
+      toast.error(getErrorMessage(error, "updating wishlist"));
     },
   });
 

@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/utils/error";
 import {
   ArrowLeft,
   Package,
@@ -196,7 +197,7 @@ function OrderDetailPage() {
     },
     onError: (err: Error) => {
       void queryClient.invalidateQueries({ queryKey: ["cart"] });
-      toast.error(err.message || "Some items could not be added to cart");
+      toast.error(getErrorMessage(err, "re-adding items to cart"));
     },
   });
 
@@ -236,7 +237,7 @@ function OrderDetailPage() {
       setCancelReason("");
     },
     onError: (err: Error) => {
-      toast.error(err.message || "Failed to cancel order");
+      toast.error(getErrorMessage(err, "cancelling your order"));
     },
   });
 
@@ -263,7 +264,7 @@ function OrderDetailPage() {
       setRefundReason("");
     },
     onError: (err: Error) => {
-      toast.error(err.message || "Failed to submit refund request");
+      toast.error(getErrorMessage(err, "submitting refund request"));
     },
   });
 

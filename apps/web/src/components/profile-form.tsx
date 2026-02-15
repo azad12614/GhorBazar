@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { client } from "@/utils/orpc";
 import { toast } from "sonner";
 import { z } from "zod";
+import { getErrorMessage } from "@/utils/error";
 
 // Client-side validation schema matching API
 const profileSchema = z.object({
@@ -128,7 +129,7 @@ export function ProfileForm() {
     },
     onError: (error: Error) => {
       console.error("[Profile Update Error]", error);
-      toast.error(error.message ?? "Failed to update profile");
+      toast.error(getErrorMessage(error, "updating your profile"));
 
       if (error.message?.includes("upload")) {
         toast.error(

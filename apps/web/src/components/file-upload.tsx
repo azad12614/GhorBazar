@@ -1,8 +1,8 @@
-/* eslint-disable @typescript-eslint/require-await, @typescript-eslint/no-misused-promises */
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/utils/error";
 
 interface FileUploadProps {
   label: string;
@@ -29,9 +29,7 @@ export function FileUpload({
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | null>(currentUrl ?? null);
 
-  const handleFileChange = async (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
@@ -65,8 +63,7 @@ export function FileUpload({
       };
       reader.readAsDataURL(file);
     } catch (error) {
-      console.error("Upload error:", error);
-      toast.error("Failed to upload file");
+      toast.error(getErrorMessage(error as Error, "uploading your file"));
       setUploading(false);
     }
   };

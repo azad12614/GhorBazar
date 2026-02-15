@@ -25,6 +25,7 @@ import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
 import { useNavigate } from "@tanstack/react-router";
 import { addToGuestCart } from "@/utils/guest-cart";
+import { getErrorMessage } from "@/utils/error";
 
 interface ProductImage {
   id: string;
@@ -166,7 +167,7 @@ export function ProductDetailPage({
       toast.success(`${product.name} added to cart!`);
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to add to cart");
+      toast.error(getErrorMessage(error, "adding item to cart"));
     },
   });
 
@@ -232,7 +233,7 @@ export function ProductDetailPage({
       });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update wishlist");
+      toast.error(getErrorMessage(error, "updating wishlist"));
     },
   });
 

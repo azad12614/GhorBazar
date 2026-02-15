@@ -4,6 +4,7 @@ import { client } from "@/utils/orpc";
 import { toast } from "sonner";
 import { bangladeshDistricts } from "@/lib/districts";
 import { authClient } from "@/lib/auth-client";
+import { getErrorMessage } from "@/utils/error";
 
 interface Address {
   id: string;
@@ -79,7 +80,7 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
       onClose();
     },
     onError: (error: Error) => {
-      toast.error(error.message ?? "Failed to add address");
+      toast.error(getErrorMessage(error, "adding your address"));
     },
   });
 
@@ -94,7 +95,7 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
       onClose();
     },
     onError: (error: Error) => {
-      toast.error(error.message ?? "Failed to update address");
+      toast.error(getErrorMessage(error, "updating your address"));
     },
   });
 

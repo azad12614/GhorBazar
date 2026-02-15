@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
 import { z } from "zod";
+import { getErrorMessage } from "@/utils/error";
 
 // Password validation schema matching auth system
 const passwordChangeSchema = z
@@ -69,7 +70,7 @@ export function PasswordChangeForm() {
       setErrors({});
     },
     onError: (error: Error) => {
-      toast.error(error.message ?? "Failed to change password");
+      toast.error(getErrorMessage(error, "changing your password"));
     },
   });
 

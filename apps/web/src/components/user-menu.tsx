@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-misused-promises */
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Settings, LayoutDashboard, LogOut, Store, Shield } from "lucide-react";
@@ -28,6 +27,26 @@ interface UserMenuProps {
 export default function UserMenu({ session }: UserMenuProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  const handleSignOut = () => {
+    // Optimistically clear the UI
+    queryClient.setQueryData(["$session"], null);
+
+    void authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          toast.success("Signed out successfully");
+          void navigate({ to: "/" });
+        },
+        onError: () => {
+          // Refetch on error to restore correct state
+          void queryClient.invalidateQueries({
+            queryKey: ["$session"],
+          });
+        },
+      },
+    });
+  };
 
   const isVendor = session.user.role === "vendor";
   const isAdmin = session.user.role === "admin";
@@ -111,25 +130,7 @@ export default function UserMenu({ session }: UserMenuProps) {
         <DropdownMenuSeparator className="my-1" />
         <DropdownMenuItem
           className="cursor-pointer text-destructive focus:text-destructive rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-destructive/10"
-          onClick={async () => {
-            // Optimistically clear the UI
-            queryClient.setQueryData(["$session"], null);
-
-            await authClient.signOut({
-              fetchOptions: {
-                onSuccess: () => {
-                  toast.success("Signed out successfully");
-                  void navigate({ to: "/" });
-                },
-                onError: () => {
-                  // Refetch on error to restore correct state
-                  void queryClient.invalidateQueries({
-                    queryKey: ["$session"],
-                  });
-                },
-              },
-            });
-          }}
+          onClick={handleSignOut}
         >
           <LogOut className="mr-3 h-4 w-4" />
           <span>Sign Out</span>

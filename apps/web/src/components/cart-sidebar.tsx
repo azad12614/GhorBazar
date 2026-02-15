@@ -13,6 +13,7 @@ import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
+import { getErrorMessage } from "@/utils/error";
 import {
   getGuestCart,
   updateGuestCartQuantity,
@@ -105,7 +106,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
       void queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update quantity");
+      toast.error(getErrorMessage(error, "updating cart quantity"));
     },
   });
 
@@ -118,7 +119,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
       toast.success("Item removed from cart");
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to remove item");
+      toast.error(getErrorMessage(error, "removing item from cart"));
     },
   });
 
@@ -131,7 +132,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
       toast.success("Cart cleared");
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to clear cart");
+      toast.error(getErrorMessage(error, "clearing your cart"));
     },
   });
 

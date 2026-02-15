@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { requireAuth } from "@/lib/auth-guards";
 import { client } from "@/utils/orpc";
 import { Button } from "@/components/ui/button";
+import { getErrorMessage } from "@/utils/error";
 import {
   Card,
   CardHeader,
@@ -48,7 +49,7 @@ function RouteComponent() {
       setReason("");
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to submit request");
+      toast.error(getErrorMessage(error, "submitting admin request"));
     },
   });
 
