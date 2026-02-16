@@ -15,6 +15,22 @@ import { ProductCard } from "@/components/homepage/product-card";
 
 export const Route = createFileRoute("/wishlist")({
   component: WishlistPage,
+  head: () => ({
+    meta: [
+      {
+        title: "My Wishlist - Saved Products | GhorBazar",
+      },
+      {
+        name: "description",
+        content:
+          "View and manage your saved building materials products. Quick access to your favorite items and easy checkout.",
+      },
+      {
+        name: "robots",
+        content: "noindex, nofollow",
+      },
+    ],
+  }),
   beforeLoad: async (opts) => {
     const session = await requireAuth({ context: opts.context });
     return { session };

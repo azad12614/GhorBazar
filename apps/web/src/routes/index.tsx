@@ -13,6 +13,51 @@ import {
 
 export const Route = createFileRoute("/")({
   component: HomeComponent,
+  head: () => ({
+    meta: [
+      {
+        title: "GhorBazar - Building Materials Marketplace Bangladesh",
+      },
+      {
+        name: "description",
+        content:
+          "Buy quality cement, bricks, steel, paint, tiles & more from verified vendors. Best prices, free shipping on orders ৳5000+. Shop building materials online.",
+      },
+      {
+        name: "keywords",
+        content:
+          "building materials, construction materials, cement, bricks, steel, paint, tiles, Bangladesh, online marketplace",
+      },
+      // Open Graph
+      {
+        property: "og:title",
+        content: "GhorBazar - Building Materials Marketplace Bangladesh",
+      },
+      {
+        property: "og:description",
+        content:
+          "Buy quality cement, bricks, steel, paint, tiles & more from verified vendors. Best prices, free shipping on orders ৳5000+.",
+      },
+      {
+        property: "og:type",
+        content: "website",
+      },
+      // Twitter Card
+      {
+        name: "twitter:card",
+        content: "summary_large_image",
+      },
+      {
+        name: "twitter:title",
+        content: "GhorBazar - Building Materials Marketplace Bangladesh",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Buy quality cement, bricks, steel, paint, tiles & more from verified vendors. Best prices, free shipping.",
+      },
+    ],
+  }),
   beforeLoad: async ({ context }) => {
     // Session is already resolved by the root route's beforeLoad (SSR-safe)
     const session = context.session;

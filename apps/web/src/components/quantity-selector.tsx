@@ -1,6 +1,7 @@
 import { Minus, Plus } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import { useState, useEffect } from "react";
 
 interface QuantitySelectorProps {
   value: number;
@@ -17,22 +18,53 @@ export function QuantitySelector({
   max = 9999,
   disabled = false,
 }: QuantitySelectorProps) {
+  const [inputValue, setInputValue] = useState(value.toString());
+
+  // Sync local state when external value changes (e.g., from cart updates)
+  useEffect(() => {
+    setInputValue(value.toString());
+  }, [value]);
+
+  const clampAndUpdate = (val: string) => {
+    const numValue = parseInt(val) || min;
+    const clampedValue = Math.max(min, Math.min(max, numValue));
+    setInputValue(clampedValue.toString());
+    if (clampedValue !== value) {
+      onChange(clampedValue);
+    }
+  };
+
   const handleIncrement = () => {
     if (value < max) {
-      onChange(value + 1);
+      const newValue = value + 1;
+      setInputValue(newValue.toString());
+      onChange(newValue);
     }
   };
 
   const handleDecrement = () => {
     if (value > min) {
-      onChange(value - 1);
+      const newValue = value - 1;
+      setInputValue(newValue.toString());
+      onChange(newValue);
     }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newValue = parseInt(e.target.value) || min;
-    if (newValue >= min && newValue <= max) {
-      onChange(newValue);
+    // Allow typing any value (including empty string)
+    setInputValue(e.target.value);
+  };
+
+  const handleBlur = () => {
+    // Clamp value when user stops typing
+    clampAndUpdate(inputValue);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      // Clamp value when user presses Enter
+      clampAndUpdate(inputValue);
+      e.currentTarget.blur(); // Remove focus
     }
   };
 
@@ -51,8 +83,10 @@ export function QuantitySelector({
 
       <Input
         type="number"
-        value={value}
+        value={inputValue}
         onChange={handleInputChange}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
         disabled={disabled}
         min={min}
         max={max}

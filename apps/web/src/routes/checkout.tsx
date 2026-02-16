@@ -18,6 +18,22 @@ import { getErrorMessage } from "@/utils/error";
 
 export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
+  head: () => ({
+    meta: [
+      {
+        title: "Checkout - Complete Your Order | GhorBazar",
+      },
+      {
+        name: "description",
+        content:
+          "Complete your purchase securely. Cash on delivery available. Free shipping on orders above ৳5000. Fast delivery across Bangladesh.",
+      },
+      {
+        name: "robots",
+        content: "noindex, nofollow",
+      },
+    ],
+  }),
   beforeLoad: async (opts) => {
     const session = await requireAuth({ context: opts.context });
 

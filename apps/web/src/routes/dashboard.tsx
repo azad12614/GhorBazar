@@ -17,6 +17,22 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/dashboard")({
   component: RouteComponent,
+  head: () => ({
+    meta: [
+      {
+        title: "My Dashboard | GhorBazar",
+      },
+      {
+        name: "description",
+        content:
+          "Manage your orders, wishlist, and account settings. Track deliveries and view purchase history.",
+      },
+      {
+        name: "robots",
+        content: "noindex, nofollow",
+      },
+    ],
+  }),
   beforeLoad: async (opts) => {
     const session = await requireBuyer({ context: opts.context });
     return { session };

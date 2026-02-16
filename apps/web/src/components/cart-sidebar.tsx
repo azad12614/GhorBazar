@@ -62,6 +62,11 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
   // Guest cart state
   const [guestCartItems, setGuestCartItems] = useState<GuestCartItem[]>([]);
 
+  // Track input values for each cart item
+  const [quantityInputs, setQuantityInputs] = useState<Record<string, string>>(
+    {},
+  );
+
   // Load guest cart on mount and when cart updates
   useEffect(() => {
     if (!isAuthenticated && isOpen) {
@@ -187,6 +192,35 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
     clearGuestCart();
     setGuestCartItems([]);
     toast.success("Cart cleared");
+  };
+
+  // Handle quantity input change (allow any typing)
+  const handleQuantityInputChange = (itemId: string, value: string) => {
+    setQuantityInputs((prev) => ({ ...prev, [itemId]: value }));
+  };
+
+  // Clamp quantity to available stock
+  const clampQuantity = (
+    itemId: string,
+    inputVal: string,
+    maxStock: number,
+    isGuest: boolean,
+  ) => {
+    const numValue = parseInt(inputVal) || 1;
+    const clampedValue = Math.max(1, Math.min(maxStock, numValue));
+
+    // Update the input display
+    setQuantityInputs((prev) => ({
+      ...prev,
+      [itemId]: clampedValue.toString(),
+    }));
+
+    // Update the cart
+    if (isGuest) {
+      handleGuestUpdateQuantity(itemId, clampedValue);
+    } else {
+      updateQuantity(itemId, clampedValue);
+    }
   };
 
   return (
@@ -458,9 +492,41 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                             >
                               <Minus className="w-3 h-3" />
                             </Button>
-                            <span className="text-sm font-medium w-8 text-center text-gray-900 dark:text-white">
-                              {displayQuantity}
-                            </span>
+                            <input
+                              type="number"
+                              value={quantityInputs[itemId] ?? displayQuantity}
+                              onChange={(e) =>
+                                handleQuantityInputChange(
+                                  itemId,
+                                  e.target.value,
+                                )
+                              }
+                              onBlur={() =>
+                                clampQuantity(
+                                  itemId,
+                                  quantityInputs[itemId] ??
+                                    displayQuantity.toString(),
+                                  availableStock,
+                                  isGuestItem,
+                                )
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  clampQuantity(
+                                    itemId,
+                                    quantityInputs[itemId] ??
+                                      displayQuantity.toString(),
+                                    availableStock,
+                                    isGuestItem,
+                                  );
+                                  e.currentTarget.blur();
+                                }
+                              }}
+                              disabled={
+                                !isGuestItem && updateQuantityMutation.isPending
+                              }
+                              className="text-sm font-medium w-12 text-center text-gray-900 dark:text-white bg-transparent border-0 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            />
                             <Button
                               variant="ghost"
                               size="icon"

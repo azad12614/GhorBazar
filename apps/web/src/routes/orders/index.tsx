@@ -24,6 +24,22 @@ interface OrderListItem {
 
 export const Route = createFileRoute("/orders/")({
   component: OrdersPage,
+  head: () => ({
+    meta: [
+      {
+        title: "My Orders - Track & Manage | GhorBazar",
+      },
+      {
+        name: "description",
+        content:
+          "View and track your building materials orders. Check delivery status, order history, and manage returns.",
+      },
+      {
+        name: "robots",
+        content: "noindex, nofollow",
+      },
+    ],
+  }),
   beforeLoad: async (opts) => {
     const session = await requireBuyer({ context: opts.context });
     return { session };

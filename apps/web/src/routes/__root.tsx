@@ -39,7 +39,12 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "My App",
+        title: "GhorBazar - Your Trusted Building Materials Marketplace",
+      },
+      {
+        name: "description",
+        content:
+          "Shop quality building materials online at GhorBazar. Find cement, bricks, steel, paint, tiles, and more from verified vendors across Bangladesh.",
       },
     ],
     links: [

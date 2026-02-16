@@ -7,6 +7,40 @@ import { redirectIfAuthenticated } from "@/lib/auth-guards";
 
 export const Route = createFileRoute("/login")({
   component: RouteComponent,
+  head: () => ({
+    meta: [
+      {
+        title: "Sign In to GhorBazar - Building Materials Marketplace",
+      },
+      {
+        name: "description",
+        content:
+          "Sign in to GhorBazar to shop building materials, track orders, manage wishlist, and get exclusive deals. Join Bangladesh's trusted marketplace.",
+      },
+      // Open Graph
+      {
+        property: "og:title",
+        content: "Sign In to GhorBazar",
+      },
+      {
+        property: "og:description",
+        content: "Sign in to shop building materials and track your orders.",
+      },
+      {
+        property: "og:type",
+        content: "website",
+      },
+      // Twitter Card
+      {
+        name: "twitter:card",
+        content: "summary",
+      },
+      {
+        name: "twitter:title",
+        content: "Sign In to GhorBazar",
+      },
+    ],
+  }),
   beforeLoad: async (opts) => {
     await redirectIfAuthenticated({ context: opts.context });
   },
