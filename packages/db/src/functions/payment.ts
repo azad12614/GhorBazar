@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, and, isNotNull } from "drizzle-orm";
 import { db } from "../index";
 import {
   payment,
@@ -7,6 +7,22 @@ import {
 } from "../schema/payment";
 import { order } from "../schema/order";
 import { updateOrderStatus } from "./order";
+
+/**
+ * Check if transaction ID is already used (to prevent duplicate payments)
+ */
+export async function checkDuplicateTransactionId(
+  transactionId: string,
+): Promise<boolean> {
+  const existingPayment = await db.query.payment.findFirst({
+    where: and(
+      eq(payment.transactionId, transactionId),
+      isNotNull(payment.transactionId),
+    ),
+  });
+
+  return !!existingPayment;
+}
 
 /**
  * Create payment for order
@@ -39,6 +55,16 @@ export async function createPayment(
 
   if (existingPayment) {
     throw new Error("Payment already exists for this order");
+  }
+
+  // Check for duplicate transaction ID (for non-COD payments)
+  if (transactionId && paymentMethod !== "cod") {
+    const isDuplicate = await checkDuplicateTransactionId(transactionId);
+    if (isDuplicate) {
+      throw new Error(
+        "This transaction ID has already been used. Please verify your payment or contact support.",
+      );
+    }
   }
 
   // Create payment

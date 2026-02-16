@@ -476,8 +476,7 @@ export const adminRouter = {
     .input(
       z.object({
         orderId: z.string(),
-        transactionId: z.string().min(1),
-        payerPhone: z.string().min(1, "Payer phone number is required"),
+        transactionId: z.string().min(10, "Transaction ID must be 10 digits"),
       }),
     )
     .handler(async ({ input, context }) => {
@@ -485,7 +484,6 @@ export const adminRouter = {
         input.orderId,
         context.session.user.id!,
         input.transactionId,
-        input.payerPhone,
       );
       return {
         success: true,

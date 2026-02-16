@@ -661,7 +661,6 @@ export async function adminVerifyDigitalPayment(
   orderId: string,
   adminId: string,
   transactionId: string,
-  payerPhone: string,
 ) {
   const paymentRecord = await db.query.payment.findFirst({
     where: eq(payment.orderId, orderId),
@@ -673,18 +672,12 @@ export async function adminVerifyDigitalPayment(
   if (paymentRecord.transactionId) {
     if (paymentRecord.transactionId.trim() !== transactionId.trim()) {
       throw new Error(
-        `Transaction ID mismatch. Buyer provided: ${paymentRecord.transactionId}, Admin provided: ${transactionId}`,
+        `Transaction ID mismatch. Buyer provided: ${paymentRecord.transactionId}, Admin entered: ${transactionId}`,
       );
     }
-  }
-
-  // Validate payer phone matches buyer's provided phone
-  if (paymentRecord.payerPhone) {
-    if (paymentRecord.payerPhone.trim() !== payerPhone.trim()) {
-      throw new Error(
-        `Payer phone number mismatch. Buyer provided: ${paymentRecord.payerPhone}, Admin provided: ${payerPhone}`,
-      );
-    }
+  } else {
+    // If buyer didn't provide transaction ID, admin can set it now
+    // (This shouldn't happen with the new flow, but keeping it for backwards compatibility)
   }
 
   await db
@@ -692,7 +685,6 @@ export async function adminVerifyDigitalPayment(
     .set({
       status: "completed",
       transactionId,
-      payerPhone,
       verifiedAt: new Date(),
       verifiedBy: adminId,
     })
@@ -710,7 +702,7 @@ export async function adminVerifyDigitalPayment(
     adminId,
     actionType: "order_update",
     targetResourceId: orderId,
-    description: `Verified digital payment (txn: ${transactionId}, phone: ${payerPhone})`,
+    description: `Verified digital payment (Transaction ID: ${transactionId})`,
   });
 }
 

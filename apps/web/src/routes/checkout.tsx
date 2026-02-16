@@ -71,7 +71,6 @@ function CheckoutPage() {
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [transactionId, setTransactionId] = useState<string | undefined>();
-  const [payerPhone, setPayerPhone] = useState<string | undefined>();
 
   // Fetch session
   const { data: session, isLoading: sessionLoading } = useQuery({
@@ -97,7 +96,7 @@ function CheckoutPage() {
 
   // Fetch buyer profile (includes addresses)
   const { data: profile, isLoading: profileLoading } = useQuery({
-    queryKey: ["buyer-profile"],
+    queryKey: ["buyer", "profile"],
     queryFn: async () => {
       return await client.buyer.getProfile();
     },
@@ -142,7 +141,6 @@ function CheckoutPage() {
           | "bank_transfer",
         notes: notes || undefined,
         transactionId,
-        payerPhone,
       });
     },
     onSuccess: (data) => {
@@ -528,6 +526,7 @@ function CheckoutPage() {
         <AddressFormModal
           address={null}
           onClose={() => setShowAddressModal(false)}
+          isCheckout={true}
         />
       )}
 
@@ -537,9 +536,8 @@ function CheckoutPage() {
           <PaymentTransactionModal
             isOpen={showPaymentModal}
             onClose={() => setShowPaymentModal(false)}
-            onSubmit={(txId, phone) => {
+            onSubmit={(txId) => {
               setTransactionId(txId);
-              setPayerPhone(phone);
               setShowPaymentModal(false);
               // Trigger order creation with transaction ID
               createOrderMutation.mutate();
