@@ -7,6 +7,7 @@ import {
   useLocation,
 } from "@tanstack/react-router";
 import {
+  BadgePercent,
   ChevronLeft,
   ChevronRight,
   FolderTree,
@@ -39,6 +40,7 @@ const navItems = [
   { to: "/iamadmin/orders", label: "Orders", icon: ShoppingCart },
   { to: "/iamadmin/categories", label: "Categories", icon: FolderTree },
   { to: "/iamadmin/banners", label: "Banners", icon: ImageIcon },
+  { to: "/iamadmin/deals", label: "Today's Deals", icon: BadgePercent },
   { to: "/iamadmin/payouts", label: "Payouts", icon: Wallet },
   { to: "/iamadmin/settings", label: "Settings", icon: Settings },
   { to: "/iamadmin/requests", label: "Admin Requests", icon: UserPlus },

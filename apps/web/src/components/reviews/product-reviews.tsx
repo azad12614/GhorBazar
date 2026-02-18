@@ -23,21 +23,18 @@ interface Review {
   user:
     | {
         id: string;
+        name: string;
       }
     | {
         id: string;
+        name: string;
       }[];
 }
 
-/**
- * Product Reviews Component
- * Displays paginated list of product reviews
- */
 export function ProductReviews({ productId }: ProductReviewsProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
 
-  // Fetch product reviews
   const { data, isLoading, error } = useQuery({
     queryKey: ["product", "reviews", productId, currentPage],
     queryFn: async () => {
@@ -56,8 +53,8 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
           <Card key={i}>
             <CardContent className="p-6">
               <div className="animate-pulse space-y-3">
-                <div className="h-4 bg-gray-200 rounded w-1/4"></div>
-                <div className="h-20 bg-gray-200 rounded"></div>
+                <div className="h-4 bg-muted rounded w-1/4" />
+                <div className="h-20 bg-muted rounded" />
               </div>
             </CardContent>
           </Card>
@@ -69,8 +66,8 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
   if (error) {
     return (
       <div className="text-center py-8">
-        <p className="text-red-600">Failed to load reviews</p>
-        <p className="text-sm text-gray-500 mt-1">
+        <p className="text-destructive">Failed to load reviews</p>
+        <p className="text-sm text-muted-foreground mt-1">
           {error instanceof Error ? error.message : "Unknown error"}
         </p>
       </div>
@@ -80,8 +77,8 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
   if (!data || data.reviews.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-600 text-lg">No reviews yet</p>
-        <p className="text-sm text-gray-500 mt-2">
+        <p className="text-foreground text-lg">No reviews yet</p>
+        <p className="text-sm text-muted-foreground mt-2">
           Be the first to share your experience with this product
         </p>
       </div>
@@ -93,17 +90,15 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
 
   return (
     <div>
-      {/* Reviews List */}
       <div className="space-y-4 mb-6">
         {reviews.map((review) => (
           <ReviewCard key={review.id} review={review} />
         ))}
       </div>
 
-      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t pt-6">
-          <div className="text-sm text-gray-600">
+        <div className="flex items-center justify-between border-t border-border pt-6">
+          <div className="text-sm text-muted-foreground">
             Showing {(currentPage - 1) * pageSize + 1} to{" "}
             {Math.min(currentPage * pageSize, total)} of {total} reviews
           </div>
@@ -117,7 +112,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
               <ChevronLeft className="size-4 mr-1" />
               Previous
             </Button>
-            <div className="text-sm text-gray-600">
+            <div className="text-sm text-muted-foreground">
               Page {currentPage} of {totalPages}
             </div>
             <Button
@@ -138,19 +133,13 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
   );
 }
 
-/**
- * Individual Review Card
- */
 function ReviewCard({ review }: { review: Review }) {
   const timeAgo = formatDistanceToNow(new Date(review.createdAt), {
     addSuffix: true,
   });
 
-  // Handle user as array or object
   const user = Array.isArray(review.user) ? review.user[0]! : review.user;
-
-  // Get user name from ID (simplified display)
-  const userName = `User ${user.id.slice(0, 8)}`;
+  const displayName = user.name || "Anonymous";
 
   return (
     <Card>
@@ -159,25 +148,27 @@ function ReviewCard({ review }: { review: Review }) {
         <div className="flex items-start justify-between gap-4 mb-4">
           <div className="flex items-start gap-3">
             {/* User Avatar */}
-            <div className="size-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-medium overflow-hidden shrink-0">
-              <span>{userName.charAt(0).toUpperCase()}</span>
+            <div className="size-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground font-medium overflow-hidden shrink-0">
+              <span>{displayName.charAt(0).toUpperCase()}</span>
             </div>
 
             {/* User name and time */}
             <div>
               <div className="flex items-center gap-2">
-                <h4 className="font-medium text-gray-900">{userName}</h4>
+                <h4 className="font-medium text-foreground">{displayName}</h4>
                 {review.isVerifiedPurchase && (
                   <Badge
                     variant="outline"
-                    className="text-green-700 border-green-700"
+                    className="text-success border-success/50"
                   >
                     <CheckCircle className="size-3 mr-1" />
                     Verified Purchase
                   </Badge>
                 )}
               </div>
-              <div className="text-sm text-gray-500 mt-0.5">{timeAgo}</div>
+              <div className="text-sm text-muted-foreground mt-0.5">
+                {timeAgo}
+              </div>
             </div>
           </div>
 
@@ -191,7 +182,7 @@ function ReviewCard({ review }: { review: Review }) {
         {review.reviewText && (
           <>
             <Separator className="mb-4" />
-            <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+            <p className="text-foreground leading-relaxed whitespace-pre-wrap text-left">
               {review.reviewText}
             </p>
           </>
@@ -201,7 +192,7 @@ function ReviewCard({ review }: { review: Review }) {
         {review.updatedAt &&
           new Date(review.updatedAt).getTime() !==
             new Date(review.createdAt).getTime() && (
-            <div className="text-xs text-gray-500 mt-4">
+            <div className="text-xs text-muted-foreground mt-4">
               (Edited{" "}
               {formatDistanceToNow(new Date(review.updatedAt), {
                 addSuffix: true,

@@ -2,6 +2,7 @@ import { db } from "..";
 import { banner, featuredProduct } from "../schema/homepage";
 import { product, category, subcategory } from "../schema/products";
 import { vendorProfile } from "../schema/auth";
+import { orderItem } from "../schema/order";
 import {
   eq,
   and,
@@ -241,6 +242,98 @@ export async function getTodaysDeals() {
     products: deals,
     endsAt,
   };
+}
+
+/**
+ * Trending products — ranked by recent order volume (last 30 days) + view count
+ */
+export async function getTrendingProducts(limit = 10) {
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+  return await db
+    .select({
+      id: product.id,
+      name: product.name,
+      slug: product.slug,
+      thumbnailUrl: product.thumbnailUrl,
+      price: product.price,
+      salePrice: product.salePrice,
+      stockQuantity: product.stockQuantity,
+      rating: product.rating,
+      reviewCount: product.reviewCount,
+      viewCount: product.viewCount,
+      vendorId: product.vendorId,
+      vendorName: vendorProfile.businessName,
+      recentOrders: sql<number>`cast(coalesce(sum(${orderItem.quantity}), 0) as integer)`,
+    })
+    .from(product)
+    .innerJoin(vendorProfile, eq(product.vendorId, vendorProfile.userId))
+    .leftJoin(
+      orderItem,
+      and(
+        eq(orderItem.productId, product.id),
+        gte(orderItem.createdAt, thirtyDaysAgo),
+        sql`${orderItem.status} NOT IN ('cancelled', 'refunded')`,
+      ),
+    )
+    .where(
+      and(
+        eq(product.status, "active"),
+        sql`${vendorProfile.verificationStatus} != 'suspended'`,
+      ),
+    )
+    .groupBy(product.id, vendorProfile.businessName, vendorProfile.userId)
+    .orderBy(
+      desc(
+        sql`coalesce(sum(${orderItem.quantity}), 0) * 3 + ${product.viewCount}`,
+      ),
+    )
+    .limit(limit);
+}
+
+/**
+ * All-time bestsellers — ranked by total order volume + rating + review count
+ */
+export async function getAllTimeBestsellers(limit = 10) {
+  return await db
+    .select({
+      id: product.id,
+      name: product.name,
+      slug: product.slug,
+      thumbnailUrl: product.thumbnailUrl,
+      price: product.price,
+      salePrice: product.salePrice,
+      stockQuantity: product.stockQuantity,
+      rating: product.rating,
+      reviewCount: product.reviewCount,
+      viewCount: product.viewCount,
+      vendorId: product.vendorId,
+      vendorName: vendorProfile.businessName,
+      totalOrders: sql<number>`cast(coalesce(sum(${orderItem.quantity}), 0) as integer)`,
+    })
+    .from(product)
+    .innerJoin(vendorProfile, eq(product.vendorId, vendorProfile.userId))
+    .leftJoin(
+      orderItem,
+      and(
+        eq(orderItem.productId, product.id),
+        sql`${orderItem.status} NOT IN ('cancelled', 'refunded')`,
+      ),
+    )
+    .where(
+      and(
+        eq(product.status, "active"),
+        sql`${vendorProfile.verificationStatus} != 'suspended'`,
+      ),
+    )
+    .groupBy(product.id, vendorProfile.businessName, vendorProfile.userId)
+    .orderBy(
+      desc(
+        sql`coalesce(sum(${orderItem.quantity}), 0) * 2 + coalesce(${product.reviewCount}, 0) + coalesce(cast(${product.rating} as numeric) * 10, 0)`,
+      ),
+    )
+    .limit(limit);
 }
 
 /**

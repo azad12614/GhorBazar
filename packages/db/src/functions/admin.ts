@@ -5,7 +5,7 @@ import { order, orderTracking } from "../schema/order";
 import { payment } from "../schema/payment";
 import { updateOrderStatus } from "./order";
 import { product, category, subcategory } from "../schema/products";
-import { banner } from "../schema/homepage";
+import { banner, featuredProduct } from "../schema/homepage";
 import {
   adminActivityLog,
   vendorDocument,
@@ -984,6 +984,98 @@ export async function getPlatformSettingByKey(key: string) {
   return await db.query.platformSetting.findFirst({
     where: eq(platformSetting.key, key),
   });
+}
+
+// ─── Today's Deals Management ───────────────────────────────────────
+
+export async function getAdminDeals() {
+  return await db
+    .select({
+      id: featuredProduct.id,
+      productId: featuredProduct.productId,
+      productName: product.name,
+      productSlug: product.slug,
+      thumbnailUrl: product.thumbnailUrl,
+      price: product.price,
+      salePrice: product.salePrice,
+      stockQuantity: product.stockQuantity,
+      discountPercentage: featuredProduct.discountPercentage,
+      dealEndsAt: featuredProduct.dealEndsAt,
+      displayOrder: featuredProduct.displayOrder,
+      isActive: featuredProduct.isActive,
+      createdAt: featuredProduct.createdAt,
+    })
+    .from(featuredProduct)
+    .innerJoin(product, eq(featuredProduct.productId, product.id))
+    .where(eq(featuredProduct.sectionType, "deal"))
+    .orderBy(
+      asc(featuredProduct.displayOrder),
+      desc(featuredProduct.createdAt),
+    );
+}
+
+export async function addAdminDeal({
+  productId,
+  discountPercentage,
+  dealEndsAt,
+  displayOrder = 0,
+}: {
+  productId: string;
+  discountPercentage?: number;
+  dealEndsAt: Date;
+  displayOrder?: number;
+}) {
+  const [deal] = await db
+    .insert(featuredProduct)
+    .values({
+      id: crypto.randomUUID(),
+      productId,
+      sectionType: "deal",
+      discountPercentage: discountPercentage ?? null,
+      dealEndsAt,
+      displayOrder,
+      isActive: true,
+    })
+    .returning();
+  return deal;
+}
+
+export async function updateAdminDeal(
+  dealId: string,
+  data: Partial<{
+    discountPercentage: number | null;
+    dealEndsAt: Date;
+    displayOrder: number;
+    isActive: boolean;
+  }>,
+) {
+  const [updated] = await db
+    .update(featuredProduct)
+    .set(data)
+    .where(eq(featuredProduct.id, dealId))
+    .returning();
+  return updated;
+}
+
+export async function removeAdminDeal(dealId: string) {
+  await db.delete(featuredProduct).where(eq(featuredProduct.id, dealId));
+}
+
+export async function searchActiveProducts(query: string, limit = 20) {
+  return await db
+    .select({
+      id: product.id,
+      name: product.name,
+      slug: product.slug,
+      thumbnailUrl: product.thumbnailUrl,
+      price: product.price,
+      salePrice: product.salePrice,
+      stockQuantity: product.stockQuantity,
+    })
+    .from(product)
+    .where(and(eq(product.status, "active"), ilike(product.name, `%${query}%`)))
+    .orderBy(asc(product.name))
+    .limit(limit);
 }
 
 export async function upsertPlatformSetting(

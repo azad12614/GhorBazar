@@ -7,6 +7,8 @@ import {
   getNewArrivals,
   getTodaysDeals,
   getAllProducts,
+  getTrendingProducts,
+  getAllTimeBestsellers,
   type BannerPosition,
   type SectionType,
 } from "@GhorBazar/db/functions/homepage";
@@ -98,6 +100,28 @@ export const homepageRouter = {
     const result = await getTodaysDeals();
     return result;
   }),
+
+  /**
+   * Trending products (last 30 days activity)
+   */
+  getTrendingProducts: publicProcedure
+    .input(
+      z.object({ limit: z.number().min(1).max(20).optional().default(10) }),
+    )
+    .handler(async ({ input }) => {
+      return await getTrendingProducts(input.limit);
+    }),
+
+  /**
+   * All-time bestsellers (total orders + rating)
+   */
+  getAllTimeBestsellers: publicProcedure
+    .input(
+      z.object({ limit: z.number().min(1).max(20).optional().default(10) }),
+    )
+    .handler(async ({ input }) => {
+      return await getAllTimeBestsellers(input.limit);
+    }),
 
   /**
    * Get all products with pagination and filtering

@@ -9,6 +9,7 @@ export { SortOptions } from "../product/sort-options";
 export { CategoryShowcase } from "./category-showcase";
 export { CountdownTimer } from "./countdown-timer";
 export { FeaturedProducts } from "./featured-products";
+export { PopularProducts } from "./popular-products";
 export { HeroCarousel } from "./hero-carousel";
 export { NewArrivals } from "./new-arrivals";
 export { SideBanners } from "./side-banners";

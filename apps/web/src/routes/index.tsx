@@ -3,6 +3,7 @@ import { getGuestCart, clearGuestCart } from "@/utils/guest-cart";
 import { client } from "@/utils/orpc";
 import {
   FeaturedProducts,
+  PopularProducts,
   NewArrivals,
   Footer,
   HeroCarousel,
@@ -146,8 +147,8 @@ function HomeComponent() {
         {/* New Arrivals */}
         <NewArrivals />
 
-        {/* Popular Products */}
-        <FeaturedProducts type="popular" title="Popular Products" />
+        {/* Popular Products — Trending / All-Time */}
+        <PopularProducts />
       </main>
 
       {/* Vendor CTA Banner */}

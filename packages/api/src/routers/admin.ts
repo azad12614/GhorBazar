@@ -34,6 +34,11 @@ import {
   deleteBanner,
   getPlatformSettings,
   upsertPlatformSetting,
+  getAdminDeals,
+  addAdminDeal,
+  updateAdminDeal,
+  removeAdminDeal,
+  searchActiveProducts,
   getVendorPayoutSummary,
   getVendorPayoutDetail,
   createVendorPayout,
@@ -825,5 +830,63 @@ export const adminRouter = {
     )
     .handler(async ({ input }) => {
       return await getYearlyPayoutOverview(input.year);
+    }),
+
+  // ─── Today's Deals ────────────────────────────────────────────────
+
+  getDeals: adminProcedure.handler(async () => {
+    return await getAdminDeals();
+  }),
+
+  addDeal: adminProcedure
+    .input(
+      z.object({
+        productId: z.string().min(1),
+        discountPercentage: z.number().int().min(1).max(99).optional(),
+        dealEndsAt: z.coerce.date(),
+        displayOrder: z.number().int().min(0).default(0),
+      }),
+    )
+    .handler(async ({ input }) => {
+      return await addAdminDeal(input);
+    }),
+
+  updateDeal: adminProcedure
+    .input(
+      z.object({
+        dealId: z.string().min(1),
+        discountPercentage: z
+          .number()
+          .int()
+          .min(1)
+          .max(99)
+          .nullable()
+          .optional(),
+        dealEndsAt: z.coerce.date().optional(),
+        displayOrder: z.number().int().min(0).optional(),
+        isActive: z.boolean().optional(),
+      }),
+    )
+    .handler(async ({ input }) => {
+      const { dealId, ...data } = input;
+      return await updateAdminDeal(dealId, data);
+    }),
+
+  removeDeal: adminProcedure
+    .input(z.object({ dealId: z.string().min(1) }))
+    .handler(async ({ input }) => {
+      await removeAdminDeal(input.dealId);
+      return { success: true };
+    }),
+
+  searchProducts: adminProcedure
+    .input(
+      z.object({
+        query: z.string().min(1),
+        limit: z.number().min(1).max(50).default(20),
+      }),
+    )
+    .handler(async ({ input }) => {
+      return await searchActiveProducts(input.query, input.limit);
     }),
 };
