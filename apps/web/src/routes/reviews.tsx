@@ -7,8 +7,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StarRating } from "@/components/review-summary";
-import { EditReviewModal } from "@/components/edit-review-modal";
+import { StarRating } from "@/components/reviews/review-summary";
+import { EditReviewModal } from "@/components/reviews/edit-review-modal";
+import { WriteReviewModal } from "@/components/reviews/write-review-modal";
 import {
   Star,
   Edit2,
@@ -57,6 +58,10 @@ interface ReviewableProduct {
 }
 
 function RouteComponent() {
+  const [writeModalOpen, setWriteModalOpen] = useState(false);
+  const [selectedReviewable, setSelectedReviewable] =
+    useState<ReviewableProduct | null>(null);
+
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedReview, setSelectedReview] = useState<{
     id: string;
@@ -111,6 +116,11 @@ function RouteComponent() {
       );
     },
   });
+
+  const handleWriteReview = (item: ReviewableProduct) => {
+    setSelectedReviewable(item);
+    setWriteModalOpen(true);
+  };
 
   const handleEdit = (review: UserReview) => {
     setSelectedReview({
@@ -223,15 +233,10 @@ function RouteComponent() {
                     </div>
 
                     {/* Action Button */}
-                    <Link
-                      to="/products/$productSlug"
-                      params={{ productSlug: item.productSlug }}
-                    >
-                      <Button size="sm">
-                        <Star className="size-4 mr-2" />
-                        Write Review
-                      </Button>
-                    </Link>
+                    <Button size="sm" onClick={() => handleWriteReview(item)}>
+                      <Star className="size-4 mr-2" />
+                      Write Review
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -393,6 +398,20 @@ function RouteComponent() {
           </div>
         )}
       </div>
+
+      {/* Write Review Modal */}
+      {selectedReviewable && (
+        <WriteReviewModal
+          productId={selectedReviewable.productId}
+          productName={selectedReviewable.productName}
+          orderItemId={selectedReviewable.orderItemId}
+          open={writeModalOpen}
+          onClose={() => {
+            setWriteModalOpen(false);
+            setSelectedReviewable(null);
+          }}
+        />
+      )}
 
       {/* Edit Review Modal */}
       <EditReviewModal

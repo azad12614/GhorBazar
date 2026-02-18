@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
-import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
-import { client } from "@/utils/orpc";
-import { toast } from "sonner";
-import { bangladeshDistricts } from "@/lib/districts";
 import { authClient } from "@/lib/auth-client";
+import { bangladeshDistricts } from "@/lib/districts";
+import { getErrorMessage } from "@/utils/error";
+import { client } from "@/utils/orpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 interface Address {
   id: string;
@@ -18,12 +19,23 @@ interface Address {
   isDefault: boolean;
 }
 
+interface BuyerProfileData {
+  phoneNumber?: string | null;
+  dateOfBirth?: Date | null;
+  profilePicture?: string | null;
+}
+
 interface AddressFormModalProps {
   address: Address | null;
   onClose: () => void;
+  isCheckout?: boolean;
 }
 
-export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
+export function AddressFormModal({
+  address,
+  onClose,
+  isCheckout = false,
+}: AddressFormModalProps) {
   const queryClient = useQueryClient();
   const isEditing = !!address;
 
@@ -58,10 +70,11 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
   // Auto-populate fullName and phoneNumber from profile (only for new addresses)
   useEffect(() => {
     if (!isEditing && session?.data?.user && profile) {
+      const buyerProfile = profile.buyerProfile as BuyerProfileData | undefined;
       setFormData((prev) => ({
         ...prev,
         fullName: session.data?.user.name || "",
-        phoneNumber: (profile.buyerProfile?.phoneNumber as string) || "",
+        phoneNumber: buyerProfile?.phoneNumber || "",
       }));
     }
   }, [session, profile, isEditing]);
@@ -79,7 +92,7 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
       onClose();
     },
     onError: (error: Error) => {
-      toast.error(error.message ?? "Failed to add address");
+      toast.error(getErrorMessage(error, "adding your address"));
     },
   });
 
@@ -94,27 +107,26 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
       onClose();
     },
     onError: (error: Error) => {
-      toast.error(error.message ?? "Failed to update address");
+      toast.error(getErrorMessage(error, "updating your address"));
     },
   });
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.label.trim()) {
-      newErrors.label = "Label is required";
-    }
-
     if (!formData.fullName || formData.fullName.length < 2) {
-      newErrors.fullName = "Please update your name in profile settings";
+      newErrors.fullName = isCheckout
+        ? "Name must be at least 2 characters"
+        : "Please update your name in profile settings";
     }
 
     if (
       !formData.phoneNumber ||
       !/^(\+?880|0)?1[3-9]\d{8}$/.test(formData.phoneNumber)
     ) {
-      newErrors.phoneNumber =
-        "Please update your phone number in profile settings";
+      newErrors.phoneNumber = isCheckout
+        ? "Please enter a valid Bangladesh phone number"
+        : "Please update your phone number in profile settings";
     }
 
     if (formData.addressLine1.length < 5) {
@@ -146,13 +158,19 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
       return;
     }
 
+    // Auto-generate label if not provided
+    const submissionData = {
+      ...formData,
+      label: formData.label.trim() || `${formData.city}, ${formData.district}`,
+    };
+
     if (isEditing && address) {
       updateMutation.mutate({
-        ...formData,
+        ...submissionData,
         addressId: address.id,
       });
     } else {
-      createMutation.mutate(formData);
+      createMutation.mutate(submissionData);
     }
   };
 
@@ -191,7 +209,8 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
           {/* Label */}
           <div>
             <label className="text-sm font-medium text-foreground block mb-1">
-              Label <span className="text-destructive">*</span>
+              Label{" "}
+              <span className="text-xs text-muted-foreground">(optional)</span>
             </label>
             <input
               type="text"
@@ -199,7 +218,7 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
               onChange={(e) =>
                 setFormData({ ...formData, label: e.target.value })
               }
-              placeholder="e.g., Home, Office, Apartment"
+              placeholder="e.g., Home, Office, Apartment (auto-generated if left empty)"
               className={`w-full h-8 px-2 text-sm border rounded bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring ${
                 errors.label ? "border-destructive" : "border-input"
               }`}
@@ -209,41 +228,93 @@ export function AddressFormModal({ address, onClose }: AddressFormModalProps) {
             )}
           </div>
 
-          {/* Recipient Info (from Profile) */}
-          <div
-            className={`bg-muted/50 border rounded-lg p-3 space-y-2 ${
-              errors.fullName || errors.phoneNumber
-                ? "border-destructive"
-                : "border-border"
-            }`}
-          >
-            <p className="text-xs text-muted-foreground mb-2">
-              Recipient information from your profile:
-            </p>
-            {sessionLoading || profileLoading ? (
-              <p className="text-sm text-muted-foreground">
-                Loading profile data...
-              </p>
-            ) : (
-              <>
-                <div>
-                  <p className="text-sm font-medium text-foreground">
-                    {formData.fullName || "Name not set in profile"}
+          {/* Recipient Info */}
+          {isCheckout ? (
+            // Editable fields in checkout - always allow editing
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm font-medium text-foreground block mb-1">
+                  Full Name <span className="text-destructive">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.fullName}
+                  onChange={(e) =>
+                    setFormData({ ...formData, fullName: e.target.value })
+                  }
+                  placeholder="Enter your full name"
+                  disabled={sessionLoading || profileLoading}
+                  className={`w-full h-8 px-2 text-sm border rounded bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring ${
+                    errors.fullName ? "border-destructive" : "border-input"
+                  }`}
+                />
+                {errors.fullName && (
+                  <p className="text-sm text-destructive mt-1">
+                    {errors.fullName}
                   </p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">
-                    {formData.phoneNumber || "Phone not set in profile"}
+                )}
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-foreground block mb-1">
+                  Phone Number <span className="text-destructive">*</span>
+                </label>
+                <input
+                  type="tel"
+                  value={formData.phoneNumber}
+                  onChange={(e) =>
+                    setFormData({ ...formData, phoneNumber: e.target.value })
+                  }
+                  placeholder="e.g., 01712345678"
+                  disabled={sessionLoading || profileLoading}
+                  className={`w-full h-8 px-2 text-sm border rounded bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring ${
+                    errors.phoneNumber ? "border-destructive" : "border-input"
+                  }`}
+                />
+                {errors.phoneNumber && (
+                  <p className="text-sm text-destructive mt-1">
+                    {errors.phoneNumber}
                   </p>
-                </div>
-              </>
-            )}
-            {(errors.fullName || errors.phoneNumber) && (
-              <p className="text-xs text-destructive mt-1">
-                {errors.fullName || errors.phoneNumber}
+                )}
+              </div>
+            </div>
+          ) : (
+            // Read-only display from profile (non-checkout mode)
+            <div
+              className={`bg-muted/50 border rounded-lg p-3 space-y-2 ${
+                errors.fullName || errors.phoneNumber
+                  ? "border-destructive"
+                  : "border-border"
+              }`}
+            >
+              <p className="text-xs text-muted-foreground mb-2">
+                Recipient information from your profile:
               </p>
-            )}
-          </div>
+              {sessionLoading || profileLoading ? (
+                <p className="text-sm text-muted-foreground">
+                  Loading profile data...
+                </p>
+              ) : (
+                <>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      {formData.fullName || "Name not set in profile"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">
+                      {formData.phoneNumber || "Phone not set in profile"}
+                    </p>
+                  </div>
+                </>
+              )}
+              {(errors.fullName || errors.phoneNumber) && (
+                <p className="text-xs text-destructive mt-1">
+                  {errors.fullName || errors.phoneNumber}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Address Line 1 */}
           <div>

@@ -1,28 +1,29 @@
+import { requireAdmin } from "@/lib/auth-guards";
+import { cn } from "@/lib/utils";
 import {
   createFileRoute,
-  Outlet,
   Link,
+  Outlet,
   useLocation,
 } from "@tanstack/react-router";
 import {
-  LayoutDashboard,
-  Users,
-  Store,
-  ShoppingCart,
-  FolderTree,
-  ImageIcon,
-  Settings,
-  UserPlus,
-  Wallet,
-  Menu,
-  X,
+  BadgePercent,
   ChevronLeft,
   ChevronRight,
+  FolderTree,
+  ImageIcon,
+  LayoutDashboard,
+  Menu,
   Package,
+  Settings,
+  ShoppingCart,
+  Store,
+  UserPlus,
+  Users,
+  Wallet,
+  X,
 } from "lucide-react";
-import { useState, useEffect } from "react";
-import { requireAdmin } from "@/lib/auth-guards";
-import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/iamadmin")({
   component: AdminLayout,
@@ -39,6 +40,7 @@ const navItems = [
   { to: "/iamadmin/orders", label: "Orders", icon: ShoppingCart },
   { to: "/iamadmin/categories", label: "Categories", icon: FolderTree },
   { to: "/iamadmin/banners", label: "Banners", icon: ImageIcon },
+  { to: "/iamadmin/deals", label: "Today's Deals", icon: BadgePercent },
   { to: "/iamadmin/payouts", label: "Payouts", icon: Wallet },
   { to: "/iamadmin/settings", label: "Settings", icon: Settings },
   { to: "/iamadmin/requests", label: "Admin Requests", icon: UserPlus },

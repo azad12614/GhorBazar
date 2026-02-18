@@ -13,6 +13,7 @@ dotenv.config({ path: path.join(projectRoot, ".env") });
 import { createContext } from "@GhorBazar/api/context";
 import { appRouter } from "@GhorBazar/api/routers/index";
 import { auth } from "@GhorBazar/auth";
+import { checkDatabaseConnection } from "@GhorBazar/db";
 import { env } from "@GhorBazar/env/server";
 import { OpenAPIGenerator } from "@orpc/openapi";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
@@ -25,6 +26,14 @@ import type { Context as HonoContext } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
+
+// Verify database connection on startup
+try {
+  await checkDatabaseConnection();
+} catch (error) {
+  console.error("\n❌ Server startup failed:", error);
+  process.exit(1);
+}
 
 const app = new Hono();
 

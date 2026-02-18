@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
+import { getErrorMessage } from "@/utils/error";
+import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -69,7 +70,7 @@ export function PasswordChangeForm() {
       setErrors({});
     },
     onError: (error: Error) => {
-      toast.error(error.message ?? "Failed to change password");
+      toast.error(getErrorMessage(error, "changing your password"));
     },
   });
 

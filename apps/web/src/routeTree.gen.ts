@@ -38,6 +38,7 @@ import { Route as IamadminRequestsRouteImport } from './routes/iamadmin/requests
 import { Route as IamadminProductsRouteImport } from './routes/iamadmin/products'
 import { Route as IamadminPayoutsRouteImport } from './routes/iamadmin/payouts'
 import { Route as IamadminOrdersRouteImport } from './routes/iamadmin/orders'
+import { Route as IamadminDealsRouteImport } from './routes/iamadmin/deals'
 import { Route as IamadminCategoriesRouteImport } from './routes/iamadmin/categories'
 import { Route as IamadminBannersRouteImport } from './routes/iamadmin/banners'
 import { Route as VendorProductsIndexRouteImport } from './routes/vendor/products/index'
@@ -193,6 +194,11 @@ const IamadminOrdersRoute = IamadminOrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => IamadminRouteRoute,
 } as any)
+const IamadminDealsRoute = IamadminDealsRouteImport.update({
+  id: '/deals',
+  path: '/deals',
+  getParentRoute: () => IamadminRouteRoute,
+} as any)
 const IamadminCategoriesRoute = IamadminCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
@@ -251,6 +257,7 @@ export interface FileRoutesByFullPath {
   '/wishlist': typeof WishlistRoute
   '/iamadmin/banners': typeof IamadminBannersRoute
   '/iamadmin/categories': typeof IamadminCategoriesRoute
+  '/iamadmin/deals': typeof IamadminDealsRoute
   '/iamadmin/orders': typeof IamadminOrdersRoute
   '/iamadmin/payouts': typeof IamadminPayoutsRoute
   '/iamadmin/products': typeof IamadminProductsRoute
@@ -289,6 +296,7 @@ export interface FileRoutesByTo {
   '/wishlist': typeof WishlistRoute
   '/iamadmin/banners': typeof IamadminBannersRoute
   '/iamadmin/categories': typeof IamadminCategoriesRoute
+  '/iamadmin/deals': typeof IamadminDealsRoute
   '/iamadmin/orders': typeof IamadminOrdersRoute
   '/iamadmin/payouts': typeof IamadminPayoutsRoute
   '/iamadmin/products': typeof IamadminProductsRoute
@@ -329,6 +337,7 @@ export interface FileRoutesById {
   '/wishlist': typeof WishlistRoute
   '/iamadmin/banners': typeof IamadminBannersRoute
   '/iamadmin/categories': typeof IamadminCategoriesRoute
+  '/iamadmin/deals': typeof IamadminDealsRoute
   '/iamadmin/orders': typeof IamadminOrdersRoute
   '/iamadmin/payouts': typeof IamadminPayoutsRoute
   '/iamadmin/products': typeof IamadminProductsRoute
@@ -370,6 +379,7 @@ export interface FileRouteTypes {
     | '/wishlist'
     | '/iamadmin/banners'
     | '/iamadmin/categories'
+    | '/iamadmin/deals'
     | '/iamadmin/orders'
     | '/iamadmin/payouts'
     | '/iamadmin/products'
@@ -408,6 +418,7 @@ export interface FileRouteTypes {
     | '/wishlist'
     | '/iamadmin/banners'
     | '/iamadmin/categories'
+    | '/iamadmin/deals'
     | '/iamadmin/orders'
     | '/iamadmin/payouts'
     | '/iamadmin/products'
@@ -447,6 +458,7 @@ export interface FileRouteTypes {
     | '/wishlist'
     | '/iamadmin/banners'
     | '/iamadmin/categories'
+    | '/iamadmin/deals'
     | '/iamadmin/orders'
     | '/iamadmin/payouts'
     | '/iamadmin/products'
@@ -705,6 +717,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IamadminOrdersRouteImport
       parentRoute: typeof IamadminRouteRoute
     }
+    '/iamadmin/deals': {
+      id: '/iamadmin/deals'
+      path: '/deals'
+      fullPath: '/iamadmin/deals'
+      preLoaderRoute: typeof IamadminDealsRouteImport
+      parentRoute: typeof IamadminRouteRoute
+    }
     '/iamadmin/categories': {
       id: '/iamadmin/categories'
       path: '/categories'
@@ -767,6 +786,7 @@ declare module '@tanstack/react-router' {
 interface IamadminRouteRouteChildren {
   IamadminBannersRoute: typeof IamadminBannersRoute
   IamadminCategoriesRoute: typeof IamadminCategoriesRoute
+  IamadminDealsRoute: typeof IamadminDealsRoute
   IamadminOrdersRoute: typeof IamadminOrdersRoute
   IamadminPayoutsRoute: typeof IamadminPayoutsRoute
   IamadminProductsRoute: typeof IamadminProductsRoute
@@ -781,6 +801,7 @@ interface IamadminRouteRouteChildren {
 const IamadminRouteRouteChildren: IamadminRouteRouteChildren = {
   IamadminBannersRoute: IamadminBannersRoute,
   IamadminCategoriesRoute: IamadminCategoriesRoute,
+  IamadminDealsRoute: IamadminDealsRoute,
   IamadminOrdersRoute: IamadminOrdersRoute,
   IamadminPayoutsRoute: IamadminPayoutsRoute,
   IamadminProductsRoute: IamadminProductsRoute,

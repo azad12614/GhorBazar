@@ -195,8 +195,8 @@ function OrdersPage() {
   const [verifyDialogOpen, setVerifyDialogOpen] = useState(false);
   const [verifyOrderId, setVerifyOrderId] = useState("");
   const [verifyPaymentMethod, setVerifyPaymentMethod] = useState("");
+  const [verifyBuyerTransactionId, setVerifyBuyerTransactionId] = useState("");
   const [transactionId, setTransactionId] = useState("");
-  const [payerPhone, setPayerPhone] = useState("");
 
   // Refund dialog state
   const [refundDialogOpen, setRefundDialogOpen] = useState(false);
@@ -235,17 +235,14 @@ function OrdersPage() {
   });
 
   const verifyDigitalMutation = useMutation({
-    mutationFn: (params: {
-      orderId: string;
-      transactionId: string;
-      payerPhone: string;
-    }) => client.admin.verifyDigitalPayment(params),
+    mutationFn: (params: { orderId: string; transactionId: string }) =>
+      client.admin.verifyDigitalPayment(params),
     onSuccess: () => {
       toast.success("Payment verified! Order advanced to payment_confirmed");
       void queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
       setVerifyDialogOpen(false);
       setTransactionId("");
-      setPayerPhone("");
+      setVerifyBuyerTransactionId("");
     },
     onError: (err: Error) =>
       toast.error(getErrorMessage(err, "verifying payment")),
@@ -319,9 +316,8 @@ function OrdersPage() {
                   </strong>{" "}
                   Verify payment first, then fulfill
                   <div className="mt-1 text-[11px] font-mono bg-blue-100/50 dark:bg-blue-950/50 p-2 rounded">
-                    Pending → [Verify with Transaction ID + Payer Number] →
-                    Payment Confirmed → Processing → Shipped → In Transit →
-                    Delivered
+                    Pending → [Verify with Transaction ID] → Payment Confirmed →
+                    Processing → Shipped → In Transit → Delivered
                   </div>
                 </div>
               </div>
@@ -460,6 +456,7 @@ function OrdersPage() {
                             payment?: {
                               paymentMethod: string;
                               status: string;
+                              transactionId?: string | null;
                             } | null;
                           }) => (
                             <TableRow
@@ -575,8 +572,11 @@ function OrdersPage() {
                                                 setVerifyPaymentMethod(
                                                   o.payment!.paymentMethod,
                                                 );
+                                                setVerifyBuyerTransactionId(
+                                                  o.payment!.transactionId ||
+                                                    "",
+                                                );
                                                 setTransactionId("");
-                                                setPayerPhone("");
                                                 setVerifyDialogOpen(true);
                                               }}
                                               className="text-green-600 dark:text-green-400"
@@ -808,7 +808,7 @@ function OrdersPage() {
             <DialogHeader>
               <DialogTitle>Verify Digital Payment</DialogTitle>
               <DialogDescription>
-                Enter transaction ID and payer number to verify this{" "}
+                Enter the transaction ID to verify this{" "}
                 {verifyPaymentMethod.toUpperCase()} payment
               </DialogDescription>
             </DialogHeader>
@@ -818,35 +818,41 @@ function OrdersPage() {
                   <strong className="text-amber-900 dark:text-amber-100">
                     Important:
                   </strong>{" "}
-                  Both transaction ID and payer phone number must match exactly
-                  with what the buyer submitted. The system will validate both
-                  before confirming payment.
+                  The transaction ID must match exactly with what the buyer
+                  submitted. The system will validate before confirming payment.
                 </p>
               </div>
+
+              {/* Show buyer's transaction ID if available */}
+              {verifyBuyerTransactionId && (
+                <div className="rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 p-3 text-sm">
+                  <p className="font-medium text-blue-900 dark:text-blue-100 mb-1">
+                    Buyer&apos;s Transaction ID:
+                  </p>
+                  <p className="font-mono text-sm text-blue-700 dark:text-blue-300">
+                    {verifyBuyerTransactionId}
+                  </p>
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <Label>Transaction ID *</Label>
                 <Input
-                  placeholder="Enter transaction ID..."
-                  value={transactionId}
-                  onChange={(e) => setTransactionId(e.target.value)}
-                  className="font-mono shadow-sm"
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Must match buyer&apos;s submitted transaction ID
-                </p>
-              </div>
-              <div className="space-y-1.5">
-                <Label>Payer Phone Number *</Label>
-                <Input
-                  placeholder="Enter payer phone number..."
-                  value={payerPhone}
-                  onChange={(e) => setPayerPhone(e.target.value)}
-                  className="font-mono shadow-sm"
                   type="tel"
+                  placeholder="Enter 10-digit transaction ID"
+                  value={transactionId}
+                  onChange={(e) => {
+                    // Only allow digits, max 10 characters
+                    const value = e.target.value
+                      .replace(/\D/g, "")
+                      .slice(0, 10);
+                    setTransactionId(value);
+                  }}
+                  maxLength={10}
+                  className="font-mono shadow-sm"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Phone number used for {verifyPaymentMethod.toUpperCase()}{" "}
-                  payment
+                  Must match buyer&apos;s submitted 10-digit transaction ID
                 </p>
               </div>
             </div>
@@ -862,12 +868,11 @@ function OrdersPage() {
                   verifyDigitalMutation.mutate({
                     orderId: verifyOrderId,
                     transactionId,
-                    payerPhone,
                   })
                 }
                 disabled={
                   !transactionId.trim() ||
-                  !payerPhone.trim() ||
+                  transactionId.length !== 10 ||
                   verifyDigitalMutation.isPending
                 }
                 className="bg-green-600 hover:bg-green-700"

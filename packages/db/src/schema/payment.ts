@@ -100,7 +100,7 @@ export const payment = pgTable(
 ).enableRLS();
 
 // Relations
-export const paymentRelations = relations(payment, ({ one }: any) => ({
+export const paymentRelations = relations(payment, ({ one }) => ({
   order: one(order, {
     fields: [payment.orderId],
     references: [order.id],

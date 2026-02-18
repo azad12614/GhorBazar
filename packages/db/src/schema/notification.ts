@@ -67,12 +67,9 @@ export const notification = pgTable(
 ).enableRLS();
 
 // Relations
-export const notificationRelations = relations(
-  notification,
-  ({ one }: any) => ({
-    user: one(user, {
-      fields: [notification.userId],
-      references: [user.id],
-    }),
+export const notificationRelations = relations(notification, ({ one }) => ({
+  user: one(user, {
+    fields: [notification.userId],
+    references: [user.id],
   }),
-);
+}));

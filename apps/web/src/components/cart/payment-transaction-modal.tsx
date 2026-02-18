@@ -16,7 +16,7 @@ import { InfoIcon } from "lucide-react";
 interface PaymentTransactionModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (transactionId: string, payerPhone?: string) => void;
+  onSubmit: (transactionId: string) => void;
   paymentMethod: "bkash" | "nagad";
   orderTotal: number;
   isLoading?: boolean;
@@ -33,22 +33,15 @@ export function PaymentTransactionModal({
   merchantNumber: merchantNumberProp,
 }: PaymentTransactionModalProps) {
   const [transactionId, setTransactionId] = useState("");
-  const [payerPhone, setPayerPhone] = useState("");
   const [error, setError] = useState("");
 
   const merchantNumber = merchantNumberProp || "N/A";
   const paymentMethodName = paymentMethod === "bkash" ? "bKash" : "Nagad";
 
   const validateTransactionId = (value: string): boolean => {
-    // Transaction ID should be alphanumeric and between 10-20 characters
-    const regex = /^[A-Za-z0-9]{10,20}$/;
+    // Transaction ID should be exactly 10 digits
+    const regex = /^\d{10}$/;
     return regex.test(value);
-  };
-
-  const validatePhoneNumber = (value: string): boolean => {
-    // Bangladesh phone number: should start with 01 and be 11 digits
-    const regex = /^01[0-9]{9}$/;
-    return regex.test(value.replace(/\s+/g, ""));
   };
 
   const handleSubmit = () => {
@@ -60,31 +53,16 @@ export function PaymentTransactionModal({
     }
 
     if (!validateTransactionId(transactionId)) {
-      setError(
-        "Invalid transaction ID format. It should be 10-20 alphanumeric characters.",
-      );
+      setError("Invalid transaction ID format. It must be exactly 10 digits.");
       return;
     }
 
-    if (!payerPhone.trim()) {
-      setError("Phone number is required for refund verification");
-      return;
-    }
-
-    if (!validatePhoneNumber(payerPhone)) {
-      setError(
-        "Invalid phone number. It should be 11 digits starting with 01 (e.g., 01712345678)",
-      );
-      return;
-    }
-
-    onSubmit(transactionId, payerPhone || undefined);
+    onSubmit(transactionId);
   };
 
   const handleClose = () => {
     if (!isLoading) {
       setTransactionId("");
-      setPayerPhone("");
       setError("");
       onClose();
     }
@@ -149,36 +127,23 @@ export function PaymentTransactionModal({
             </Label>
             <Input
               id="transactionId"
-              placeholder="Enter transaction ID from bKash/Nagad"
+              type="tel"
+              placeholder="Enter 10-digit transaction ID"
               value={transactionId}
               onChange={(e) => {
-                setTransactionId(e.target.value.toUpperCase());
+                // Only allow digits, max 10 characters
+                const value = e.target.value.replace(/\D/g, "").slice(0, 10);
+                setTransactionId(value);
                 setError("");
               }}
               disabled={isLoading}
               className="font-mono"
+              maxLength={10}
             />
             <p className="text-xs text-muted-foreground">
-              The transaction ID is provided by {paymentMethodName} after you
-              complete the payment
-            </p>
-          </div>
-
-          {/* Payer Phone */}
-          <div className="space-y-2">
-            <Label htmlFor="payerPhone" className="text-sm font-medium">
-              Your Phone Number <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="payerPhone"
-              type="tel"
-              placeholder="01XXXXXXXXX"
-              value={payerPhone}
-              onChange={(e) => setPayerPhone(e.target.value)}
-              disabled={isLoading}
-            />
-            <p className="text-xs text-muted-foreground">
-              Required for refund verification
+              Enter the 10-digit transaction ID from {paymentMethodName} after
+              completing the payment. This will be verified to prevent duplicate
+              transactions.
             </p>
           </div>
 

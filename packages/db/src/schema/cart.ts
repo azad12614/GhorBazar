@@ -60,7 +60,7 @@ export const cartItem = pgTable(
 ).enableRLS();
 
 // Relations
-export const cartRelations = relations(cart, ({ one, many }: any) => ({
+export const cartRelations = relations(cart, ({ one, many }) => ({
   user: one(user, {
     fields: [cart.userId],
     references: [user.id],
@@ -68,7 +68,7 @@ export const cartRelations = relations(cart, ({ one, many }: any) => ({
   items: many(cartItem),
 }));
 
-export const cartItemRelations = relations(cartItem, ({ one }: any) => ({
+export const cartItemRelations = relations(cartItem, ({ one }) => ({
   cart: one(cart, {
     fields: [cartItem.cartId],
     references: [cart.id],

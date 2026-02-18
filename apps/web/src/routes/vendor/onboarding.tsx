@@ -8,7 +8,7 @@ import { client } from "@/utils/orpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FileUpload } from "@/components/file-upload";
+import { FileUpload } from "@/components/shared/file-upload";
 
 export const Route = createFileRoute("/vendor/onboarding")({
   component: VendorOnboarding,
@@ -391,7 +391,7 @@ function VendorOnboarding() {
                   <div className="space-y-2">
                     <FileUpload
                       label="Trade License"
-                      accept="image/*,.pdf"
+                      accept=".pdf,application/pdf"
                       onUpload={(url, fileData) => {
                         field.handleChange(url);
                         if (fileData) {
@@ -428,7 +428,7 @@ function VendorOnboarding() {
                   <div className="space-y-2">
                     <FileUpload
                       label="National ID (NID)"
-                      accept="image/*,.pdf"
+                      accept=".pdf,application/pdf"
                       onUpload={(url, fileData) => {
                         field.handleChange(url);
                         if (fileData) {

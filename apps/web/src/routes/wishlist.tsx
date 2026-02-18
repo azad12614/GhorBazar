@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { requireAuth } from "@/lib/auth-guards";
 import { client } from "@/utils/orpc";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -11,10 +11,26 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ProductCard } from "@/components/homepage/product-card";
+import { ProductCard } from "@/components/product/product-card";
 
 export const Route = createFileRoute("/wishlist")({
   component: WishlistPage,
+  head: () => ({
+    meta: [
+      {
+        title: "My Wishlist - Saved Products | GhorBazar",
+      },
+      {
+        name: "description",
+        content:
+          "View and manage your saved building materials products. Quick access to your favorite items and easy checkout.",
+      },
+      {
+        name: "robots",
+        content: "noindex, nofollow",
+      },
+    ],
+  }),
   beforeLoad: async (opts) => {
     const session = await requireAuth({ context: opts.context });
     return { session };
@@ -24,7 +40,7 @@ export const Route = createFileRoute("/wishlist")({
 interface WishlistItem {
   id: string;
   productId: string;
-  createdAt: string;
+  createdAt: Date;
   product: {
     id: string;
     name: string;
@@ -36,8 +52,8 @@ interface WishlistItem {
     reservedStock: number;
     status: string;
     brand: string | null;
-    rating?: number;
-    reviewCount?: number;
+    rating?: string | number | null;
+    reviewCount?: string | number | null;
     vendorName?: string;
   };
 }
@@ -121,19 +137,18 @@ function WishlistPage() {
                 <p className="mt-2 text-sm text-muted-foreground">
                   Start adding products you love!
                 </p>
-                <Button asChild className="mt-4">
-                  <Link
-                    to="/products/all"
-                    search={{
-                      page: 1,
-                      limit: 20,
-                      sortBy: "createdAt",
-                      sortOrder: "desc",
-                    }}
-                  >
-                    Browse Products
-                  </Link>
-                </Button>
+                <Link
+                  to="/products/all"
+                  search={{
+                    page: 1,
+                    limit: 20,
+                    sortBy: "createdAt",
+                    sortOrder: "desc",
+                  }}
+                  className={buttonVariants({ className: "mt-4" })}
+                >
+                  Browse Products
+                </Link>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -153,8 +168,8 @@ function WishlistPage() {
                       imageUrl={item.product.thumbnailUrl}
                       price={item.product.price}
                       salePrice={item.product.salePrice}
-                      rating={item.product.rating || 0}
-                      reviewCount={item.product.reviewCount || 0}
+                      rating={Number(item.product.rating) || 0}
+                      reviewCount={Number(item.product.reviewCount) || 0}
                       discountPercentage={discountPercentage}
                       vendorName={item.product.vendorName}
                       stockQuantity={availableStock}

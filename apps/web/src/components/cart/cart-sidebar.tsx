@@ -1,25 +1,26 @@
-import {
-  X,
-  Minus,
-  Plus,
-  Trash2,
-  ShoppingBag,
-  AlertTriangle,
-} from "lucide-react";
-import { Button } from "./ui/button";
-import { client } from "@/utils/orpc";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
-import { toast } from "sonner";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { getErrorMessage } from "@/utils/error";
 import {
-  getGuestCart,
-  updateGuestCartQuantity,
-  removeFromGuestCart,
   clearGuestCart,
+  getGuestCart,
+  removeFromGuestCart,
+  updateGuestCartQuantity,
   type GuestCartItem,
 } from "@/utils/guest-cart";
+import { client } from "@/utils/orpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import {
+  AlertTriangle,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "../ui/button";
 
 // Type for authenticated cart items from API
 interface AuthenticatedCartItem {
@@ -60,6 +61,11 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
 
   // Guest cart state
   const [guestCartItems, setGuestCartItems] = useState<GuestCartItem[]>([]);
+
+  // Track input values for each cart item
+  const [quantityInputs, setQuantityInputs] = useState<Record<string, string>>(
+    {},
+  );
 
   // Load guest cart on mount and when cart updates
   useEffect(() => {
@@ -105,7 +111,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
       void queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update quantity");
+      toast.error(getErrorMessage(error, "updating cart quantity"));
     },
   });
 
@@ -118,7 +124,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
       toast.success("Item removed from cart");
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to remove item");
+      toast.error(getErrorMessage(error, "removing item from cart"));
     },
   });
 
@@ -131,7 +137,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
       toast.success("Cart cleared");
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to clear cart");
+      toast.error(getErrorMessage(error, "clearing your cart"));
     },
   });
 
@@ -150,7 +156,9 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
 
   // Calculate cart summary based on auth status
   const cart = isAuthenticated ? cartData?.cart : null;
-  const cartItems = isAuthenticated ? cart?.items || [] : guestCartItems;
+  const cartItems = isAuthenticated
+    ? ((cart?.items as AuthenticatedCartItem[] | undefined) ?? [])
+    : guestCartItems;
 
   const subtotal = isAuthenticated
     ? parseFloat(cartData?.subtotal || "0")
@@ -186,6 +194,35 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
     clearGuestCart();
     setGuestCartItems([]);
     toast.success("Cart cleared");
+  };
+
+  // Handle quantity input change (allow any typing)
+  const handleQuantityInputChange = (itemId: string, value: string) => {
+    setQuantityInputs((prev) => ({ ...prev, [itemId]: value }));
+  };
+
+  // Clamp quantity to available stock
+  const clampQuantity = (
+    itemId: string,
+    inputVal: string,
+    maxStock: number,
+    isGuest: boolean,
+  ) => {
+    const numValue = parseInt(inputVal) || 1;
+    const clampedValue = Math.max(1, Math.min(maxStock, numValue));
+
+    // Update the input display
+    setQuantityInputs((prev) => ({
+      ...prev,
+      [itemId]: clampedValue.toString(),
+    }));
+
+    // Update the cart
+    if (isGuest) {
+      handleGuestUpdateQuantity(itemId, clampedValue);
+    } else {
+      updateQuantity(itemId, clampedValue);
+    }
   };
 
   return (
@@ -457,9 +494,41 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                             >
                               <Minus className="w-3 h-3" />
                             </Button>
-                            <span className="text-sm font-medium w-8 text-center text-gray-900 dark:text-white">
-                              {displayQuantity}
-                            </span>
+                            <input
+                              type="number"
+                              value={quantityInputs[itemId] ?? displayQuantity}
+                              onChange={(e) =>
+                                handleQuantityInputChange(
+                                  itemId,
+                                  e.target.value,
+                                )
+                              }
+                              onBlur={() =>
+                                clampQuantity(
+                                  itemId,
+                                  quantityInputs[itemId] ??
+                                    displayQuantity.toString(),
+                                  availableStock,
+                                  isGuestItem,
+                                )
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  clampQuantity(
+                                    itemId,
+                                    quantityInputs[itemId] ??
+                                      displayQuantity.toString(),
+                                    availableStock,
+                                    isGuestItem,
+                                  );
+                                  e.currentTarget.blur();
+                                }
+                              }}
+                              disabled={
+                                !isGuestItem && updateQuantityMutation.isPending
+                              }
+                              className="text-sm font-medium w-12 text-center text-gray-900 dark:text-white bg-transparent border-0 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            />
                             <Button
                               variant="ghost"
                               size="icon"

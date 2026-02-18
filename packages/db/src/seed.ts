@@ -5,7 +5,6 @@
  * Run with: bun packages/db/src/seed.ts
  */
 
-// import { seedAdmin } from "./seeds/admin.seed";
 import { seedCategories } from "./seeds/categories.seed";
 import { seedVendors } from "./seeds/vendors.seed";
 import { seedBuyers } from "./seeds/buyers.seed";
@@ -20,9 +19,6 @@ export async function seed() {
   console.log("🌱 Starting database seeding...\n");
 
   try {
-    // 0. Main Admin User
-    // await seedAdmin();
-
     // 1. Categories & Subcategories
     const { categories, subcategories } = await seedCategories();
 
@@ -69,7 +65,6 @@ export async function seed() {
 
     console.log("\n✨ Database seeding completed successfully!");
     console.log("\n📊 Summary:");
-    // console.log(`   • 1 Main Admin`);
     console.log(`   • ${vendors.length} Vendors`);
     console.log(`   • ${categories.length} Categories`);
     console.log(`   • ${subcategories.length} Subcategories`);

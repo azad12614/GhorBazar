@@ -11,7 +11,6 @@ import {
 
 import { requireVendor } from "@/lib/auth-guards";
 import { client } from "@/utils/orpc";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 
@@ -116,9 +115,12 @@ function VendorOrderDetailPage() {
             <p className="text-muted-foreground mb-6">
               This order doesn&apos;t exist or you don&apos;t have access to it.
             </p>
-            <Button asChild>
-              <Link to="/vendor/orders">Back to Orders</Link>
-            </Button>
+            <Link
+              to="/vendor/orders"
+              className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              Back to Orders
+            </Link>
           </CardContent>
         </Card>
       </div>

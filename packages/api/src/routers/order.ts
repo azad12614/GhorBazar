@@ -24,9 +24,7 @@ const checkoutSchema = z.object({
     "bank_transfer",
   ]),
   notes: z.string().optional(),
-  transactionId: z.string().optional(), // For manual payment verification (bKash/Nagad)
-  payerPhone: z.string().optional(),
-  payerEmail: z.string().optional(),
+  transactionId: z.string().optional(), // For manual payment verification (bKash/Nagad) - duplicate checked
 });
 
 export const orderRouter = {
@@ -57,9 +55,9 @@ export const orderRouter = {
           order.id,
           userId,
           input.paymentMethod,
-          input.payerPhone,
-          input.payerEmail,
-          input.transactionId, // Pass transaction ID for manual verification
+          undefined, // payerPhone - not required, can be added later if needed
+          undefined, // payerEmail - not required
+          input.transactionId, // Pass transaction ID for manual verification (duplicate checked)
         );
 
         // 3. Handle payment method routing

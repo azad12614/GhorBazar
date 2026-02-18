@@ -1,30 +1,31 @@
-import { useState, useEffect } from "react";
-import {
-  ShoppingCart,
-  Store,
-  CheckCircle,
-  Heart,
-  Share2,
-  ChevronLeft,
-  ChevronRight,
-  Star,
-} from "lucide-react";
+import { Breadcrumb } from "@/components/layout/breadcrumb";
+import { ProductCard } from "@/components/product/product-card";
+import { QuantitySelector } from "@/components/product/quantity-selector";
+import { StockBadge } from "@/components/product/stock-badge";
+import { ProductReviews } from "@/components/reviews/product-reviews";
+import { ReviewSummary } from "@/components/reviews/review-summary";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { Breadcrumb } from "@/components/breadcrumb";
-import { StockBadge } from "@/components/stock-badge";
-import { QuantitySelector } from "@/components/quantity-selector";
-import { ProductCard } from "@/components/homepage/product-card";
-import { ReviewSummary } from "@/components/review-summary";
-import { ProductReviews } from "@/components/product-reviews";
-import { toast } from "sonner";
-import { client } from "@/utils/orpc";
-import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
-import { useNavigate } from "@tanstack/react-router";
+import { getErrorMessage } from "@/utils/error";
 import { addToGuestCart } from "@/utils/guest-cart";
+import { client } from "@/utils/orpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import {
+  CheckCircle,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  Share2,
+  ShoppingCart,
+  Star,
+  Store,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 interface ProductImage {
   id: string;
@@ -166,7 +167,7 @@ export function ProductDetailPage({
       toast.success(`${product.name} added to cart!`);
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to add to cart");
+      toast.error(getErrorMessage(error, "adding item to cart"));
     },
   });
 
@@ -232,7 +233,7 @@ export function ProductDetailPage({
       });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update wishlist");
+      toast.error(getErrorMessage(error, "updating wishlist"));
     },
   });
 

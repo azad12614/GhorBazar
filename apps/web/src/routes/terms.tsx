@@ -2,6 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
+  head: () => ({
+    meta: [
+      {
+        title: "Terms and Conditions | GhorBazar",
+      },
+      {
+        name: "description",
+        content:
+          "Read GhorBazar's terms and conditions for buying and selling building materials. Understand user agreements, policies, and guidelines.",
+      },
+    ],
+  }),
 });
 
 function TermsPage() {

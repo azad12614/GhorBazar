@@ -85,7 +85,7 @@ export const featuredProduct = pgTable(
 
 // Relations
 
-export const bannerRelations = relations(banner, ({ one }: any) => ({
+export const bannerRelations = relations(banner, ({ one }) => ({
   creator: one(user, {
     fields: [banner.id],
     references: [user.id],
@@ -94,7 +94,7 @@ export const bannerRelations = relations(banner, ({ one }: any) => ({
 
 export const featuredProductRelations = relations(
   featuredProduct,
-  ({ one }: any) => ({
+  ({ one }) => ({
     product: one(product, {
       fields: [featuredProduct.productId],
       references: [product.id],

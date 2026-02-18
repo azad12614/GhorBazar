@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { client } from "@/utils/orpc";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
+import { getErrorMessage } from "@/utils/error";
 import {
   addToGuestCart,
   getGuestCart,
@@ -52,6 +53,7 @@ export function ProductCard({
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [showQuickView, setShowQuickView] = useState(false);
   const [guestCartQuantity, setGuestCartQuantity] = useState(0);
+  const [quantityInput, setQuantityInput] = useState<string>("");
   const effectivePrice = salePrice || price;
   const hasDiscount = !!salePrice && salePrice !== price;
   const isOutOfStock = stockQuantity === 0;
@@ -67,9 +69,11 @@ export function ProductCard({
   });
 
   // Get quantity of this product in cart
-  const cartItem = cartData?.cart?.items?.find(
-    (item: { product: { id: string } }) => item.product.id === id,
-  );
+  const cartItem = (
+    cartData?.cart?.items as
+      | { id: string; quantity: number; product: { id: string } }[]
+      | undefined
+  )?.find((item) => item.product.id === id);
   const cartQuantity = cartItem?.quantity || 0;
 
   // Load guest cart quantity
@@ -167,7 +171,7 @@ export function ProductCard({
     onError: (error: Error, _variables, context) => {
       // Rollback on error
       queryClient.setQueryData(["cart"], context?.previousCart);
-      toast.error(error.message || "Failed to add to cart");
+      toast.error(getErrorMessage(error, "adding item to cart"));
     },
     onSettled: () => {
       // Refetch to ensure we have the correct data
@@ -217,7 +221,7 @@ export function ProductCard({
     onError: (error: Error, _variables, context) => {
       // Rollback on error
       queryClient.setQueryData(["cart"], context?.previousCart);
-      toast.error(error.message || "Failed to update quantity");
+      toast.error(getErrorMessage(error, "updating cart quantity"));
     },
     onSettled: () => {
       // Refetch to ensure we have the correct data
@@ -242,7 +246,7 @@ export function ProductCard({
       });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update wishlist");
+      toast.error(getErrorMessage(error, "updating wishlist"));
     },
   });
 
@@ -302,6 +306,38 @@ export function ProductCard({
 
   const currentQuantity = session?.user ? cartQuantity : guestCartQuantity;
   const isInCart = currentQuantity > 0;
+
+  // Handle quantity input change
+  const handleQuantityInputChange = (
+    value: string,
+    e?: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    setQuantityInput(value);
+  };
+
+  // Clamp quantity to available stock
+  const clampQuantity = (
+    inputVal: string,
+    e?: React.FocusEvent | React.KeyboardEvent,
+  ) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    const numValue = parseInt(inputVal) || 1;
+    const clampedValue = Math.max(1, Math.min(stockQuantity, numValue));
+    setQuantityInput(""); // Reset input state
+
+    // Update cart with clamped value
+    if (clampedValue !== currentQuantity) {
+      updateQuantity(clampedValue);
+    }
+  };
 
   const toggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -500,9 +536,29 @@ export function ProductCard({
               >
                 <Minus className="w-3 h-3" />
               </Button>
-              <span className="text-sm md:text-base font-bold text-primary min-w-[24px] text-center">
-                {currentQuantity}
-              </span>
+              <input
+                type="number"
+                value={quantityInput || currentQuantity}
+                onChange={(e) => handleQuantityInputChange(e.target.value, e)}
+                onBlur={(e) =>
+                  clampQuantity(quantityInput || currentQuantity.toString(), e)
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    clampQuantity(
+                      quantityInput || currentQuantity.toString(),
+                      e,
+                    );
+                    e.currentTarget.blur();
+                  }
+                }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                disabled={updateQuantityMutation.isPending}
+                className="text-sm md:text-base font-bold text-primary min-w-[24px] w-12 text-center bg-transparent border-0 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              />
               <Button
                 size="icon"
                 variant="ghost"

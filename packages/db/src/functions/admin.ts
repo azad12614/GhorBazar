@@ -5,7 +5,7 @@ import { order, orderTracking } from "../schema/order";
 import { payment } from "../schema/payment";
 import { updateOrderStatus } from "./order";
 import { product, category, subcategory } from "../schema/products";
-import { banner } from "../schema/homepage";
+import { banner, featuredProduct } from "../schema/homepage";
 import {
   adminActivityLog,
   vendorDocument,
@@ -447,7 +447,12 @@ export async function getAdminProducts(options: {
   const conditions = [];
 
   if (status) {
-    conditions.push(eq(product.status, status));
+    conditions.push(
+      eq(
+        product.status,
+        status as "draft" | "active" | "inactive" | "out_of_stock",
+      ),
+    );
   }
 
   if (search) {
@@ -661,7 +666,6 @@ export async function adminVerifyDigitalPayment(
   orderId: string,
   adminId: string,
   transactionId: string,
-  payerPhone: string,
 ) {
   const paymentRecord = await db.query.payment.findFirst({
     where: eq(payment.orderId, orderId),
@@ -673,18 +677,12 @@ export async function adminVerifyDigitalPayment(
   if (paymentRecord.transactionId) {
     if (paymentRecord.transactionId.trim() !== transactionId.trim()) {
       throw new Error(
-        `Transaction ID mismatch. Buyer provided: ${paymentRecord.transactionId}, Admin provided: ${transactionId}`,
+        `Transaction ID mismatch. Buyer provided: ${paymentRecord.transactionId}, Admin entered: ${transactionId}`,
       );
     }
-  }
-
-  // Validate payer phone matches buyer's provided phone
-  if (paymentRecord.payerPhone) {
-    if (paymentRecord.payerPhone.trim() !== payerPhone.trim()) {
-      throw new Error(
-        `Payer phone number mismatch. Buyer provided: ${paymentRecord.payerPhone}, Admin provided: ${payerPhone}`,
-      );
-    }
+  } else {
+    // If buyer didn't provide transaction ID, admin can set it now
+    // (This shouldn't happen with the new flow, but keeping it for backwards compatibility)
   }
 
   await db
@@ -692,7 +690,6 @@ export async function adminVerifyDigitalPayment(
     .set({
       status: "completed",
       transactionId,
-      payerPhone,
       verifiedAt: new Date(),
       verifiedBy: adminId,
     })
@@ -710,7 +707,7 @@ export async function adminVerifyDigitalPayment(
     adminId,
     actionType: "order_update",
     targetResourceId: orderId,
-    description: `Verified digital payment (txn: ${transactionId}, phone: ${payerPhone})`,
+    description: `Verified digital payment (Transaction ID: ${transactionId})`,
   });
 }
 
@@ -810,7 +807,7 @@ export async function getAdminCategories() {
     .from(product)
     .groupBy(product.categoryId);
 
-  return categories.map((cat: { id: string }) => ({
+  return categories.map((cat) => ({
     ...cat,
     productCount:
       productCounts.find(
@@ -987,6 +984,98 @@ export async function getPlatformSettingByKey(key: string) {
   return await db.query.platformSetting.findFirst({
     where: eq(platformSetting.key, key),
   });
+}
+
+// ─── Today's Deals Management ───────────────────────────────────────
+
+export async function getAdminDeals() {
+  return await db
+    .select({
+      id: featuredProduct.id,
+      productId: featuredProduct.productId,
+      productName: product.name,
+      productSlug: product.slug,
+      thumbnailUrl: product.thumbnailUrl,
+      price: product.price,
+      salePrice: product.salePrice,
+      stockQuantity: product.stockQuantity,
+      discountPercentage: featuredProduct.discountPercentage,
+      dealEndsAt: featuredProduct.dealEndsAt,
+      displayOrder: featuredProduct.displayOrder,
+      isActive: featuredProduct.isActive,
+      createdAt: featuredProduct.createdAt,
+    })
+    .from(featuredProduct)
+    .innerJoin(product, eq(featuredProduct.productId, product.id))
+    .where(eq(featuredProduct.sectionType, "deal"))
+    .orderBy(
+      asc(featuredProduct.displayOrder),
+      desc(featuredProduct.createdAt),
+    );
+}
+
+export async function addAdminDeal({
+  productId,
+  discountPercentage,
+  dealEndsAt,
+  displayOrder = 0,
+}: {
+  productId: string;
+  discountPercentage?: number;
+  dealEndsAt: Date;
+  displayOrder?: number;
+}) {
+  const [deal] = await db
+    .insert(featuredProduct)
+    .values({
+      id: crypto.randomUUID(),
+      productId,
+      sectionType: "deal",
+      discountPercentage: discountPercentage ?? null,
+      dealEndsAt,
+      displayOrder,
+      isActive: true,
+    })
+    .returning();
+  return deal;
+}
+
+export async function updateAdminDeal(
+  dealId: string,
+  data: Partial<{
+    discountPercentage: number | null;
+    dealEndsAt: Date;
+    displayOrder: number;
+    isActive: boolean;
+  }>,
+) {
+  const [updated] = await db
+    .update(featuredProduct)
+    .set(data)
+    .where(eq(featuredProduct.id, dealId))
+    .returning();
+  return updated;
+}
+
+export async function removeAdminDeal(dealId: string) {
+  await db.delete(featuredProduct).where(eq(featuredProduct.id, dealId));
+}
+
+export async function searchActiveProducts(query: string, limit = 20) {
+  return await db
+    .select({
+      id: product.id,
+      name: product.name,
+      slug: product.slug,
+      thumbnailUrl: product.thumbnailUrl,
+      price: product.price,
+      salePrice: product.salePrice,
+      stockQuantity: product.stockQuantity,
+    })
+    .from(product)
+    .where(and(eq(product.status, "active"), ilike(product.name, `%${query}%`)))
+    .orderBy(asc(product.name))
+    .limit(limit);
 }
 
 export async function upsertPlatformSetting(

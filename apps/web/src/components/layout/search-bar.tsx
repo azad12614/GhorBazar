@@ -29,7 +29,13 @@ export function SearchBar() {
     if (query.trim()) {
       void navigate({
         to: "/products/all",
-        search: { search: query.trim() },
+        search: {
+          page: 1,
+          limit: 20,
+          sortBy: "createdAt",
+          sortOrder: "desc",
+          search: query.trim(),
+        },
       });
     }
   };

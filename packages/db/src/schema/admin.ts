@@ -191,23 +191,20 @@ export const vendorPayout = pgTable(
 ).enableRLS();
 
 // Relations
-export const vendorPayoutRelations = relations(
-  vendorPayout,
-  ({ one }: any) => ({
-    vendor: one(user, {
-      fields: [vendorPayout.vendorId],
-      references: [user.id],
-    }),
-    payer: one(user, {
-      fields: [vendorPayout.paidBy],
-      references: [user.id],
-    }),
+export const vendorPayoutRelations = relations(vendorPayout, ({ one }) => ({
+  vendor: one(user, {
+    fields: [vendorPayout.vendorId],
+    references: [user.id],
   }),
-);
+  payer: one(user, {
+    fields: [vendorPayout.paidBy],
+    references: [user.id],
+  }),
+}));
 
 export const adminActivityLogRelations = relations(
   adminActivityLog,
-  ({ one }: any) => ({
+  ({ one }) => ({
     admin: one(user, {
       fields: [adminActivityLog.adminId],
       references: [user.id],
@@ -219,23 +216,20 @@ export const adminActivityLogRelations = relations(
   }),
 );
 
-export const vendorDocumentRelations = relations(
-  vendorDocument,
-  ({ one }: any) => ({
-    vendorProfile: one(vendorProfile, {
-      fields: [vendorDocument.vendorProfileId],
-      references: [vendorProfile.id],
-    }),
-    verifier: one(user, {
-      fields: [vendorDocument.verifiedBy],
-      references: [user.id],
-    }),
+export const vendorDocumentRelations = relations(vendorDocument, ({ one }) => ({
+  vendorProfile: one(vendorProfile, {
+    fields: [vendorDocument.vendorProfileId],
+    references: [vendorProfile.id],
   }),
-);
+  verifier: one(user, {
+    fields: [vendorDocument.verifiedBy],
+    references: [user.id],
+  }),
+}));
 
 export const platformSettingRelations = relations(
   platformSetting,
-  ({ one }: any) => ({
+  ({ one }) => ({
     updater: one(user, {
       fields: [platformSetting.updatedBy],
       references: [user.id],
@@ -243,16 +237,13 @@ export const platformSettingRelations = relations(
   }),
 );
 
-export const adminRequestRelations = relations(
-  adminRequest,
-  ({ one }: any) => ({
-    user: one(user, {
-      fields: [adminRequest.userId],
-      references: [user.id],
-    }),
-    reviewer: one(user, {
-      fields: [adminRequest.reviewedBy],
-      references: [user.id],
-    }),
+export const adminRequestRelations = relations(adminRequest, ({ one }) => ({
+  user: one(user, {
+    fields: [adminRequest.userId],
+    references: [user.id],
   }),
-);
+  reviewer: one(user, {
+    fields: [adminRequest.reviewedBy],
+    references: [user.id],
+  }),
+}));

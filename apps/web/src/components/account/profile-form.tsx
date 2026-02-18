@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getErrorMessage } from "@/utils/error";
 import { client } from "@/utils/orpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -128,7 +129,7 @@ export function ProfileForm() {
     },
     onError: (error: Error) => {
       console.error("[Profile Update Error]", error);
-      toast.error(error.message ?? "Failed to update profile");
+      toast.error(getErrorMessage(error, "updating your profile"));
 
       if (error.message?.includes("upload")) {
         toast.error(

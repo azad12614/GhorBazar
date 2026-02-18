@@ -6,15 +6,15 @@ import { RPCLink } from "@orpc/client/fetch";
 import { createORPCReactQueryUtils } from "@orpc/react-query";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/utils/error";
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error, query) => {
-      toast.error(`Error: ${error.message}`, {
+      toast.error(getErrorMessage(error, "loading data"), {
         action: {
           label: "retry",
-          // eslint-disable-next-line @typescript-eslint/unbound-method
-          onClick: query.invalidate,
+          onClick: () => void query.invalidate(),
         },
       });
     },

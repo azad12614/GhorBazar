@@ -51,3 +51,6 @@ temp
 
 # Documentation (auto-generated)
 docs/CODEBASE.md
+
+# TanStack Router auto-generated
+apps/web/src/routeTree.gen.ts

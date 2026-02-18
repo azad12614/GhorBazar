@@ -84,6 +84,11 @@ export function AllProductsPage() {
     onSale: searchParams?.onSale,
   };
 
+  // Fetch categories for filter dropdown
+  const { data: categoriesData } = useQuery(
+    orpc.homepage.getCategories.queryOptions({ input: { limit: 50 } }),
+  );
+
   // Fetch products from API with server-side filtering, sorting, and pagination
   const { data, isLoading } = useQuery(
     orpc.homepage.getAllProducts.queryOptions({
@@ -92,6 +97,7 @@ export function AllProductsPage() {
         limit: itemsPerPage,
         categoryId: filters.categoryId,
         subcategoryId: filters.subcategoryId,
+        brand: filters.brand,
         priceMin: filters.priceMin,
         priceMax: filters.priceMax,
         rating: filters.rating,
@@ -230,6 +236,7 @@ export function AllProductsPage() {
               onFilterChange={handleFilterChange}
               onClearAll={handleClearAll}
               isOpen={true}
+              categories={categoriesData ?? []}
             />
           </div>
 
@@ -310,6 +317,7 @@ export function AllProductsPage() {
                   onClearAll={handleClearAll}
                   isOpen={showFilters}
                   onClose={() => setShowFilters(false)}
+                  categories={categoriesData ?? []}
                 />
               </div>
             )}
@@ -361,38 +369,23 @@ export function AllProductsPage() {
                     : "grid-cols-1"
                 }`}
               >
-                {currentProducts.map(
-                  (product: {
-                    id: string;
-                    name: string;
-                    slug: string;
-                    thumbnailUrl: string | null;
-                    price: number;
-                    salePrice: number | null;
-                    rating: string | null;
-                    reviewCount: number;
-                    stockQuantity?: number;
-                    vendorName?: string;
-                  }) => (
-                    <ProductCard
-                      key={product.id}
-                      id={product.id}
-                      name={product.name}
-                      slug={product.slug}
-                      imageUrl={product.thumbnailUrl || ""}
-                      price={String(product.price)}
-                      salePrice={
-                        product.salePrice ? String(product.salePrice) : null
-                      }
-                      rating={
-                        product.rating ? parseFloat(product.rating) : undefined
-                      }
-                      reviewCount={product.reviewCount || undefined}
-                      vendorName={product.vendorName || undefined}
-                      stockQuantity={product.stockQuantity}
-                    />
-                  ),
-                )}
+                {currentProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    id={product.id}
+                    name={product.name}
+                    slug={product.slug}
+                    imageUrl={product.thumbnailUrl || ""}
+                    price={product.price}
+                    salePrice={product.salePrice}
+                    rating={
+                      product.rating ? parseFloat(product.rating) : undefined
+                    }
+                    reviewCount={product.reviewCount || undefined}
+                    vendorName={product.vendorName || undefined}
+                    stockQuantity={product.stockQuantity}
+                  />
+                ))}
               </div>
             )}
 

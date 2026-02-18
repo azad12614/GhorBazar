@@ -10,13 +10,30 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { AddressFormModal } from "@/components/address-form-modal";
-import { Breadcrumb } from "@/components/breadcrumb";
-import { PaymentTransactionModal } from "@/components/payment-transaction-modal";
+import { AddressFormModal } from "@/components/account/address-form-modal";
+import { Breadcrumb } from "@/components/layout/breadcrumb";
+import { PaymentTransactionModal } from "@/components/cart/payment-transaction-modal";
 import { authClient } from "@/lib/auth-client";
+import { getErrorMessage } from "@/utils/error";
 
 export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
+  head: () => ({
+    meta: [
+      {
+        title: "Checkout - Complete Your Order | GhorBazar",
+      },
+      {
+        name: "description",
+        content:
+          "Complete your purchase securely. Cash on delivery available. Free shipping on orders above ৳5000. Fast delivery across Bangladesh.",
+      },
+      {
+        name: "robots",
+        content: "noindex, nofollow",
+      },
+    ],
+  }),
   beforeLoad: async (opts) => {
     const session = await requireAuth({ context: opts.context });
 
@@ -70,7 +87,6 @@ function CheckoutPage() {
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [transactionId, setTransactionId] = useState<string | undefined>();
-  const [payerPhone, setPayerPhone] = useState<string | undefined>();
 
   // Fetch session
   const { data: session, isLoading: sessionLoading } = useQuery({
@@ -96,7 +112,7 @@ function CheckoutPage() {
 
   // Fetch buyer profile (includes addresses)
   const { data: profile, isLoading: profileLoading } = useQuery({
-    queryKey: ["buyer-profile"],
+    queryKey: ["buyer", "profile"],
     queryFn: async () => {
       return await client.buyer.getProfile();
     },
@@ -141,7 +157,6 @@ function CheckoutPage() {
           | "bank_transfer",
         notes: notes || undefined,
         transactionId,
-        payerPhone,
       });
     },
     onSuccess: (data) => {
@@ -154,7 +169,7 @@ function CheckoutPage() {
       void navigate({ to: `/order-confirmation/${data.orderId}` });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to create order");
+      toast.error(getErrorMessage(error, "placing your order"));
     },
   });
 
@@ -527,6 +542,7 @@ function CheckoutPage() {
         <AddressFormModal
           address={null}
           onClose={() => setShowAddressModal(false)}
+          isCheckout={true}
         />
       )}
 
@@ -536,9 +552,8 @@ function CheckoutPage() {
           <PaymentTransactionModal
             isOpen={showPaymentModal}
             onClose={() => setShowPaymentModal(false)}
-            onSubmit={(txId, phone) => {
+            onSubmit={(txId) => {
               setTransactionId(txId);
-              setPayerPhone(phone);
               setShowPaymentModal(false);
               // Trigger order creation with transaction ID
               createOrderMutation.mutate();

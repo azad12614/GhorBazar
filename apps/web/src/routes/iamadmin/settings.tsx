@@ -189,7 +189,10 @@ function SettingsPage() {
                         <Button
                           size="xs"
                           onClick={() =>
-                            handleSave(setting.key, setting.description)
+                            handleSave(
+                              setting.key,
+                              setting.description || undefined,
+                            )
                           }
                           disabled={upsertMutation.isPending}
                         >
@@ -250,7 +253,10 @@ function SettingsPage() {
                             <Button
                               size="xs"
                               onClick={() =>
-                                handleSave(setting.key, setting.description)
+                                handleSave(
+                                  setting.key,
+                                  setting.description || undefined,
+                                )
                               }
                               disabled={upsertMutation.isPending}
                             >

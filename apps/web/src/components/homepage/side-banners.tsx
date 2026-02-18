@@ -1,8 +1,8 @@
-import { ArrowRight, Zap, TrendingUp, Star } from "lucide-react";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { orpc } from "@/utils/orpc";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowRight, Star, TrendingUp, Zap } from "lucide-react";
 
 export function SideBanners() {
   const { data: topBannerArray } = useQuery(
