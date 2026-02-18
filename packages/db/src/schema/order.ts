@@ -167,7 +167,7 @@ export const orderTracking = pgTable(
 ).enableRLS();
 
 // Relations
-export const orderRelations = relations(order, ({ one, many }: any) => ({
+export const orderRelations = relations(order, ({ one, many }) => ({
   user: one(user, {
     fields: [order.userId],
     references: [user.id],
@@ -180,7 +180,7 @@ export const orderRelations = relations(order, ({ one, many }: any) => ({
   }),
 }));
 
-export const orderItemRelations = relations(orderItem, ({ one }: any) => ({
+export const orderItemRelations = relations(orderItem, ({ one }) => ({
   order: one(order, {
     fields: [orderItem.orderId],
     references: [order.id],
@@ -195,16 +195,13 @@ export const orderItemRelations = relations(orderItem, ({ one }: any) => ({
   }),
 }));
 
-export const orderTrackingRelations = relations(
-  orderTracking,
-  ({ one }: any) => ({
-    order: one(order, {
-      fields: [orderTracking.orderId],
-      references: [order.id],
-    }),
-    updater: one(user, {
-      fields: [orderTracking.updatedBy],
-      references: [user.id],
-    }),
+export const orderTrackingRelations = relations(orderTracking, ({ one }) => ({
+  order: one(order, {
+    fields: [orderTracking.orderId],
+    references: [order.id],
   }),
-);
+  updater: one(user, {
+    fields: [orderTracking.updatedBy],
+    references: [user.id],
+  }),
+}));

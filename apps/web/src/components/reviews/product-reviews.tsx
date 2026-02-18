@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { client } from "@/utils/orpc";
-import { StarRating } from "@/components/review-summary";
+import { StarRating } from "@/components/reviews/review-summary";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";

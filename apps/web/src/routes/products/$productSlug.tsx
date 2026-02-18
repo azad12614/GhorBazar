@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProductDetailPage } from "@/components/product-detail-page";
+import { ProductDetailPage } from "@/components/product/product-detail-page";
 import { client } from "@/utils/orpc";
 
 export const Route = createFileRoute("/products/$productSlug")({
@@ -110,6 +110,9 @@ function ProductDetailPageRoute() {
   const { product, relatedProducts } = Route.useLoaderData();
 
   return (
-    <ProductDetailPage product={product} relatedProducts={relatedProducts} />
+    <ProductDetailPage
+      product={{ ...product, rating: product.rating || "0" }}
+      relatedProducts={relatedProducts}
+    />
   );
 }

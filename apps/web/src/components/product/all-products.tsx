@@ -107,7 +107,12 @@ export function AllProducts({ data, isLoading, search }: AllProductsProps) {
                   <X className="h-4 w-4" />
                 </Button>
               </div>
-              <ProductFilters search={search} />
+              <ProductFilters
+                filters={search}
+                onFilterChange={(_f) => {
+                  /* read-only view */
+                }}
+              />
             </div>
           </aside>
 
@@ -242,9 +247,20 @@ export function AllProducts({ data, isLoading, search }: AllProductsProps) {
 
             {/* Products Grid */}
             <ProductsGrid
-              products={data?.products ?? []}
+              products={(data?.products ?? []).map((p) => ({
+                id: p.id,
+                name: p.name,
+                slug: p.id,
+                thumbnailUrl: p.imageUrl,
+                price: p.basePrice,
+                salePrice: p.salePrice,
+                stockQuantity: p.stock,
+                discountPercentage: p.discountPercentage
+                  ? parseFloat(p.discountPercentage)
+                  : null,
+              }))}
               isLoading={isLoading}
-              columns={viewMode === "grid" ? undefined : 1}
+              viewMode={viewMode}
             />
 
             {/* Pagination */}
@@ -253,12 +269,9 @@ export function AllProducts({ data, isLoading, search }: AllProductsProps) {
                 <Pagination
                   currentPage={data.pagination.currentPage}
                   totalPages={data.pagination.totalPages}
-                  totalItems={data.pagination.totalCount}
+                  totalCount={data.pagination.totalCount}
                   pageSize={data.pagination.pageSize}
-                  hasNextPage={data.pagination.hasNextPage}
-                  hasPreviousPage={data.pagination.hasPreviousPage}
-                  onPageChange={() => scrollToTop()}
-                  showPageSizeSelector={true}
+                  onPageChange={(_page) => scrollToTop()}
                 />
               </div>
             )}

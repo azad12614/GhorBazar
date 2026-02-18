@@ -14,7 +14,7 @@ import type { orpc } from "@/utils/orpc";
 import { Toaster } from "@/components/ui/sonner";
 import { getSessionForContext } from "@/functions/get-user";
 
-import Header from "../components/header";
+import Header from "../components/layout/header";
 import appCss from "../index.css?url";
 export interface RouterAppContext {
   orpc: typeof orpc;

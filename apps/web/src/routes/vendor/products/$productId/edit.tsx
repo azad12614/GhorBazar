@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 
 import { requireVendor } from "@/lib/auth-guards";
 import { client, queryClient } from "@/utils/orpc";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getErrorMessage } from "@/utils/error";
@@ -67,7 +67,7 @@ interface Category {
 
 interface ProductImage {
   id: string;
-  imageUrl: string;
+  url: string;
   altText: string | null;
   displayOrder: number;
 }
@@ -111,7 +111,7 @@ function EditProduct() {
         setUploadedImages(
           (product.images as ProductImage[]).map((img) => ({
             id: img.id,
-            url: img.imageUrl,
+            url: img.url,
             altText: img.altText ?? undefined,
             displayOrder: img.displayOrder,
             isNew: false,
@@ -459,9 +459,12 @@ function EditProduct() {
         <div className="container mx-auto p-6">
           <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
             <div className="text-destructive">Product not found</div>
-            <Button asChild variant="outline">
-              <Link to="/vendor/products">Back to Products</Link>
-            </Button>
+            <Link
+              to="/vendor/products"
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Back to Products
+            </Link>
           </div>
         </div>
       </div>
@@ -780,7 +783,21 @@ function EditProduct() {
                         id="unitType"
                         className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                         value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
+                        onChange={(e) =>
+                          field.handleChange(
+                            e.target.value as
+                              | "piece"
+                              | "bag"
+                              | "kg"
+                              | "gram"
+                              | "ton"
+                              | "sqft"
+                              | "cft"
+                              | "meter"
+                              | "liter"
+                              | "gallon",
+                          )
+                        }
                         onBlur={field.handleBlur}
                       >
                         {unitTypeOptions.map((option) => (

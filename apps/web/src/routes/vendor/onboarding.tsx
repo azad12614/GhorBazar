@@ -8,7 +8,7 @@ import { client } from "@/utils/orpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FileUpload } from "@/components/file-upload";
+import { FileUpload } from "@/components/shared/file-upload";
 
 export const Route = createFileRoute("/vendor/onboarding")({
   component: VendorOnboarding,

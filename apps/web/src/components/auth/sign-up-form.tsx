@@ -1,16 +1,16 @@
-import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
 import { client } from "@/utils/orpc";
 
-import Loader from "./loader";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
-import { PasswordInput } from "./ui/password-input";
+import Loader from "../shared/loader";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { PasswordInput } from "../ui/password-input";
 
 export default function SignUpForm({
   onSwitchToSignIn,

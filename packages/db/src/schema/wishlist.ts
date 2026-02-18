@@ -32,7 +32,7 @@ export const wishlist = pgTable(
 ).enableRLS();
 
 // Relations
-export const wishlistRelations = relations(wishlist, ({ one }: any) => ({
+export const wishlistRelations = relations(wishlist, ({ one }) => ({
   user: one(user, {
     fields: [wishlist.userId],
     references: [user.id],

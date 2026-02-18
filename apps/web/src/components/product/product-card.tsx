@@ -69,9 +69,11 @@ export function ProductCard({
   });
 
   // Get quantity of this product in cart
-  const cartItem = cartData?.cart?.items?.find(
-    (item: { product: { id: string } }) => item.product.id === id,
-  );
+  const cartItem = (
+    cartData?.cart?.items as
+      | { id: string; quantity: number; product: { id: string } }[]
+      | undefined
+  )?.find((item) => item.product.id === id);
   const cartQuantity = cartItem?.quantity || 0;
 
   // Load guest cart quantity

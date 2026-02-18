@@ -28,6 +28,7 @@ export interface PaginationOptions {
 export interface FilterOptions {
   categoryId?: string;
   subcategoryId?: string;
+  brand?: string;
   priceMin?: number;
   priceMax?: number;
   rating?: number;
@@ -264,6 +265,10 @@ export async function getAllProducts(
 
   if (filters.subcategoryId) {
     conditions.push(eq(product.subcategoryId, filters.subcategoryId));
+  }
+
+  if (filters.brand) {
+    conditions.push(eq(product.brand, filters.brand));
   }
 
   if (filters.priceMin !== undefined) {

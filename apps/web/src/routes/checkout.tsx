@@ -10,9 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { AddressFormModal } from "@/components/address-form-modal";
-import { Breadcrumb } from "@/components/breadcrumb";
-import { PaymentTransactionModal } from "@/components/payment-transaction-modal";
+import { AddressFormModal } from "@/components/account/address-form-modal";
+import { Breadcrumb } from "@/components/layout/breadcrumb";
+import { PaymentTransactionModal } from "@/components/cart/payment-transaction-modal";
 import { authClient } from "@/lib/auth-client";
 import { getErrorMessage } from "@/utils/error";
 

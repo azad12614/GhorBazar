@@ -1,22 +1,22 @@
-import { Link, useNavigate } from "@tanstack/react-router";
 import { authClient } from "@/lib/auth-client";
-import { useState, useEffect, useRef } from "react";
-import {
-  Search,
-  Heart,
-  ShoppingCart,
-  User,
-  ChevronDown,
-  Menu,
-  X,
-} from "lucide-react";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import UserMenu from "./user-menu";
-import CartSidebar from "./cart-sidebar";
+import { getGuestCartCount } from "@/utils/guest-cart";
 import { client, orpc, queryClient } from "@/utils/orpc";
 import { useQuery } from "@tanstack/react-query";
-import { getGuestCartCount } from "@/utils/guest-cart";
+import { Link, useNavigate } from "@tanstack/react-router";
+import {
+  ChevronDown,
+  Heart,
+  Menu,
+  Search,
+  ShoppingCart,
+  User,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import CartSidebar from "../cart/cart-sidebar";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import UserMenu from "./user-menu";
 
 export default function Header() {
   const navigate = useNavigate();

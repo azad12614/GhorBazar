@@ -19,7 +19,7 @@ import { client } from "@/utils/orpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { WriteReviewModal } from "@/components/write-review-modal";
+import { WriteReviewModal } from "@/components/reviews/write-review-modal";
 
 // Type definitions for Order and related entities
 interface OrderItem {

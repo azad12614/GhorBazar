@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { AllProductsPage } from "@/components/homepage/all-products-page";
+import { AllProductsPage } from "@/components/product/all-products-page";
 
 // Validation schema for search params
 const productsSearchSchema = z.object({

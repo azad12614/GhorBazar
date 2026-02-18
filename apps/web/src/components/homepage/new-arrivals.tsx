@@ -1,7 +1,7 @@
-import { ArrowRight } from "lucide-react";
-import { ProductCard } from "./product-card";
 import { orpc } from "@/utils/orpc";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowRight } from "lucide-react";
+import { ProductCard } from "../product/product-card";
 
 export function NewArrivals() {
   const { data: productsData, isLoading } = useQuery(

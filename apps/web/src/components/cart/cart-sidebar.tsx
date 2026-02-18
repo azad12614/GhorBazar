@@ -1,26 +1,26 @@
-import {
-  X,
-  Minus,
-  Plus,
-  Trash2,
-  ShoppingBag,
-  AlertTriangle,
-} from "lucide-react";
-import { Button } from "./ui/button";
-import { client } from "@/utils/orpc";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
-import { toast } from "sonner";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
 import { getErrorMessage } from "@/utils/error";
 import {
-  getGuestCart,
-  updateGuestCartQuantity,
-  removeFromGuestCart,
   clearGuestCart,
+  getGuestCart,
+  removeFromGuestCart,
+  updateGuestCartQuantity,
   type GuestCartItem,
 } from "@/utils/guest-cart";
+import { client } from "@/utils/orpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import {
+  AlertTriangle,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "../ui/button";
 
 // Type for authenticated cart items from API
 interface AuthenticatedCartItem {
@@ -156,7 +156,9 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
 
   // Calculate cart summary based on auth status
   const cart = isAuthenticated ? cartData?.cart : null;
-  const cartItems = isAuthenticated ? cart?.items || [] : guestCartItems;
+  const cartItems = isAuthenticated
+    ? ((cart?.items as AuthenticatedCartItem[] | undefined) ?? [])
+    : guestCartItems;
 
   const subtotal = isAuthenticated
     ? parseFloat(cartData?.subtotal || "0")

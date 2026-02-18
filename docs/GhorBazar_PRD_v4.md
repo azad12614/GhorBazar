@@ -6,17 +6,50 @@
 
 ### Project Information
 
-| **Attribute**    | **Details**                        |
-| ---------------- | ---------------------------------- |
-| Document Version | 4.0                                |
-| Created          | January 2026                       |
-| Last Updated     | February 2026                      |
-| Authors          | Team Optima Ratio (Rakib and Azad) |
-| Status           | Updated & Cleaned                  |
-| Team Size        | 2 Developers                       |
-| Project Type     | E-commerce Marketplace             |
-| Domain           | Construction Materials             |
-| Target Market    | Bangladesh                         |
+| **Attribute**    | **Details**                                |
+| ---------------- | ------------------------------------------ |
+| Document Version | 4.3                                        |
+| Created          | January 2026                               |
+| Last Updated     | February 16, 2026                          |
+| Authors          | Team Optima Ratio (Rakib and Azad)         |
+| Team Composition | 2 Junior Developers                        |
+| Project Nature   | Learning Project + Portfolio Demonstration |
+| Project Type     | Full-Stack E-commerce Marketplace          |
+| Domain           | Construction Materials                     |
+| Target Market    | Bangladesh                                 |
+| Current Status   | **Phase 1 (MVP) - Complete**               |
+
+---
+
+### Current Phase Status
+
+**Phase 1: MVP - ✅ 100% COMPLETE!**
+
+| Epic # | Epic Name                | Status      | Progress | Notes                                                 |
+| ------ | ------------------------ | ----------- | -------- | ----------------------------------------------------- |
+| 1      | User Management          | ✅ Complete | 100%     | All authentication & profiles working                 |
+| 2      | Product Catalog          | ✅ Complete | 100%     | Vendor & admin product management done                |
+| 3      | Shopping Cart & Checkout | ✅ Complete | 100%     | Full purchase flow with UX improvements               |
+| 4      | Payment Integration      | ✅ Complete | 100%     | COD + bKash/Nagad manual verification                 |
+| 5      | Order Management         | ✅ Complete | 100%     | Full order lifecycle for all user types               |
+| 6      | Admin Dashboard          | ✅ Complete | 100%     | Platform metrics, user/vendor/order/payout management |
+| 7      | Wishlist & Favorites     | ✅ Complete | 100%     | Save products, view/manage wishlist                   |
+
+**Additional Completed:**
+
+- ✅ SEO Meta Tags (Homepage, Products, Cart, Checkout with Open Graph/Twitter Cards)
+- ✅ Quantity Input Clamping (Cart & Product Pages)
+- ✅ Address Form Improvements (Optional labels, phone editing, auto-refresh)
+- ✅ Simplified Payment Flow (Transaction ID only, duplicate prevention)
+
+**🎉 Achievement: Full MVP Delivered by 2 Junior Developers!**
+
+**Next Phase - High Priority Items:**
+
+1. **Discount Coupon System** (Epic 11 - High demand for marketing)
+2. **Delivery OTP Verification** (Security & fraud prevention)
+3. **Advanced Search** (Fuzzy search, autocomplete, filters)
+4. **Product Tags & Trending** (Better product discovery)
 
 ---
 
@@ -49,7 +82,7 @@
 ### 5. Phase 1: MVP (Critical)
 
 - Epic 1: User Management System (26 points)
-- Epic 2: Product Catalog & Management (19 points)
+- Epic 2: Product Catalog & Management (21 points)
 - Epic 3: Shopping Cart & Checkout (13 points)
 - Epic 4: Payment Integration (10 points)
 - Epic 5: Order Management (23 points)
@@ -58,24 +91,24 @@
 
 ### 6. Phase 2: High Priority
 
-- Epic 8: Vendor Trust & Certification (10 points)
-- Epic 9: Review & Rating System (11 points)
+- Epic 8: Vendor Trust & Certification (8 points)
+- Epic 9: Review & Rating System (8 points)
 - Epic 10: Communication & Notifications (8 points)
-- Epic 11: Promotional Tools (8 points)
-- Epic 12: Vendor Analytics Dashboard (8 points)
+- Epic 11: Promotional Tools (5 points)
+- Epic 12: Vendor Analytics Dashboard (5 points)
 
 ### 7. Phase 3: Differentiating Features
 
-- Epic 13: Construction Calculators (7 points)
-- Epic 14: Price Comparison Engine (8 points)
-- Epic 15: Bulk Order & RFQ System (10 points)
+- Epic 13: Construction Calculators (5 points)
+- Epic 14: Price Comparison Engine (5 points)
+- Epic 15: Bulk Order & RFQ System (8 points)
 
 ### 8. Phase 4: Advanced Features
 
-- Epic 16: Professional Services Marketplace (13 points)
-- Epic 17: Equipment Rental System (13 points)
+- Epic 16: Professional Services Marketplace (8 points)
+- Epic 17: Equipment Rental System (8 points)
 - Epic 18: Rewards & Loyalty Program (8 points)
-- Epic 19: Vendor Subscription System (8 points)
+- Epic 19: Vendor Subscription System (5 points)
 
 ### 9. Non-Functional Requirements
 
@@ -224,64 +257,66 @@ GhorBazar is an e-commerce platform connecting buyers with verified vendors for 
 
 ## 4. Development Phases Overview
 
-### 4.1 Sprint Point Reference Scale (Updated: 1-10)
+### 4.1 Sprint Point Reference Scale (Fibonacci: 1, 2, 3, 5, 8)
 
-|  Points  | Criteria            | Description                                                                                          |
-| :------: | ------------------- | ---------------------------------------------------------------------------------------------------- |
-| **1-2**  | Simple & Clear      | Well-defined task, no dependencies, straightforward implementation                                   |
-| **3-4**  | Moderate Complexity | Clear requirements but requires time and some research/coordination                                  |
-| **5-6**  | Complex             | Multiple dependencies, requires collaboration, or significant research                               |
-| **7-8**  | Very Complex        | High complexity, involves multiple components, extensive coordination, or technical challenges       |
-| **9-10** | Epic Collection     | Large collection of related tasks, requires multiple sprints, or significant architectural decisions |
+| Points | Criteria            | Description                                                                                    |
+| :----: | ------------------- | ---------------------------------------------------------------------------------------------- |
+| **1**  | Trivial             | Very simple task, minimal time required, no dependencies                                       |
+| **2**  | Simple & Clear      | Well-defined task, no dependencies, straightforward implementation                             |
+| **3**  | Moderate Complexity | Clear requirements but requires time and some research/coordination                            |
+| **5**  | Complex             | Multiple dependencies, requires collaboration, or significant research                         |
+| **8**  | Very Complex        | High complexity, involves multiple components, extensive coordination, or technical challenges |
+
+**Note:** This project uses the Fibonacci sequence (1, 2, 3, 5, 8) for sprint point estimation. These are the only valid values.
 
 ### 4.2 Phase Summary
 
 | Phase     | Priority       | Epics  | Sprint Points | Estimated Duration |
 | --------- | -------------- | :----: | :-----------: | :----------------: |
-| Phase 1   | P0 - Must Have |   7    |      115      |    5-6 sprints     |
-| Phase 2   | P1 - High      |   5    |      45       |    2-3 sprints     |
-| Phase 3   | P2 - Medium    |   3    |      25       |    1-2 sprints     |
-| Phase 4   | P3 - Future    |   4    |      42       |    2-3 sprints     |
-| **Total** | —              | **19** |    **227**    | **10-14 sprints**  |
+| Phase 1   | P0 - Must Have |   7    |      117      |    6-8 sprints     |
+| Phase 2   | P1 - High      |   5    |      34       |    2-3 sprints     |
+| Phase 3   | P2 - Medium    |   3    |      18       |    1-2 sprints     |
+| Phase 4   | P3 - Future    |   4    |      29       |    2-3 sprints     |
+| **Total** | —              | **19** |    **198**    | **11-16 sprints**  |
 
-_Based on 2-person team velocity of 18-22 points per 2-week sprint_
+_Based on 2-person junior developer team velocity of 18-22 points per 2-week sprint using Fibonacci scale (1, 2, 3, 5, 8)_
 
 ### 4.3 Complete Feature Map (19 Epics)
 
 ```
-PHASE 1: MVP (Critical) - 7 Epics (115 points)
+PHASE 1: MVP (Critical) - 7 Epics (117 points)
 ├── Epic 1: User Management System (26 points)
-├── Epic 2: Product Catalog & Management (19 points)
+├── Epic 2: Product Catalog & Management (21 points)
 ├── Epic 3: Shopping Cart & Checkout (13 points)
 ├── Epic 4: Payment Integration (10 points)
 ├── Epic 5: Order Management (23 points)
 ├── Epic 6: Admin Dashboard (21 points)
 └── Epic 7: Wishlist & Favorites (3 points)
 
-PHASE 2: High Priority - 5 Epics (45 points)
-├── Epic 8: Vendor Trust & Certification (10 points)
-├── Epic 9: Review & Rating System (11 points)
+PHASE 2: High Priority - 5 Epics (34 points)
+├── Epic 8: Vendor Trust & Certification (8 points)
+├── Epic 9: Review & Rating System (8 points)
 ├── Epic 10: Communication & Notifications (8 points)
-├── Epic 11: Promotional Tools (8 points)
-└── Epic 12: Vendor Analytics Dashboard (8 points)
+├── Epic 11: Promotional Tools (5 points)
+└── Epic 12: Vendor Analytics Dashboard (5 points)
 
-PHASE 3: Differentiating Features - 3 Epics (25 points)
-├── Epic 13: Construction Calculators (7 points)
-├── Epic 14: Price Comparison Engine (8 points)
-└── Epic 15: Bulk Order & RFQ System (10 points)
+PHASE 3: Differentiating Features - 3 Epics (18 points)
+├── Epic 13: Construction Calculators (5 points)
+├── Epic 14: Price Comparison Engine (5 points)
+└── Epic 15: Bulk Order & RFQ System (8 points)
 
-PHASE 4: Advanced Features - 4 Epics (42 points)
-├── Epic 16: Professional Services Marketplace (13 points)
-├── Epic 17: Equipment Rental System (13 points)
+PHASE 4: Advanced Features - 4 Epics (29 points)
+├── Epic 16: Professional Services Marketplace (8 points)
+├── Epic 17: Equipment Rental System (8 points)
 ├── Epic 18: Rewards & Loyalty Program (8 points)
-└── Epic 19: Vendor Subscription System (8 points)
+└── Epic 19: Vendor Subscription System (5 points)
 ```
 
 ---
 
 ## 5. Phase 1: MVP (Critical)
 
-**Total Sprint Points: 115**
+**Total Sprint Points: 117**
 
 ---
 
@@ -331,6 +366,8 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 - ✅ OTP verification UI with dedicated pages (/verify-email, /forgot-password, /reset-password)
 - ✅ Resend OTP functionality with 60-second countdown timer
 - ✅ Gmail SMTP integration for transactional emails
+
+**Phase 2 Enhancement:** Additional authentication methods (Magic Link, Passkey, Phone OTP) will be added in US-1.6.
 
 ---
 
@@ -472,14 +509,77 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-### Epic 2: Product Catalog and Management (19 points)
+**US-1.6: Enhanced Authentication Methods** `8 points` ⚠️ **PLANNED (Phase 2)**
+
+| Attribute | Details                                                 |
+| --------- | ------------------------------------------------------- |
+| As a      | Buyer / Vendor                                          |
+| I want to | Use modern authentication methods beyond email/password |
+| So that   | Login is more convenient and secure                     |
+
+**Acceptance Criteria:**
+
+- **Magic Link Authentication**: Passwordless login via email link
+  - User enters email, receives one-time login link
+  - Click link to authenticate instantly
+  - Link expires after 15 minutes
+  - More secure than passwords (no password to steal/forget)
+
+- **Passkey Support**: Biometric and hardware key authentication
+  - Use fingerprint, Face ID, or security key to login
+  - Based on WebAuthn/FIDO2 standards
+  - Phishing-resistant, no password needed
+  - Works across devices with passkey sync
+
+- **Phone OTP**: SMS-based verification
+  - Login with mobile number + OTP
+  - Useful for users without email access
+  - Rate limiting to prevent abuse
+
+- **Social Login Expansion**: Add more providers
+  - Currently: Google OAuth ✅
+  - Add: Facebook, Apple Sign-In
+  - LinkedIn for vendor accounts
+
+- **Mailpit Integration for Local Development**:
+  - Use Mailpit instead of Gmail SMTP locally
+  - Test OTP flows without sending real emails
+  - Faster development and debugging
+
+**Benefits:**
+
+- **For Users**: More convenient login options, better security, no password fatigue
+- **For Platform**: Reduced password reset requests, better conversion rates, modern UX
+- **For Developers**: Mailpit makes local testing easier
+
+**User Experience:**
+
+- Login page shows multiple options: Email/Password, Magic Link, Passkey, Social
+- First-time passkey users get guided setup flow
+- Returning users see their preferred method remembered
+- Fallback options always available
+
+**Security Considerations:**
+
+- Magic links use cryptographically secure tokens
+- Passkeys bound to domain (prevents phishing)
+- Rate limiting on all authentication endpoints
+- Audit logs for authentication events
+
+**Priority:** Medium (Phase 2)
+
+**Estimated Effort:** 8 points
+
+---
+
+### Epic 2: Product Catalog and Management (21 points)
 
 | Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Description**    | This epic delivers the core product management capabilities that power the marketplace. Vendors can create, edit, and manage their product listings with rich details including multiple images, specifications, and pricing. Buyers can browse, search, and filter products using various criteria. The system supports construction-specific attributes like unit types (bag, piece, kg, sqft) and material specifications. This epic also includes the product detail page that showcases all product information and enables purchase decisions. Inventory tracking ensures accurate stock levels and automatic status updates when products go out of stock. |
 | **Business Value** | Core marketplace functionality; enables product discovery and purchase decisions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | **Dependencies**   | Epic 1 (User Management)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| **Total Points**   | **19**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Total Points**   | **21**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 #### User Stories
 
@@ -550,7 +650,7 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-**US-2.3: Product Detail Page** `3 points` ✅ **COMPLETED**
+**US-2.3: Product Detail Page** `5 points` ✅ **COMPLETED**
 
 | Attribute | Details                                  |
 | --------- | ---------------------------------------- |
@@ -633,7 +733,7 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 **Current Implementation:**
 
 - ✅ Stock quantity management via product edit page
-- ✅ **NEW: Inline stock editing** - Click stock number, enter new value, save with Enter or click checkmark
+- ✅ Click stock number, enter new value, save with Enter or click checkmark
 - ✅ Stock validation in cart operations
 - ✅ Reserved stock tracking for orders
 - ✅ Real-time stock availability display to buyers
@@ -641,6 +741,51 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 - ✅ Automatic cart quantity adjustment when stock changes
 - ✅ Keyboard shortcuts (Enter to save, Esc to cancel)
 - ✅ Visual feedback with edit icon on hover
+
+---
+
+**US-2.6: Product Tags and Popular Products** `8 points` ⚠️ **PLANNED (Phase 2)**
+
+| Attribute | Details                                                           |
+| --------- | ----------------------------------------------------------------- |
+| As a      | Buyer / Vendor / Admin                                            |
+| I want to | Tag products and view trending vs all-time popular products       |
+| So that   | Product discovery is improved through tags and popularity metrics |
+
+**Acceptance Criteria:**
+
+**Product Tags:**
+
+- Admin/Vendor can add descriptive tags to products (e.g., "waterproof", "eco-friendly", "bestseller", "premium")
+- Buyers can filter products by tags on listing page
+- Tags displayed on product detail page as clickable chips
+- Admin interface to create, edit, and delete tags
+- Product recommendations based on similar tags
+- Popular tags displayed on homepage for quick navigation
+
+**Popular Products - Two Categories:**
+
+1. **Trending Products (Time-Based):**
+   - Shows products that are currently hot-selling
+   - Based on recent activity (orders, views, cart additions in last 7-30 days)
+   - More weight given to very recent activity
+   - Displayed in "Trending Now" section on homepage
+   - Updated frequently to reflect current trends
+   - Minimum activity threshold to ensure quality
+
+2. **All-Time Bestsellers (Historical):**
+   - Shows consistently popular products over platform lifetime
+   - Based on total orders, revenue, ratings, and reviews
+   - Displayed in "Best Sellers" or "Customer Favorites" section
+   - Updated less frequently (weekly)
+   - Only includes products with recent activity to avoid showing outdated items
+
+**Display Locations:**
+
+- Homepage carousel for trending products
+- Homepage grid for all-time bestsellers
+- Product listing page with tag filters
+- Product detail page showing related tagged products
 
 ---
 
@@ -689,6 +834,8 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 - ✅ Free shipping threshold display with progress indicator
 - ✅ Multi-vendor cart support with vendor information per item
 - ✅ Smart stock validation (only checks when increasing quantity, allows decreasing)
+- ✅ Quantity input clamping - users can type any value but it auto-clamps to available stock on blur/enter
+- ✅ Applied across cart, product cards, and detail pages for consistent UX
 
 ---
 
@@ -709,7 +856,8 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 - ✅ Itemized breakdown: subtotal, delivery fee, taxes, total
 - ✅ **Shipping Logic**: Admin-controlled platform-wide shipping fees (currently: 100 BDT or free over 5000 BDT subtotal)
 - ⚠️ **Commission Tracking**: 5% platform commission calculated on product price only (excluding shipping) - Not yet implemented in order creation
-- ⚠️ Apply coupon/promo code - Skipped (Epic 11)
+- ⚠️ Apply coupon/promo code - Moved to high priority (see Epic 11, US-11.1)
+- ⚠️ **Real-Time Shipping Rates** - Planned (see below)
 - ✅ Place order with confirmation
 - ✅ Order confirmation page with order ID and summary
 - ✅ Prevent double submission with loading states
@@ -734,17 +882,73 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 - ✅ Loading states and error handling throughout flow
 - ✅ Navigation guards (redirect non-authenticated users)
 - ✅ Empty cart handling with proper messaging
+- ✅ **Address Form Improvements**:
+  - Label field is optional - auto-generated from city/district if not provided
+  - Phone number field editable in checkout mode (previously read-only)
+  - Auto-refresh checkout page after address added via query invalidation
+  - Name and phone pre-populated from buyer profile for convenience
+  - Buyer must provide delivery phone number in address form for coordination
+
+**Phase 2 Enhancement:** Distance-based shipping rates will be implemented in US-3.3.
 
 ---
 
-### Epic 4: Payment Integration (7 points)
+**US-3.3: Distance-Based Shipping Rates** `8 points` ⚠️ **PLANNED (Phase 2)**
+
+| Attribute | Details                                               |
+| --------- | ----------------------------------------------------- |
+| As a      | Buyer / Vendor                                        |
+| I want to | See fair shipping costs based on delivery distance    |
+| So that   | I pay appropriate rates and vendors can control costs |
+
+**Acceptance Criteria:**
+
+**Current System:**
+
+- Flat rate: 100 BDT per order
+- Free shipping on orders over 5000 BDT
+- Same rate regardless of delivery location or vendor
+
+**Planned System - Distance-Based Calculation:**
+
+- Shipping cost varies based on buyer and vendor locations
+- Uses Bangladesh's 8 administrative divisions (Dhaka, Chittagong, Rajshahi, Khulna, Barisal, Sylhet, Rangpur, Mymensingh)
+- Example rates:
+  - Same division: 60 BDT
+  - Nearby division: 100 BDT
+  - Remote division: 150 BDT
+- District-level precision for major cities
+
+**Vendor Control:**
+
+- Vendors set their business location (division, district)
+- Vendors can customize shipping rates to different regions
+- Vendors can set their own free shipping thresholds
+- Vendor rates override platform defaults
+
+**Multi-Vendor Orders:**
+
+- Each vendor's shipping calculated separately
+- Checkout shows shipping breakdown by vendor
+- Transparent cost display helps buyer decision-making
+
+**User Experience:**
+
+- Buyers see shipping cost when adding delivery address
+- Real-time calculation at checkout
+- Clear breakdown for multi-vendor orders
+- Vendors manage rates via dashboard
+
+---
+
+### Epic 4: Payment Integration (10 points)
 
 | Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Description**    | This epic enables secure payment processing on the platform. The primary integration is with bKash, Bangladesh's leading mobile financial service, allowing digital payments. Cash on Delivery (COD) serves as a fallback and trust-building option for first-time buyers. **Platform retains shipping fees** paid by buyers to cover logistics costs. **5% commission** is deducted from vendor earnings, calculated on product price only (excluding shipping). The system generates professional invoices for all transactions and maintains complete payment records for accounting and dispute resolution. Payment status is tracked and synchronized with order status throughout the fulfillment process. |
 | **Business Value** | Revenue enablement; enables digital transactions and financial tracking                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **Dependencies**   | Epic 3 (Shopping Cart & Checkout)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| **Total Points**   | **7**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Total Points**   | **10**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | **Status**         | ✅ **COMPLETED** - Schema complete, COD functional, bKash/Nagad manual payment with transaction ID functional, commission tracking via dynamic payout calculation (5% on product sales). Invoice generation moved to Phase 2 (Epic 10, US-10.3)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 #### User Stories
@@ -767,42 +971,20 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
   - **Step 3:** Amount to pay: [DISPLAY_ORDER_TOTAL] BDT
   - **Step 4:** Complete the payment in your app
   - **Step 5:** Enter the Transaction ID you received from bKash/Nagad below
-- ✅ Transaction ID input field in modal with validation (alphanumeric, 10-20 characters)
-- ✅ Optional: Customer phone number field for payment verification (with Bangladesh format validation)
+- ✅ Transaction ID input field in modal with validation (numeric only, exactly 10 digits)
 - ✅ Submit button to create order with transaction ID
-- ✅ Transaction ID stored in payment record
+- ✅ Transaction ID stored in payment record with duplicate checking
+- ✅ Duplicate transaction ID prevention - system validates uniqueness before accepting
 - ✅ Order created with "processing" payment status for bKash/Nagad
 - ✅ Confirmation message displayed to user after order placement
-- ✅ Handle form errors gracefully (empty transaction ID, invalid format, invalid phone)
+- ✅ Handle form errors gracefully (empty transaction ID, invalid format, duplicate transaction ID)
 - ✅ Transaction ID displayed in order confirmation page with verification message
 - ✅ Payment status synchronization with order status (processing → pending manual verification by seller)
-
-**Current Implementation:**
-
-- ✅ Payment table schema complete with `transactionId` field
-- ✅ Payment status enum (pending, processing, completed, failed, cancelled, refunded)
-- ✅ Payment method enum includes bkash and nagad
-- ✅ Payment functions support optional `transactionId` parameter in createPayment()
-- ✅ Payment creation during order flow with transaction ID storage
-- ✅ Checkout page includes payment method selection UI with cursor pointer
-- ✅ Modal form with step-by-step instructions and transaction ID input (responsive design)
-- ✅ bKash/Nagad payment methods enabled on checkout with visual feedback
-- ✅ Phone number validation (Bangladesh format: 01[0-9]{9})
-- ✅ Transaction ID validation (10-20 alphanumeric characters)
-- ✅ Payment status set to "processing" for digital payments (bKash/Nagad)
-- ✅ Transaction ID displayed in order confirmation page with verification message
-
-**Implementation Notes:**
-
-- This is a **manual payment verification** approach, not automated gateway integration
-- Transaction ID is the unique identifier provided by bKash/Nagad app after successful payment
-- Vendor/admin will manually verify payment using the transaction ID
-- Payment status is "processing" until vendor confirms payment
-- Future enhancement: Integrate with bKash/Nagad API for automated verification
+- ✅ Admin verification UI displays buyer's transaction ID for easy cross-reference
 
 ---
 
-**US-4.2: Cash on Delivery** `2 points` ✅ **COMPLETED**
+**US-4.2: Cash on Delivery** `5 points` ✅ **COMPLETED**
 
 | Attribute | Details                                      |
 | --------- | -------------------------------------------- |
@@ -871,13 +1053,15 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 - ✅ Order confirmation page route (/order-confirmation.$orderId)
 - ✅ Order creation API endpoint (createOrder)
-- ✅ Order number auto-generation with timestamp
+- ✅ Order number auto-generation with timestamp (human-readable format: ORD-YYYYMM-XXXXX)
 - ✅ Address snapshot stored with order
 - ✅ Multi-vendor order support
 - ✅ Stock reservation on order creation
 - ✅ Order tracking table for status history
 - ✅ Payment integration with order flow
 - ✅ Cart clearing after successful order
+
+**Phase 2 Enhancement:** Sequential order numbers will be implemented in US-5.7.
 
 ---
 
@@ -1007,15 +1191,133 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
+**US-5.6: Secure Delivery & Payment Verification (Blind Dual-OTP)** `8 points` ⚠️ **PLANNED (Phase 2)**
+
+| Attribute | Details                                                    |
+| --------- | ---------------------------------------------------------- |
+| As an     | Admin / Platform                                           |
+| I want to | Ensure secure delivery and accurate COD payment collection |
+| So that   | We prevent delivery fraud and payment discrepancies        |
+
+**Problem:**
+Currently, delivery confirmation is manual with no verification system. This creates risks:
+
+- Delivery disputes (buyer vs agent claims)
+- COD payment discrepancies
+- No proof of actual delivery handoff
+
+**Solution: Two-Step OTP Verification at Doorstep**
+
+When order is marked "In Transit", system generates two unique codes:
+
+**What Buyer Receives (via Email/SMS):**
+
+- OTP 1 (Match Code): 4-digit code to verify delivery agent identity
+- OTP 2 (Release Code): 4-digit code to confirm delivery completion
+
+**What Delivery Agent Receives (via Email/SMS):**
+
+- Order details (address, items, amount)
+- Link to mobile verification portal
+- Portal has empty OTP fields (agent doesn't see the codes)
+
+**At the Doorstep - The Handshake:**
+
+| Step | Who             | What Happens                        | Why                                       |
+| ---- | --------------- | ----------------------------------- | ----------------------------------------- |
+| 1    | Agent arrives   | Asks buyer for OTP 1 (Match Code)   | Proves agent is at correct address        |
+| 2    | Agent enters    | Types OTP 1 in portal               | System confirms agent identity to buyer   |
+| 3    | Buyer inspects  | Checks products, pays if COD        | Normal delivery process                   |
+| 4    | Buyer satisfied | Gives OTP 2 (Release Code) to agent | Digital signature of satisfaction         |
+| 5    | Agent enters    | Types OTP 2 in portal               | Order marked delivered, payment confirmed |
+
+**Security & Fraud Prevention:**
+
+- **Prevents fake deliveries:** Agent can't mark delivered without buyer's codes
+- **Prevents payment theft:** OTP 2 confirms buyer actually paid (for COD)
+- **Prevents false claims:** System has proof of verification at doorstep
+- **Prevents wrong deliveries:** OTP 1 ensures agent is at right location
+- **Auto-expiry:** Codes expire after 24 hours
+- **Limited attempts:** Maximum 5 tries prevents guessing
+- **One-time use:** Each code works only once
+
+**What Changes After Success:**
+
+- Order status → Delivered
+- Payment status → Completed (if COD)
+- Vendor gets payment notification
+- Buyer gets confirmation message
+- Delivery tracked with timestamp
+
+**Benefits:**
+
+- **For Buyers:** Proof of delivery, security against fraud, confidence in COD payments
+- **For Agents:** Clear verification process, protection against false claims
+- **For Vendors:** Assured payment on COD, fewer disputes, faster payout processing
+- **For Platform:** Reduced support burden, trust building, scalable COD system
+
+**User Experience:**
+
+- Buyer gets clear SMS: "Your order #123 is coming! OTP 1: 4567, OTP 2: 8901. Share OTP 1 when agent arrives, OTP 2 after checking products."
+- Agent gets portal link: Simple mobile page to enter OTPs
+- Admin sees: Delivery verification status in order management
+
+**Priority:** High (Phase 2) - Critical for scaling COD and building trust
+
+**Estimated Effort:** 8 points
+
+---
+
+**US-5.7: Sequential Order Numbers** `5 points` ⚠️ **PLANNED (Phase 2)**
+
+| Attribute | Details                                            |
+| --------- | -------------------------------------------------- |
+| As a      | Admin / Buyer / Vendor                             |
+| I want to | Order numbers to be sequential and predictable     |
+| So that   | Orders are easier to track and no duplicates occur |
+
+**Acceptance Criteria:**
+
+**Current System:**
+
+- Order Number: `ORD-YYYYMM-XXXXX` with random 5-digit number
+- Possible (though unlikely) duplicate numbers
+
+**Planned System:**
+
+- Order Number: `ORD-YYYYMMDD-NNNNN` with sequential counter
+- Example: `ORD-20260216-00042` (42nd order on Feb 16, 2026)
+- Counter resets daily at midnight
+- Guaranteed unique numbers
+
+**Benefits:**
+
+- **No Duplicates:** Sequential counter ensures 100% uniqueness
+- **Easy Tracking:** Orders naturally sorted by date and sequence
+- **Better Support:** Customer service can quickly locate orders by number
+- **Scalability:** Supports up to 99,999 orders per day
+
+**User Impact:**
+
+- Order numbers easier to read and communicate
+- Sequential numbering feels more professional
+- Simpler for customer service and accounting
+
+**Priority:** Medium (Phase 2)
+
+**Estimated Effort:** 5 points
+
+---
+
 ### Epic 6: Admin Dashboard (21 points)
 
-| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Description**    | This epic provides platform administrators with comprehensive tools to monitor, manage, and control all aspects of the marketplace. The dashboard offers real-time visibility into platform health metrics including user counts, order volumes, and revenue. Admins can manage users and vendors, approve or reject vendor applications, and handle disputes. Content management capabilities allow updating promotional banners and site settings. This is the command center for platform operations and ensures quality control across all vendors and transactions. |
-| **Business Value** | Operational control; enables platform governance and quality assurance                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| **Dependencies**   | Epic 1 (User Management), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| **Total Points**   | **21**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| **Status**         | ⚠️ **IN PROGRESS** - Admin dashboard foundation exists at `/iamadmin` with basic metrics; full platform overview, user/vendor management, order oversight, content management, and payout features still needed                                                                                                                                                                                                                                                                                                                                                          |
+| Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Description**    | This epic provides platform administrators with comprehensive tools to monitor, manage, and control all aspects of the marketplace. The dashboard offers real-time visibility into platform health metrics including user counts, order volumes, and revenue. Admins can manage users and vendors, approve or reject vendor applications, and handle disputes. Content management capabilities allow updating promotional banners and site settings. This is the command center for platform operations and ensures quality control across all vendors and transactions. - Full admin dashboard at `/iamadmin` with platform metrics, user/vendor management, order oversight, content management, and payout features |
+| **Business Value** | Operational control; enables platform governance and quality assurance                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **Dependencies**   | Epic 1 (User Management), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Total Points**   | **21**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **Status**         | ✅ **COMPLETED**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 #### User Stories
 
@@ -1079,7 +1381,7 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-**US-6.3: Order Oversight** `3 points` ✅ **COMPLETED**
+**US-6.3: Order Oversight** `5 points` ✅ **COMPLETED**
 
 | Attribute | Details                                      |
 | --------- | -------------------------------------------- |
@@ -1144,7 +1446,7 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-**US-6.5: Vendor Payout Management** `5 points` ✅ **COMPLETED**
+**US-6.5: Vendor Payout Management** `3 points` ✅ **COMPLETED**
 
 | Attribute | Details                                        |
 | --------- | ---------------------------------------------- |
@@ -1241,18 +1543,18 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-### Epic 8: Vendor Trust and Certification (10 points)
+### Epic 8: Vendor Trust and Certification (8 points)
 
 | Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Description**    | This epic builds trust between buyers and vendors through a comprehensive verification and certification system. Vendors submit business documents (trade license, NID) which admins verify to confirm legitimacy. Verified vendors receive trust badges displayed on their profile and products. Additional badges like "Top Seller" reward high-performing vendors. The vendor shop setup process is integrated here, allowing verified vendors to customize their storefront with branding elements. This system differentiates legitimate businesses from potential fraudsters and increases buyer confidence. |
 | **Business Value** | Increases buyer confidence and platform credibility; reduces fraud risk                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | **Dependencies**   | Epic 1 (User Management), Epic 6 (Admin Dashboard)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| **Total Points**   | **10**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 #### User Stories
 
-**US-8.1: Vendor Verification Workflow** `5 points`
+**US-8.1: Vendor Verification Workflow** `3 points`
 
 | Attribute | Details                                          |
 | --------- | ------------------------------------------------ |
@@ -1312,19 +1614,19 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-### Epic 9: Review and Rating System (11 points)
+### Epic 9: Review and Rating System (8 points)
 
 | Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Description**    | This epic implements social proof mechanisms through product reviews and vendor ratings. Only verified purchasers can leave reviews, ensuring authenticity. Reviews include star ratings, written feedback, and optional photos. Vendor ratings aggregate from individual order experiences, providing an overall service quality score. Vendors can respond to reviews, enabling dialogue and issue resolution. The review system helps buyers make informed decisions and motivates vendors to maintain high service standards. |
 | **Business Value** | Social proof and quality assurance; helps buyers make decisions and vendors improve                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | **Dependencies**   | Epic 2 (Product Catalog), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| **Total Points**   | **11**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | **Status**         | ⚠️ **PARTIALLY IMPLEMENTED** - US-9.1 fully complete (product reviews with create/edit/delete, 30-day edit window, verified purchase badges, rating aggregation), US-9.2 not started                                                                                                                                                                                                                                                                                                                                              |
 
 #### User Stories
 
-**US-9.1: Product Reviews** `8 points` ✅ **COMPLETED**
+**US-9.1: Product Reviews** `5 points` ✅ **COMPLETED**
 
 | Attribute | Details                                         |
 | --------- | ----------------------------------------------- |
@@ -1393,18 +1695,18 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-### Epic 10: Communication and Notifications (11 points)
+### Epic 10: Communication and Notifications (8 points)
 
 | Attribute          | Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Description**    | This epic ensures users stay informed about important events and updates through multiple communication channels. Email notifications cover critical events like order confirmations, status updates, and password resets. In-app notifications provide real-time alerts within the platform interface. The notification system is configurable, allowing users to manage their preferences. Proper communication builds trust and reduces support inquiries by keeping users proactively informed about their orders and account activities. |
 | **Business Value** | User engagement and trust; reduces support burden through proactive communication                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | **Dependencies**   | Epic 1 (User Management), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| **Total Points**   | **11**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 #### User Stories
 
-**US-10.1: Email Notifications** `5 points`
+**US-10.1: Email Notifications** `3 points`
 
 | Attribute | Details                                 |
 | --------- | --------------------------------------- |
@@ -1444,7 +1746,7 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-**US-10.3: Invoice Generation** `3 points`
+**US-10.3: Invoice Generation** `2 points`
 
 | Attribute | Details                                             |
 | --------- | --------------------------------------------------- |
@@ -1470,11 +1772,12 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 | **Description**    | This epic provides marketing and promotional capabilities to drive sales and customer acquisition. Admins can create platform-wide coupon codes with various discount types and usage restrictions. Vendors can set sale prices on their products to compete for buyers. The promotional system supports percentage and fixed-amount discounts, validity periods, and usage limits. Promotional badges on products highlight deals to buyers, and the checkout process automatically applies valid promotions. |
 | **Business Value** | Drives sales and customer acquisition; enables marketing campaigns                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | **Dependencies**   | Epic 2 (Product Catalog), Epic 3 (Shopping Cart)                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Total Points**   | **5**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Priority**       | **HIGH (Moved to Phase 1 Extended / Early Phase 2)** - Discount coupons are critical for customer acquisition and retention campaigns                                                                                                                                                                                                                                                                                                                                                                          |
 
 #### User Stories
 
-**US-11.1: Coupon System** `5 points`
+**US-11.1: Coupon System** `3 points` ⚠️ **PRIORITY FEATURE - PLANNED**
 
 | Attribute | Details                          |
 | --------- | -------------------------------- |
@@ -1484,18 +1787,75 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 **Acceptance Criteria:**
 
-- Create coupon codes (auto-generate or custom)
-- Discount type: Percentage or Fixed amount
-- Minimum order value requirement
+**Coupon Creation (Admin):**
+
+- Create coupon codes (auto-generate random codes or use custom code)
+- Set discount type:
+  - Percentage discount (e.g., "10% off")
+  - Fixed amount discount (e.g., "500 BDT off")
+- Set minimum order value (e.g., "Valid only on orders above 2000 BDT")
+- Set maximum discount cap for percentage coupons (e.g., "Max 1000 BDT off")
 - Set validity period (start and end date)
-- Usage limits: Total uses and per-user limit
-- Category or product restrictions (optional)
-- Coupon performance tracking (uses, revenue impact)
-- Deactivate coupon manually
+- Control usage limits:
+  - Total platform uses (e.g., "First 100 customers only")
+  - Per-user limit (e.g., "Each customer can use once")
+- Optional restrictions:
+  - Specific categories only (e.g., "Only for Cement products")
+  - Specific products only
+  - Specific vendors only
+  - First-time buyers only
+- Coupon status management (Active, Inactive, Expired, Exhausted)
+
+**Coupon Application (Buyer):**
+
+- Enter coupon code at checkout
+- See real-time validation results
+- View discount breakdown in order summary
+- Clear error messages when coupon is invalid:
+  - "Coupon has expired"
+  - "Minimum order value not met"
+  - "You've already used this coupon"
+  - "Coupon doesn't apply to items in your cart"
+- Apply discount to product subtotal (before shipping and taxes)
+- One coupon per order (no stacking)
+- Option to remove applied coupon
+
+**Coupon Management (Admin Dashboard):**
+
+- View all coupons with status, usage count, expiry
+- Edit existing coupons (dates, limits, discount value)
+- Deactivate coupons before expiry
+- Delete unused coupons
+- Duplicate coupons to create similar promotions quickly
+- View performance metrics:
+  - Total redemptions
+  - Total discount amount given
+  - Revenue impact
+  - Conversion rate from coupon campaigns
+- Search and filter coupons
+
+**User Experience Examples:**
+
+- **Welcome Campaign:** "WELCOME10" gives 10% off first order (min 1000 BDT, max 500 BDT discount)
+- **Flash Sale:** "FLASH500" gives 500 BDT off orders above 5000 BDT (valid for 24 hours, first 50 users)
+- **Category Promo:** "CEMENT15" gives 15% off all cement products
+- **Vendor Boost:** "VENDOR123" gives discount on specific vendor's products
+
+**Benefits:**
+
+- **Customer Acquisition:** Attract new buyers with first-purchase discounts
+- **Sales Boost:** Drive purchases during slow periods with time-limited offers
+- **Category Push:** Promote specific product categories
+- **Loyalty:** Reward repeat customers with exclusive codes
+- **Marketing Campaigns:** Support social media and email marketing initiatives
+
+**Priority:** **HIGH** - Moved to Phase 1 Extended / Early Phase 2
+
+**Estimated Effort:** 5 points
 
 ---
 
-**US-11.2: Vendor Discounts** `3 points`
+**US-11.2: Vendor Discounts** `2 points`
 
 | Attribute | Details                               |
 | --------- | ------------------------------------- |
@@ -1521,11 +1881,11 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 | **Description**    | This epic provides vendors with business intelligence tools to understand their performance and make data-driven decisions. Sales analytics show revenue trends, order volumes, and top-selling products. Performance metrics track fulfillment rates, customer satisfaction, and response times. Visualizations make complex data accessible, and export capabilities support external analysis. This empowers vendors to optimize their operations and grow their business on the platform. |
 | **Business Value** | Vendor enablement and retention; helps vendors succeed and stay on platform                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **Dependencies**   | Epic 1 (User Management - Vendor Dashboard), Epic 5 (Order Management)                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Total Points**   | **5**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 #### User Stories
 
-**US-12.1: Sales Analytics** `5 points`
+**US-12.1: Sales Analytics** `3 points`
 
 | Attribute | Details                                  |
 | --------- | ---------------------------------------- |
@@ -1546,7 +1906,7 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-**US-12.2: Performance Metrics** `3 points`
+**US-12.2: Performance Metrics** `2 points`
 
 | Attribute | Details                          |
 | --------- | -------------------------------- |
@@ -1579,7 +1939,7 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 | **Description**    | This epic delivers construction-specific tools that differentiate GhorBazar from generic marketplaces. Material calculators help buyers estimate quantities needed for their projects, reducing waste and ensuring adequate supply. Each calculator uses industry-standard formulas and supports local units common in Bangladesh construction. The calculators integrate with the shopping experience by allowing users to add calculated quantities directly to their cart. This value-added feature positions GhorBazar as a knowledgeable partner in construction projects, not just a vendor directory. |
 | **Business Value** | Unique value-add; increases engagement and conversions through utility                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | **Dependencies**   | Epic 2 (Product Catalog), Epic 3 (Shopping Cart)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| **Total Points**   | **7**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Total Points**   | **5**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 #### User Stories
 
@@ -1645,11 +2005,11 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 | **Description**    | This epic implements intelligent price comparison across vendors selling similar products. The system groups identical or equivalent products from different vendors, enabling side-by-side comparison. Buyers can see prices, ratings, and delivery options in a comparison view, making it easy to find the best deal. This transparency drives competitive pricing among vendors and builds buyer trust. The comparison engine uses product matching algorithms based on brand, specifications, and category. |
 | **Business Value** | Drives competitive pricing and buyer trust; key differentiator for platform                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | **Dependencies**   | Epic 2 (Product Catalog), Epic 9 (Review & Rating)                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Total Points**   | **5**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 #### User Stories
 
-**US-14.1: Compare Products Across Vendors** `8 points`
+**US-14.1: Compare Products Across Vendors** `5 points`
 
 | Attribute | Details                                         |
 | --------- | ----------------------------------------------- |
@@ -1677,7 +2037,7 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 | **Description**    | This epic captures the B2B segment by enabling bulk order requests and quote negotiations. Contractors and large buyers can submit Request for Quote (RFQ) to multiple vendors simultaneously, specifying quantities and requirements. Vendors receive and respond to these requests with competitive quotes. The buyer can compare quotes and accept the best offer. This system enables larger transaction values and serves the professional construction market that requires negotiated pricing for volume purchases. |
 | **Business Value** | Captures B2B segment; enables higher order values and contractor relationships                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | **Dependencies**   | Epic 1 (User Management), Epic 2 (Product Catalog)                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| **Total Points**   | **10**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 #### User Stories
 
@@ -1701,7 +2061,7 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-**US-15.2: RFQ Management (Vendor)** `5 points`
+**US-15.2: RFQ Management (Vendor)** `3 points`
 
 | Attribute | Details                        |
 | --------- | ------------------------------ |
@@ -1734,11 +2094,11 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 | **Description**    | This epic expands the platform to include professional construction services alongside materials. Engineers, architects, contractors, and other professionals can register and offer their services. Buyers can search for and book professionals based on their project needs. The system handles professional profiles with qualifications, portfolios, and service areas. This creates a complete construction ecosystem where buyers can source both materials and expertise, increasing platform stickiness and revenue opportunities. |
 | **Business Value** | Complete solution offering; new revenue stream; increases platform value                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | **Dependencies**   | Epic 1 (User Management), Epic 9 (Review & Rating)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| **Total Points**   | **13**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 #### User Stories
 
-**US-16.1: Professional Registration** `5 points`
+**US-16.1: Professional Registration** `3 points`
 
 | Attribute | Details                                        |
 | --------- | ---------------------------------------------- |
@@ -1759,7 +2119,7 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-**US-16.2: Professional Search and Booking** `8 points`
+**US-16.2: Professional Search and Booking** `5 points`
 
 | Attribute | Details                                  |
 | --------- | ---------------------------------------- |
@@ -1787,11 +2147,11 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 | **Description**    | This epic adds equipment rental capabilities to serve construction projects that need temporary access to tools and machinery. Equipment owners can list items with rental rates and availability calendars. Renters can search, check availability, and book equipment for specified periods. The system handles security deposits, rental periods, and return processing. This serves both individual homeowners and contractors who need equipment without purchase commitment. |
 | **Business Value** | Complete solution offering; additional revenue stream; serves project-based needs                                                                                                                                                                                                                                                                                                                                                                                                  |
 | **Dependencies**   | Epic 1 (User Management), Epic 4 (Payment Integration)                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| **Total Points**   | **13**                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 #### User Stories
 
-**US-17.1: Equipment Listing** `5 points`
+**US-17.1: Equipment Listing** `3 points`
 
 | Attribute | Details                        |
 | --------- | ------------------------------ |
@@ -1811,7 +2171,7 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-**US-17.2: Equipment Rental Booking** `8 points`
+**US-17.2: Equipment Rental Booking** `5 points`
 
 | Attribute | Details                                    |
 | --------- | ------------------------------------------ |
@@ -1888,11 +2248,11 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 | **Description**    | This epic implements a subscription model for vendors, creating predictable revenue and incentivizing vendor investment in the platform. Subscription tiers offer different feature sets, from a free tier with basic listings to premium tiers with advanced analytics, more listings, and promotional tools. The system handles billing, upgrades, downgrades, and cancellations. This aligns vendor success with platform success and provides resources to improve platform capabilities. |
 | **Business Value** | Predictable revenue stream; vendor commitment and investment                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | **Dependencies**   | Epic 1 (User Management - Vendor), Epic 4 (Payment Integration)                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| **Total Points**   | **8**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Total Points**   | **5**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 #### User Stories
 
-**US-19.1: Subscription Plans** `5 points`
+**US-19.1: Subscription Plans** `3 points`
 
 | Attribute | Details                                           |
 | --------- | ------------------------------------------------- |
@@ -1912,7 +2272,7 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ---
 
-**US-19.2: Subscription Management** `3 points`
+**US-19.2: Subscription Management** `2 points`
 
 | Attribute | Details                                       |
 | --------- | --------------------------------------------- |
@@ -1948,11 +2308,18 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 
 ### 9.2 Security Requirements
 
-| Area            | Requirements                                                                                                       |
-| --------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Authentication  | Password hashing with secure algorithm; session management with reasonable expiry; rate limiting on login attempts |
-| Data Protection | HTTPS for all traffic; secure storage of sensitive information; input validation and sanitization                  |
-| Authorization   | Role-based access control (Buyer, Vendor, Admin); API authentication for protected endpoints                       |
+| Area                 | Current Implementation                           | Planned Enhancement                              |
+| -------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| **Authentication**   | ✅ Secure password storage (hashed)              | ⚠️ Rate limiting on login/signup (Phase 2)       |
+|                      | ✅ Secure session management                     | ⚠️ Multi-factor authentication options (Phase 2) |
+| **Data Protection**  | ✅ Encrypted connections (HTTPS)                 | ⚠️ Additional data encryption at rest (Phase 3)  |
+|                      | ✅ Input validation on all forms                 |                                                  |
+| **Access Control**   | ✅ Role-based permissions (Buyer, Vendor, Admin) | ⚠️ Fine-grained permissions (Phase 3)            |
+|                      | ✅ Protected API endpoints                       |                                                  |
+| **Fraud Prevention** | ✅ Duplicate transaction ID checking             | ⚠️ Delivery OTP verification (Phase 2)           |
+|                      | ✅ Admin payment verification                    | ⚠️ Advanced fraud detection (Phase 3)            |
+| **Monitoring**       | ✅ Admin activity logging                        | ⚠️ Comprehensive security logging (Phase 2)      |
+|                      |                                                  | ⚠️ Real-time threat detection (Phase 3)          |
 
 ### 9.3 Compatibility Requirements
 
@@ -1969,6 +2336,138 @@ PHASE 4: Advanced Features - 4 Epics (42 points)
 | Language  | English (Primary)                                 |
 | Currency  | Bangladesh Taka (BDT / ৳)                         |
 | Units     | Local units supported (cft, bag, piece, kg, sqft) |
+
+### 9.5 SEO and Discoverability
+
+**Current Implementation (Completed):**
+
+✅ **Search Engine Optimization:**
+
+- Page titles optimized for search (50-60 characters)
+- Meta descriptions for all pages (150-160 characters)
+- Dynamic product pages with name, price, category in title
+- Social sharing tags (Open Graph, Twitter Cards)
+- Proper page structure for search engine crawlers
+
+**Examples:**
+
+- Homepage: "GhorBazar - Construction Materials Marketplace in Bangladesh"
+- Product: "Premium Portland Cement 50kg - Cement - GhorBazar"
+- Category: "Steel & Reinforcement Products - GhorBazar"
+
+✅ **Social Media Sharing:**
+
+- Optimized preview cards when sharing on Facebook, Twitter
+- Product images display correctly in social posts
+- Engaging descriptions for better click-through
+
+**Planned Enhancements (Phase 2):**
+
+⚠️ **Structured Data:**
+
+- Rich snippets for products in search results
+- Star ratings visible in Google search
+- Price and availability shown in search listings
+
+⚠️ **XML Sitemap:**
+
+- Help search engines discover all pages
+- Automatic updates when new products added
+
+⚠️ **Advanced Search Features:**
+
+| Feature              | What It Does                                                  | Priority | Benefit                                    |
+| -------------------- | ------------------------------------------------------------- | -------- | ------------------------------------------ |
+| **Fuzzy Search**     | Finds products even with typos (e.g., "cment" finds "cement") | High     | Better results, fewer "no results" pages   |
+| **Autocomplete**     | Suggests products as you type                                 | High     | Faster search, better user experience      |
+| **Faceted Filters**  | Filter by multiple things at once (price + category + vendor) | Medium   | Find exactly what you want quickly         |
+| **Smart Ranking**    | Best matches show first                                       | Medium   | Relevant results on top                    |
+| **Search Analytics** | Track what people search for                                  | Low      | Understand customer needs, improve catalog |
+| **Synonym Support**  | "Steel rod" and "sariya" find same products (local terms)     | Low      | Works with how customers actually talk     |
+
+**Current Search (Basic):**
+
+- Simple keyword matching
+- Works for exact product names
+
+**Future Search (Phase 2):**
+
+- Tolerates typos and variations
+- Suggests as you type
+- Ranks by relevance
+- Understands local terms and synonyms
+
+### 9.6 Logging and Error Monitoring
+
+**Current Situation:**
+
+- ✅ Admin actions are logged (who did what, when)
+- ✅ Basic error messages shown to users
+- ⚠️ No centralized system to track errors across the platform
+- ⚠️ No way to monitor performance issues
+- ⚠️ Limited security event tracking
+
+**Planned System (Phase 2):**
+
+**Application Monitoring:**
+
+- **Error Tracking:** Automatically capture and report all errors
+  - Know immediately when something breaks
+  - See which errors affect most users
+  - Get stack traces and context to fix issues fast
+
+- **Performance Monitoring:** Track slow pages and API calls
+  - Identify bottlenecks before users complain
+  - Monitor database query speed
+  - Alert when response times exceed acceptable limits
+
+**Activity Logging:**
+
+- **User Actions:** Track important activities for accountability
+  - Order placement and cancellations
+  - Payment submissions
+  - Profile and address changes
+  - Product creation/updates (vendors)
+
+- **Security Events:** Monitor for suspicious behavior
+  - Failed login attempts
+  - Unusual access patterns
+  - Account security changes
+  - API abuse attempts
+
+**Admin Capabilities:**
+
+- View recent errors and their frequency
+- See which features are slowest
+- Search activity logs by user, action, or date
+- Generate audit reports for compliance
+- Set up alerts for critical issues
+
+**Benefits:**
+
+- **For Users:** Faster bug fixes, better performance, more reliable platform
+- **For Support:** Quick diagnosis of user-reported issues with full context
+- **For Development:** Data-driven optimization, proactive issue detection
+- **For Security:** Early detection of attacks or abuse patterns
+- **For Business:** Compliance with audit requirements, quality metrics
+
+**What Gets Logged:**
+
+- All errors (with user context but no sensitive data)
+- Critical user actions (orders, payments, refunds)
+- Security events (login attempts, access denials)
+- Performance metrics (slow queries, API response times)
+- Admin actions (already implemented)
+
+**Data Retention:**
+
+- Recent logs: 90 days for quick access
+- Audit logs: 1 year for compliance
+- Aggregated metrics: Kept indefinitely
+
+**Priority:** High (Phase 2)
+
+**Estimated Effort:** 5 points
 
 ---
 

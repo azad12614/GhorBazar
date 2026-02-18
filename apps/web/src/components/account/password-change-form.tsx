@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
 import { authClient } from "@/lib/auth-client";
+import { getErrorMessage } from "@/utils/error";
+import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { getErrorMessage } from "@/utils/error";
 
 // Password validation schema matching auth system
 const passwordChangeSchema = z

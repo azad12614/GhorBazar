@@ -160,23 +160,20 @@ export const productImage = pgTable(
 
 // Relations
 
-export const categoryRelations = relations(category, ({ many }: any) => ({
+export const categoryRelations = relations(category, ({ many }) => ({
   subcategories: many(subcategory),
   products: many(product),
 }));
 
-export const subcategoryRelations = relations(
-  subcategory,
-  ({ one, many }: any) => ({
-    category: one(category, {
-      fields: [subcategory.categoryId],
-      references: [category.id],
-    }),
-    products: many(product),
+export const subcategoryRelations = relations(subcategory, ({ one, many }) => ({
+  category: one(category, {
+    fields: [subcategory.categoryId],
+    references: [category.id],
   }),
-);
+  products: many(product),
+}));
 
-export const productRelations = relations(product, ({ one, many }: any) => ({
+export const productRelations = relations(product, ({ one, many }) => ({
   vendor: one(user, {
     fields: [product.vendorId],
     references: [user.id],
@@ -192,12 +189,9 @@ export const productRelations = relations(product, ({ one, many }: any) => ({
   images: many(productImage),
 }));
 
-export const productImageRelations = relations(
-  productImage,
-  ({ one }: any) => ({
-    product: one(product, {
-      fields: [productImage.productId],
-      references: [product.id],
-    }),
+export const productImageRelations = relations(productImage, ({ one }) => ({
+  product: one(product, {
+    fields: [productImage.productId],
+    references: [product.id],
   }),
-);
+}));

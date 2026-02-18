@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { client } from "@/utils/orpc";
 import { toast } from "sonner";
-import { AddressFormModal } from "@/components/address-form-modal";
+import { AddressFormModal } from "./address-form-modal";
 import { getErrorMessage } from "@/utils/error";
 
 interface Address {

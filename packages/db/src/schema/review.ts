@@ -59,24 +59,21 @@ export const productReview = pgTable(
 ).enableRLS();
 
 // Relations
-export const productReviewRelations = relations(
-  productReview,
-  ({ one }: any) => ({
-    product: one(product, {
-      fields: [productReview.productId],
-      references: [product.id],
-    }),
-    user: one(user, {
-      fields: [productReview.userId],
-      references: [user.id],
-    }),
-    order: one(order, {
-      fields: [productReview.orderId],
-      references: [order.id],
-    }),
-    orderItem: one(orderItem, {
-      fields: [productReview.orderItemId],
-      references: [orderItem.id],
-    }),
+export const productReviewRelations = relations(productReview, ({ one }) => ({
+  product: one(product, {
+    fields: [productReview.productId],
+    references: [product.id],
   }),
-);
+  user: one(user, {
+    fields: [productReview.userId],
+    references: [user.id],
+  }),
+  order: one(order, {
+    fields: [productReview.orderId],
+    references: [order.id],
+  }),
+  orderItem: one(orderItem, {
+    fields: [productReview.orderItemId],
+    references: [orderItem.id],
+  }),
+}));

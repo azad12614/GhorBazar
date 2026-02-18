@@ -211,7 +211,7 @@ function UsersPage() {
                             name: string;
                             email: string;
                             role: string;
-                            emailVerified: Date | null;
+                            emailVerified: boolean | null;
                             createdAt: Date;
                             verificationStatus?: string | null;
                           }) => (

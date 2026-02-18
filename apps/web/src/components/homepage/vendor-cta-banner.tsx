@@ -1,6 +1,6 @@
-import { Link } from "@tanstack/react-router";
-import { Store, TrendingUp, Users, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Link } from "@tanstack/react-router";
+import { Shield, Store, TrendingUp, Users } from "lucide-react";
 
 export function VendorCTABanner() {
   return (

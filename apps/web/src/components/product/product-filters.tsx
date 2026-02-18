@@ -17,12 +17,27 @@ interface FilterState {
   onSale?: boolean;
 }
 
+interface Subcategory {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  subcategories?: Subcategory[];
+  [key: string]: unknown;
+}
+
 interface ProductFiltersProps {
   filters: FilterState;
   onFilterChange: (filters: FilterState) => void;
   onClearAll?: () => void;
   onClose?: () => void;
   isOpen?: boolean;
+  categories?: Category[];
 }
 
 const priceRanges = [
@@ -46,6 +61,7 @@ export function ProductFilters({
   onClearAll,
   onClose,
   isOpen = true,
+  categories = [],
 }: ProductFiltersProps) {
   const [localFilters, setLocalFilters] = useState<FilterState>(filters);
   const [sliderMin, setSliderMin] = useState(localFilters.priceMin || 0);
@@ -56,17 +72,7 @@ export function ProductFilters({
     setLocalFilters(filters);
     setSliderMin(filters.priceMin ?? 0);
     setSliderMax(filters.priceMax ?? 50000);
-  }, [
-    filters.categoryId,
-    filters.subcategoryId,
-    filters.brand,
-    filters.priceMin,
-    filters.priceMax,
-    filters.rating,
-    filters.freeShipping,
-    filters.inStock,
-    filters.onSale,
-  ]);
+  }, [filters]);
 
   const updateFilter = (
     key: keyof FilterState,
@@ -136,22 +142,49 @@ export function ProductFilters({
         <h4 className="font-medium mb-4">Category</h4>
         <select
           value={localFilters.categoryId || ""}
-          onChange={(e) =>
-            updateFilter("categoryId", e.target.value || undefined)
-          }
+          onChange={(e) => {
+            const newFilters = {
+              ...localFilters,
+              categoryId: e.target.value || undefined,
+              subcategoryId: undefined, // reset subcategory when category changes
+            };
+            setLocalFilters(newFilters);
+            onFilterChange(newFilters);
+          }}
           className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm"
         >
           <option value="">All Categories</option>
-          <option value="1">Cement & Concrete</option>
-          <option value="2">Bricks & Blocks</option>
-          <option value="3">Steel & Iron</option>
-          <option value="4">Paint & Coating</option>
-          <option value="5">Tiles & Flooring</option>
-          <option value="6">Plumbing & Sanitary</option>
-          <option value="7">Electrical & Wiring</option>
-          <option value="8">Doors & Windows</option>
-          <option value="9">Hardware & Tools</option>
+          {categories.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {cat.name}
+            </option>
+          ))}
         </select>
+
+        {/* Subcategory Filter — shown when a category with subcategories is selected */}
+        {(() => {
+          const selectedCat = categories.find(
+            (c) => c.id === localFilters.categoryId,
+          );
+          const subs = selectedCat?.subcategories ?? [];
+          if (!selectedCat || subs.length === 0) return null;
+          return (
+            <select
+              value={localFilters.subcategoryId || ""}
+              onChange={(e) =>
+                updateFilter("subcategoryId", e.target.value || undefined)
+              }
+              className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm mt-2"
+            >
+              <option value="">All Subcategories</option>
+              {subs.map((sub) => (
+                <option key={sub.id} value={sub.id}>
+                  {sub.name}
+                </option>
+              ))}
+            </select>
+          );
+        })()}
       </div>
 
       {/* Brand Filter */}
@@ -194,7 +227,7 @@ export function ProductFilters({
                 className="absolute h-1.5 bg-primary rounded-full"
                 style={{
                   left: `${(sliderMin / 50000) * 100}%`,
-                  right: `${100 - (sliderMax / 50000) * 100}%`,
+                  right: `${100 - (Math.min(sliderMax, 50000) / 50000) * 100}%`,
                 }}
               />
             </div>
@@ -203,7 +236,7 @@ export function ProductFilters({
               min="0"
               max="50000"
               step="100"
-              value={sliderMin}
+              value={Math.min(sliderMin, 50000)}
               onChange={(e) => {
                 const val = Number(e.target.value);
                 if (val <= sliderMax - 500) {
@@ -218,7 +251,7 @@ export function ProductFilters({
               min="0"
               max="50000"
               step="100"
-              value={sliderMax}
+              value={Math.min(sliderMax, 50000)}
               onChange={(e) => {
                 const val = Number(e.target.value);
                 if (val >= sliderMin + 500) {

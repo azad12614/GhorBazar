@@ -34,6 +34,7 @@ const getAllProductsInput = z.object({
   limit: z.number().min(1).max(100).optional().default(20),
   categoryId: z.string().optional(),
   subcategoryId: z.string().optional(),
+  brand: z.string().optional(),
   priceMin: z.number().min(0).optional(),
   priceMax: z.number().min(0).optional(),
   rating: z.number().min(1).max(5).optional(),

@@ -218,13 +218,13 @@ function CategoriesPage() {
     name: string;
     slug: string;
     description?: string | null;
-    displayOrder: number;
+    displayOrder?: number;
   }) {
-    setEditingCategory(cat);
+    setEditingCategory({ ...cat, displayOrder: cat.displayOrder ?? 0 });
     setName(cat.name);
     setSlug(cat.slug);
     setDescription(cat.description || "");
-    setDisplayOrder(cat.displayOrder);
+    setDisplayOrder(cat.displayOrder ?? 0);
     setCategoryDialogOpen(true);
   }
 
@@ -239,13 +239,13 @@ function CategoriesPage() {
     name: string;
     slug: string;
     description?: string | null;
-    displayOrder: number;
+    displayOrder?: number;
   }) {
-    setEditingSubcategory(sub);
+    setEditingSubcategory({ ...sub, displayOrder: sub.displayOrder ?? 0 });
     setName(sub.name);
     setSlug(sub.slug);
     setDescription(sub.description || "");
-    setDisplayOrder(sub.displayOrder);
+    setDisplayOrder(sub.displayOrder ?? 0);
     setSubcategoryDialogOpen(true);
   }
 

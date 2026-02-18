@@ -7,8 +7,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StarRating } from "@/components/review-summary";
-import { EditReviewModal } from "@/components/edit-review-modal";
+import { StarRating } from "@/components/reviews/review-summary";
+import { EditReviewModal } from "@/components/reviews/edit-review-modal";
 import {
   Star,
   Edit2,

@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { requireAuth } from "@/lib/auth-guards";
-import { ProfileForm } from "@/components/profile-form";
-import { PasswordChangeForm } from "@/components/password-change-form";
-import { AddressManagement } from "@/components/address-management";
+import { ProfileForm } from "@/components/account/profile-form";
+import { PasswordChangeForm } from "@/components/account/password-change-form";
+import { AddressManagement } from "@/components/account/address-management";
 
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,

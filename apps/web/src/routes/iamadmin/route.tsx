@@ -1,28 +1,28 @@
+import { requireAdmin } from "@/lib/auth-guards";
+import { cn } from "@/lib/utils";
 import {
   createFileRoute,
-  Outlet,
   Link,
+  Outlet,
   useLocation,
 } from "@tanstack/react-router";
 import {
-  LayoutDashboard,
-  Users,
-  Store,
-  ShoppingCart,
-  FolderTree,
-  ImageIcon,
-  Settings,
-  UserPlus,
-  Wallet,
-  Menu,
-  X,
   ChevronLeft,
   ChevronRight,
+  FolderTree,
+  ImageIcon,
+  LayoutDashboard,
+  Menu,
   Package,
+  Settings,
+  ShoppingCart,
+  Store,
+  UserPlus,
+  Users,
+  Wallet,
+  X,
 } from "lucide-react";
-import { useState, useEffect } from "react";
-import { requireAdmin } from "@/lib/auth-guards";
-import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/iamadmin")({
   component: AdminLayout,

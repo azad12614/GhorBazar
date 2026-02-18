@@ -447,7 +447,12 @@ export async function getAdminProducts(options: {
   const conditions = [];
 
   if (status) {
-    conditions.push(eq(product.status, status));
+    conditions.push(
+      eq(
+        product.status,
+        status as "draft" | "active" | "inactive" | "out_of_stock",
+      ),
+    );
   }
 
   if (search) {
@@ -802,7 +807,7 @@ export async function getAdminCategories() {
     .from(product)
     .groupBy(product.categoryId);
 
-  return categories.map((cat: { id: string }) => ({
+  return categories.map((cat) => ({
     ...cat,
     productCount:
       productCounts.find(

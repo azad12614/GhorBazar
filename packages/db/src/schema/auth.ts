@@ -174,7 +174,7 @@ export const buyerAddress = pgTable(
 // Relations using drizzle-orm's type system
 // We need to use 'any' here as drizzle-orm's relations helper types are not fully compatible with TypeScript strict mode
 
-export const userRelations = relations(user, ({ many, one }: any) => ({
+export const userRelations = relations(user, ({ many, one }) => ({
   sessions: many(session),
   accounts: many(account),
   vendorProfile: one(vendorProfile, {
@@ -190,46 +190,37 @@ export const userRelations = relations(user, ({ many, one }: any) => ({
   // Note: Actual imports will be resolved when schema files are exported
 }));
 
-export const sessionRelations = relations(session, ({ one }: any) => ({
+export const sessionRelations = relations(session, ({ one }) => ({
   user: one(user, {
     fields: [session.userId],
     references: [user.id],
   }),
 }));
 
-export const accountRelations = relations(account, ({ one }: any) => ({
+export const accountRelations = relations(account, ({ one }) => ({
   user: one(user, {
     fields: [account.userId],
     references: [user.id],
   }),
 }));
 
-export const vendorProfileRelations = relations(
-  vendorProfile,
-  ({ one }: any) => ({
-    user: one(user, {
-      fields: [vendorProfile.userId],
-      references: [user.id],
-    }),
+export const vendorProfileRelations = relations(vendorProfile, ({ one }) => ({
+  user: one(user, {
+    fields: [vendorProfile.userId],
+    references: [user.id],
   }),
-);
+}));
 
-export const buyerProfileRelations = relations(
-  buyerProfile,
-  ({ one }: any) => ({
-    user: one(user, {
-      fields: [buyerProfile.userId],
-      references: [user.id],
-    }),
+export const buyerProfileRelations = relations(buyerProfile, ({ one }) => ({
+  user: one(user, {
+    fields: [buyerProfile.userId],
+    references: [user.id],
   }),
-);
+}));
 
-export const buyerAddressRelations = relations(
-  buyerAddress,
-  ({ one }: any) => ({
-    user: one(user, {
-      fields: [buyerAddress.userId],
-      references: [user.id],
-    }),
+export const buyerAddressRelations = relations(buyerAddress, ({ one }) => ({
+  user: one(user, {
+    fields: [buyerAddress.userId],
+    references: [user.id],
   }),
-);
+}));

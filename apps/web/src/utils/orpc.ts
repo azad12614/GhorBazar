@@ -14,8 +14,7 @@ export const queryClient = new QueryClient({
       toast.error(getErrorMessage(error, "loading data"), {
         action: {
           label: "retry",
-          // eslint-disable-next-line @typescript-eslint/unbound-method
-          onClick: query.invalidate,
+          onClick: () => void query.invalidate(),
         },
       });
     },

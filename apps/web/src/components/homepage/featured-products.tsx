@@ -1,8 +1,8 @@
-import { ArrowRight } from "lucide-react";
-import { ProductCard } from "./product-card";
-import { CountdownTimer } from "./countdown-timer";
 import { orpc } from "@/utils/orpc";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowRight } from "lucide-react";
+import { CountdownTimer } from "./countdown-timer";
+import { ProductCard } from "../product/product-card";
 
 interface FeaturedProduct {
   id: string;

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { requireVendor } from "@/lib/auth-guards";
 import { client, queryClient } from "@/utils/orpc";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -43,8 +43,8 @@ interface Product {
   reservedStock: number;
   status: string;
   categoryName: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 function VendorProductsList() {
@@ -263,9 +263,12 @@ function VendorProductsList() {
                     ? "Try changing the filter or add a new product."
                     : "Get started by adding your first product."}
                 </p>
-                <Button asChild className="mt-4">
-                  <Link to="/vendor/products/add">Add Your First Product</Link>
-                </Button>
+                <Link
+                  to="/vendor/products/add"
+                  className={buttonVariants({ className: "mt-4" })}
+                >
+                  Add Your First Product
+                </Link>
               </div>
             ) : (
               <>
