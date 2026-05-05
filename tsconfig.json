@@ -1,3 +1,5 @@
 {
-  "extends": "@GhorBazar/config/tsconfig"
+  "extends": "@GhorBazar/config/tsconfig",
+  "files": [],
+  "exclude": ["apps", "packages", "node_modules"]
 }

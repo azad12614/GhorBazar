@@ -171,9 +171,6 @@ export const buyerAddress = pgTable(
   ],
 ).enableRLS();
 
-// Relations using drizzle-orm's type system
-// We need to use 'any' here as drizzle-orm's relations helper types are not fully compatible with TypeScript strict mode
-
 export const userRelations = relations(user, ({ many, one }) => ({
   sessions: many(session),
   accounts: many(account),

@@ -43,7 +43,20 @@ export default tseslint.config(
       "@typescript-eslint/prefer-nullish-coalescing": "off",
       "@typescript-eslint/no-floating-promises": "warn",
       "@typescript-eslint/only-throw-error": "off",
-      "@typescript-eslint/no-unnecessary-type-assertion": "off",
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/consistent-type-definitions": ["error", "type"],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "TSAsExpression[typeAnnotation.typeName.name!='const']",
+          message:
+            "No 'as' type assertions. Use Zod safeParse, type guards, or satisfies.",
+        },
+        {
+          selector: "TSEnumDeclaration",
+          message: "No enums. Use 'as const' object instead.",
+        },
+      ],
     },
   },
   // React-specific rules only for web app
@@ -85,7 +98,6 @@ export default tseslint.config(
       "@typescript-eslint/no-unsafe-call": "off",
       "@typescript-eslint/no-unsafe-return": "off",
       "@typescript-eslint/no-unsafe-argument": "off",
-      "@typescript-eslint/no-explicit-any": "off",
     },
   },
   // Disable type checking for UI components that use variants (cva)

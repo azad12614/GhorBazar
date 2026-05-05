@@ -82,10 +82,7 @@ export function PasswordChangeForm() {
     } catch (error) {
       if (error instanceof z.ZodError) {
         const fieldErrors: Record<string, string> = {};
-        const zodIssues = error.issues as {
-          path: (string | number)[];
-          message: string;
-        }[];
+        const zodIssues = error.issues;
         for (const issue of zodIssues) {
           const fieldName = issue.path[0];
           if (fieldName && typeof fieldName === "string") {
@@ -198,11 +195,11 @@ export function PasswordChangeForm() {
                   );
                 } catch (error) {
                   if (error instanceof z.ZodError) {
-                    const zodIssues = error.issues as { message: string }[];
-                    if (zodIssues.length > 0 && zodIssues[0]) {
+                    const firstIssue = error.issues[0];
+                    if (firstIssue) {
                       setErrors((prev) => ({
                         ...prev,
-                        newPassword: zodIssues[0].message,
+                        newPassword: firstIssue.message,
                       }));
                     }
                   }

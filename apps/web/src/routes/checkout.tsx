@@ -47,7 +47,7 @@ export const Route = createFileRoute("/checkout")({
   },
 });
 
-interface Address {
+type Address = {
   id: string;
   label: string;
   fullName: string;
@@ -58,9 +58,9 @@ interface Address {
   district: string;
   postalCode?: string | null;
   isDefault: boolean;
-}
+};
 
-interface CartItem {
+type CartItem = {
   id: string;
   quantity: number;
   product: {
@@ -76,13 +76,49 @@ interface CartItem {
   isAvailable: boolean;
   availableStock: number;
   vendorName: string;
+};
+
+const PAYMENT_METHODS = [
+  "cod",
+  "bkash",
+  "nagad",
+  "rocket",
+  "card",
+  "bank_transfer",
+] as const;
+type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+function isPaymentMethod(val: string): val is PaymentMethod {
+  return PAYMENT_METHODS.some((m) => m === val);
+}
+
+function toAddressArray(val: unknown): Address[] {
+  if (!Array.isArray(val)) return [];
+  return val.filter(
+    (item): item is Address =>
+      typeof item === "object" &&
+      item !== null &&
+      "id" in item &&
+      "isDefault" in item,
+  );
+}
+
+function toCartItemArray(val: unknown): CartItem[] {
+  if (!Array.isArray(val)) return [];
+  return val.filter(
+    (item): item is CartItem =>
+      typeof item === "object" &&
+      item !== null &&
+      "id" in item &&
+      "quantity" in item,
+  );
 }
 
 function CheckoutPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [selectedAddressId, setSelectedAddressId] = useState<string>("");
-  const [paymentMethod, setPaymentMethod] = useState<string>("cod");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [notes, setNotes] = useState("");
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -130,12 +166,11 @@ function CheckoutPage() {
 
   // Set default address
   useEffect(() => {
-    const addresses = Array.isArray(profile?.addresses)
-      ? (profile.addresses as unknown as Address[])
-      : [];
-    if (addresses.length > 0 && !selectedAddressId) {
+    const addresses = toAddressArray(profile?.addresses);
+    const first = addresses[0];
+    if (first && !selectedAddressId) {
       const defaultAddress = addresses.find((addr) => addr.isDefault);
-      setSelectedAddressId(defaultAddress?.id || addresses[0].id);
+      setSelectedAddressId(defaultAddress?.id ?? first.id);
     }
   }, [profile?.addresses, selectedAddressId]);
 
@@ -148,13 +183,7 @@ function CheckoutPage() {
 
       return await client.order.createOrder({
         deliveryAddressId: selectedAddressId,
-        paymentMethod: paymentMethod as
-          | "cod"
-          | "bkash"
-          | "nagad"
-          | "rocket"
-          | "card"
-          | "bank_transfer",
+        paymentMethod,
         notes: notes || undefined,
         transactionId,
       });
@@ -181,11 +210,9 @@ function CheckoutPage() {
     );
   }
 
-  const addresses = Array.isArray(profile?.addresses)
-    ? (profile.addresses as unknown as Address[])
-    : [];
+  const addresses = toAddressArray(profile?.addresses);
   const cart = cartData?.cart;
-  const cartItems = (cart?.items as CartItem[]) || [];
+  const cartItems = toCartItemArray(cart?.items);
   const subtotal = parseFloat(cartData?.subtotal || "0");
   const hasUnavailableItems = cartData?.hasUnavailableItems || false;
   const shipping = subtotal > 0 ? (subtotal >= 5000 ? 0 : 100) : 0;
@@ -358,7 +385,9 @@ function CheckoutPage() {
             <CardContent>
               <RadioGroup
                 value={paymentMethod}
-                onValueChange={setPaymentMethod}
+                onValueChange={(val) => {
+                  if (isPaymentMethod(val)) setPaymentMethod(val);
+                }}
               >
                 <div className="space-y-3">
                   {/* COD - Fully functional */}
@@ -558,7 +587,7 @@ function CheckoutPage() {
               // Trigger order creation with transaction ID
               createOrderMutation.mutate();
             }}
-            paymentMethod={paymentMethod as "bkash" | "nagad"}
+            paymentMethod={paymentMethod}
             orderTotal={total}
             isLoading={createOrderMutation.isPending}
             merchantNumber={merchantData?.merchantNumber}

@@ -59,8 +59,8 @@ function getMonthRange(date: Date): { start: string; end: string } {
   const start = new Date(year, month, 1);
   const end = new Date(year, month + 1, 0); // last day of month
   return {
-    start: start.toISOString().split("T")[0],
-    end: end.toISOString().split("T")[0],
+    start: start.toISOString().substring(0, 10),
+    end: end.toISOString().substring(0, 10),
   };
 }
 
@@ -89,8 +89,17 @@ const MONTH_NAMES = [
 
 type PayoutStatus = "all" | "pending" | "paid";
 
+const PAYOUT_STATUSES = [
+  "all",
+  "pending",
+  "paid",
+] as const satisfies readonly PayoutStatus[];
+function isPayoutStatus(val: string): val is PayoutStatus {
+  return PAYOUT_STATUSES.some((s) => s === val);
+}
+
 // ─── Vendor detail type from API ─────────────────────────────────
-interface PayoutVendorSummary {
+type PayoutVendorSummary = {
   vendorId: string;
   vendorName: string;
   vendorEmail: string;
@@ -109,9 +118,9 @@ interface PayoutVendorSummary {
   paymentReference: string | null;
   alreadyPaidTotal: string;
   alreadyPaidNet: string;
-}
+};
 
-interface PayoutDetailOrder {
+type PayoutDetailOrder = {
   orderId: string;
   orderNumber: string;
   orderDate: Date | string;
@@ -125,15 +134,15 @@ interface PayoutDetailOrder {
     subtotal: string;
   }[];
   orderSubtotal: string;
-}
+};
 
-interface MonthlyBreakdown {
+type MonthlyBreakdown = {
   month: number;
   grossSales: string;
   commission: string;
   netPayable: string;
   orderCount: number;
-}
+};
 
 function PayoutsPage() {
   const queryClient = useQueryClient();
@@ -215,6 +224,7 @@ function PayoutsPage() {
           periodStart,
           periodEnd,
         });
+        if (!result.payout) throw new Error("Failed to create payout");
         payoutId = result.payout.id;
       }
 
@@ -535,7 +545,7 @@ function PayoutsPage() {
           className="w-37.5"
           value={statusFilter}
           onChange={(e) => {
-            setStatusFilter(e.target.value as PayoutStatus);
+            if (isPayoutStatus(e.target.value)) setStatusFilter(e.target.value);
             setPage(1);
           }}
         >
