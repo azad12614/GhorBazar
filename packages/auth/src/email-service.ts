@@ -1,52 +1,16 @@
-import nodemailer from "nodemailer";
-import type { Transporter } from "nodemailer";
-import { env } from "@GhorBazar/env/server";
-
-// Create reusable transporter
-let transporter: Transporter | null = null;
-
-function getTransporter(): Transporter {
-  if (!transporter) {
-    console.log("🔧 Initializing email transporter...");
-    console.log("📧 GMAIL_USER:", env.GMAIL_USER ? "✓ Set" : "✗ Not set");
-    console.log(
-      "🔑 GMAIL_APP_PASSWORD:",
-      env.GMAIL_APP_PASSWORD ? "✓ Set" : "✗ Not set",
-    );
-    console.log("📨 EMAIL_FROM:", env.EMAIL_FROM ? "✓ Set" : "✗ Not set");
-
-    transporter = env.SMTP_HOST
-      ? nodemailer.createTransport({
-          host: env.SMTP_HOST,
-          port: env.SMTP_PORT,
-          secure: false,
-        })
-      : nodemailer.createTransport({
-          service: "gmail",
-          auth: {
-            user: env.GMAIL_USER,
-            pass: env.GMAIL_APP_PASSWORD,
-          },
-        });
-
-    console.log("✅ Email transporter initialized");
-  }
-  return transporter;
-}
+import { randomInt } from "node:crypto";
+import { sendEmail } from "./email-transport";
 
 // Generate 6-digit OTP
 export function generateOTP(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return randomInt(100000, 1000000).toString();
 }
 
 // Send OTP email for verification
 export async function sendVerificationOTP(email: string, otp: string) {
   try {
     console.log(`📤 Sending verification OTP to: ${email}`);
-    const transporter = getTransporter();
-
-    const info = await transporter.sendMail({
-      from: `"GhorBazar" <${env.EMAIL_FROM}>`,
+    await sendEmail({
       to: email,
       subject: "Verify Your Email - GhorBazar",
       html: `
@@ -79,7 +43,7 @@ export async function sendVerificationOTP(email: string, otp: string) {
       text: `Welcome to GhorBazar!\n\nYour verification OTP is: ${otp}\n\nThis OTP will expire in 10 minutes.\n\nIf you didn't sign up for GhorBazar, you can safely ignore this email.`,
     });
 
-    console.log("✅ Verification email sent successfully:", info.messageId);
+    console.log("✅ Verification email sent successfully");
   } catch (error) {
     console.error("❌ Error sending verification email:", error);
     throw new Error(
@@ -92,10 +56,7 @@ export async function sendVerificationOTP(email: string, otp: string) {
 export async function sendPasswordResetOTP(email: string, otp: string) {
   try {
     console.log(`📤 Sending password reset OTP to: ${email}`);
-    const transporter = getTransporter();
-
-    const info = await transporter.sendMail({
-      from: `"GhorBazar" <${env.EMAIL_FROM}>`,
+    await sendEmail({
       to: email,
       subject: "Reset Your Password - GhorBazar",
       html: `
@@ -128,7 +89,7 @@ export async function sendPasswordResetOTP(email: string, otp: string) {
       text: `Password Reset Request\n\nYour password reset OTP is: ${otp}\n\nThis OTP will expire in 10 minutes.\n\nIf you didn't request a password reset, you can safely ignore this email.`,
     });
 
-    console.log("✅ Password reset email sent successfully:", info.messageId);
+    console.log("✅ Password reset email sent successfully");
   } catch (error) {
     console.error("❌ Error sending password reset email:", error);
     throw new Error(
