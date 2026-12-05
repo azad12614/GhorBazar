@@ -51,12 +51,10 @@ export const env = createEnv({
     NODE_ENV: z
       .enum(["development", "production", "test"])
       .default("development"),
-    // Local SMTP server (Mailpit). When SMTP_HOST is set, Gmail is not used.
+    // Email: SMTP_HOST for local Mailpit, BREVO_API_KEY for deployments.
     SMTP_HOST: z.string().min(1).optional(),
     SMTP_PORT: z.coerce.number().int().positive().default(54325),
-    // Gmail SMTP Configuration
-    GMAIL_USER: z.string().email(),
-    GMAIL_APP_PASSWORD: z.string().min(1),
+    BREVO_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM: z.string().email(),
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
@@ -72,3 +70,7 @@ export const env = createEnv({
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,
 });
+
+if (!env.SMTP_HOST && !env.BREVO_API_KEY) {
+  throw new Error("No email service is set. Set SMTP_HOST or BREVO_API_KEY.");
+}
