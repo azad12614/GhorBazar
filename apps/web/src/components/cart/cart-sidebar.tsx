@@ -22,31 +22,20 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
 
-// Type for authenticated cart items from API
-type AuthenticatedCartItem = {
-  id: string;
+/** What one row shows, for both the guest and the signed-in cart. */
+type CartLine = {
+  itemId: string;
+  name: string;
+  image: string | null;
+  price: string;
+  vendor?: string;
   quantity: number;
-  product: {
-    name: string;
-    thumbnailUrl: string | null;
-    price: string;
-    salePrice: string | null;
-  };
-  currentPrice?: string;
-  isAvailable: boolean;
   availableStock: number;
-  vendorName: string;
+  isAvailable: boolean;
 };
 
-// Type guard to check if item is authenticated cart item
-function isAuthenticatedCartItem(
-  item: CartItem,
-): item is AuthenticatedCartItem {
-  return "product" in item && "isAvailable" in item;
-}
-
-// Union type for all cart items
-type CartItem = AuthenticatedCartItem | GuestCartItem;
+// The guest cart has no live stock data.
+const GUEST_STOCK_LIMIT = 999;
 
 type CartSidebarProps = {
   isOpen: boolean;
@@ -156,9 +145,28 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
 
   // Calculate cart summary based on auth status
   const cart = isAuthenticated ? cartData?.cart : null;
-  const cartItems = isAuthenticated
-    ? ((cart?.items as AuthenticatedCartItem[] | undefined) ?? [])
-    : guestCartItems;
+  const cartLines: CartLine[] = isAuthenticated
+    ? (cart?.items ?? []).map((item) => ({
+        itemId: item.id,
+        name: item.product.name,
+        image: item.product.thumbnailUrl,
+        price:
+          item.currentPrice || item.product.salePrice || item.product.price,
+        vendor: item.vendorName,
+        quantity: item.quantity,
+        availableStock: item.availableStock,
+        isAvailable: item.isAvailable,
+      }))
+    : guestCartItems.map((item) => ({
+        itemId: item.productId,
+        name: item.name,
+        image: item.thumbnailUrl,
+        price: item.price,
+        vendor: item.vendorName,
+        quantity: item.quantity,
+        availableStock: GUEST_STOCK_LIMIT,
+        isAvailable: true,
+      }));
 
   const subtotal = isAuthenticated
     ? parseFloat(cartData?.subtotal || "0")
@@ -248,7 +256,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
             <div>
               <h2 className="text-lg font-semibold">Shopping Cart</h2>
               <p className="text-sm text-white/70">
-                {cartItems.length} {cartItems.length === 1 ? "item" : "items"}
+                {cartLines.length} {cartLines.length === 1 ? "item" : "items"}
               </p>
             </div>
           </div>
@@ -284,7 +292,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                 Retry
               </Button>
             </div>
-          ) : cartItems.length === 0 ? (
+          ) : cartLines.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center py-12">
               <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
                 <ShoppingBag className="w-10 h-10 text-gray-400" />
@@ -321,29 +329,20 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                       The following items have stock issues:
                     </p>
                     <ul className="space-y-1.5">
-                      {cartItems
+                      {cartLines
                         .filter(
-                          (item: CartItem): item is AuthenticatedCartItem => {
-                            if (
-                              isAuthenticated &&
-                              isAuthenticatedCartItem(item)
-                            ) {
-                              return (
-                                !item.isAvailable ||
-                                item.availableStock < item.quantity
-                              );
-                            }
-                            return false;
-                          },
+                          (item) =>
+                            !item.isAvailable ||
+                            item.availableStock < item.quantity,
                         )
-                        .map((item: AuthenticatedCartItem) => {
-                          const itemName = item.product.name;
+                        .map((item) => {
+                          const itemName = item.name;
                           const isOutOfStock = !item.isAvailable;
                           const availableStock = item.availableStock;
 
                           return (
                             <li
-                              key={item.id}
+                              key={item.itemId}
                               className="text-sm text-amber-700 dark:text-amber-300 flex items-start gap-2"
                             >
                               <span className="mt-1">•</span>
@@ -371,34 +370,21 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                 </div>
               )}
 
-              {cartItems.map((item: CartItem) => {
-                // Handle both guest and authenticated cart items
+              {cartLines.map((item) => {
                 const isGuestItem = !isAuthenticated;
-                const itemId = isGuestItem
-                  ? (item as GuestCartItem).productId
-                  : (item as AuthenticatedCartItem).id;
-                const itemName = isGuestItem
-                  ? (item as GuestCartItem).name
-                  : (item as AuthenticatedCartItem).product.name;
-                const itemImage = isGuestItem
-                  ? (item as GuestCartItem).thumbnailUrl
-                  : (item as AuthenticatedCartItem).product.thumbnailUrl;
-                const itemPrice = isGuestItem
-                  ? (item as GuestCartItem).price
-                  : (item as AuthenticatedCartItem).currentPrice ||
-                    (item as AuthenticatedCartItem).product.salePrice ||
-                    (item as AuthenticatedCartItem).product.price;
-                const itemVendor = isGuestItem
-                  ? (item as GuestCartItem).vendorName
-                  : (item as AuthenticatedCartItem).vendorName;
-
-                const availableStock = isGuestItem
-                  ? 999
-                  : (item as AuthenticatedCartItem).availableStock;
-                const isOutOfStock = isGuestItem ? false : availableStock === 0;
-                const exceedsStock = isGuestItem
-                  ? false
-                  : availableStock < item.quantity && availableStock > 0;
+                const {
+                  itemId,
+                  name: itemName,
+                  image: itemImage,
+                  price: itemPrice,
+                  vendor: itemVendor,
+                  availableStock,
+                } = item;
+                const isOutOfStock = !isGuestItem && availableStock === 0;
+                const exceedsStock =
+                  !isGuestItem &&
+                  availableStock < item.quantity &&
+                  availableStock > 0;
 
                 // Display available stock instead of requested quantity when stock is limited
                 const displayQuantity = exceedsStock
@@ -577,7 +563,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
               })}
 
               {/* Clear Cart */}
-              {cartItems.length > 0 && (
+              {cartLines.length > 0 && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -594,7 +580,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
         </div>
 
         {/* Footer - Summary */}
-        {cartItems.length > 0 && !isLoading && (
+        {cartLines.length > 0 && !isLoading && (
           <div className="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 px-4 sm:px-6 py-4 space-y-3">
             <div className="space-y-2 text-sm">
               <div className="flex justify-between text-gray-600 dark:text-gray-400">

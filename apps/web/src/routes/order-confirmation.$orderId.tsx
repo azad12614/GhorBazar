@@ -23,7 +23,7 @@ function OrderConfirmationPage() {
 
   // Fetch order details
   const {
-    data: orderData,
+    data: order,
     isLoading,
     error,
   } = useQuery({
@@ -33,45 +33,6 @@ function OrderConfirmationPage() {
     },
     retry: 1,
   });
-
-  // Type assertion for the API response
-  const order = orderData as
-    | {
-        orderNumber: string;
-        status: string;
-        total: string;
-        subtotal: string;
-        deliveryFee: string;
-        tax: string;
-        discount: string;
-        createdAt: Date | string;
-        deliveryFullName: string;
-        deliveryPhoneNumber: string;
-        deliveryAddressLine1: string;
-        deliveryAddressLine2?: string | null;
-        deliveryCity: string;
-        deliveryDistrict: string;
-        deliveryPostalCode?: string | null;
-        notes?: string | null;
-        estimatedDeliveryDate?: string | Date | null;
-        items: {
-          id: string;
-          quantity: number;
-          unitPrice: string;
-          subtotal: string;
-          product: {
-            name: string;
-            thumbnailUrl: string | null;
-          };
-        }[];
-        payment: {
-          paymentMethod: string;
-          status: string;
-          transactionId?: string | null;
-        } | null;
-      }
-    | undefined;
-
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">

@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -59,14 +60,14 @@ type AdminRequest = {
   } | null;
 };
 
+const tabSchema = z.enum(["pending", "approved", "rejected", "all"]);
+
 export const Route = createFileRoute("/iamadmin/requests")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const [selectedTab, setSelectedTab] = useState<
-    "pending" | "approved" | "rejected" | "all"
-  >("pending");
+  const [selectedTab, setSelectedTab] = useState(tabSchema.parse("pending"));
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
   const [approveDialogOpen, setApproveDialogOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<AdminRequest | null>(
@@ -178,7 +179,7 @@ function RouteComponent() {
         <CardContent>
           <Tabs
             value={selectedTab}
-            onValueChange={(v) => setSelectedTab(v as typeof selectedTab)}
+            onValueChange={(v) => setSelectedTab(tabSchema.parse(v))}
           >
             <TabsList className="grid w-full grid-cols-4 mb-6">
               <TabsTrigger value="pending">

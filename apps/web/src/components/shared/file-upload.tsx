@@ -44,7 +44,8 @@ export function FileUpload({
     try {
       const reader = new FileReader();
       reader.onloadend = () => {
-        const dataUrl = reader.result as string;
+        const dataUrl = reader.result;
+        if (typeof dataUrl !== "string") return;
         setPreview(dataUrl);
 
         // Pass both the data URL for preview and file metadata for upload
@@ -63,7 +64,12 @@ export function FileUpload({
       };
       reader.readAsDataURL(file);
     } catch (error) {
-      toast.error(getErrorMessage(error as Error, "uploading your file"));
+      toast.error(
+        getErrorMessage(
+          error instanceof Error ? error : new Error(String(error)),
+          "uploading your file",
+        ),
+      );
       setUploading(false);
     }
   };

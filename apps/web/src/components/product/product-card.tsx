@@ -13,6 +13,19 @@ import {
   getGuestCart,
   updateGuestCartQuantity,
 } from "@/utils/guest-cart";
+import { z } from "zod";
+
+// Only the parts the optimistic updates read. Other fields pass through.
+const cachedCartSchema = z.looseObject({
+  cart: z.looseObject({
+    items: z.array(
+      z.looseObject({
+        quantity: z.number(),
+        product: z.looseObject({ id: z.string() }),
+      }),
+    ),
+  }),
+});
 
 type ProductCardProps = {
   id: string;
@@ -69,10 +82,7 @@ export function ProductCard({
   });
 
   // Get quantity of this product in cart
-  const cartItem = (
-    cartData?.cart?.items as
-      { id: string; quantity: number; product: { id: string } }[] | undefined
-  )?.find((item) => item.product.id === id);
+  const cartItem = cartData?.cart?.items.find((item) => item.product.id === id);
   const cartQuantity = cartItem?.quantity || 0;
 
   // Load guest cart quantity
@@ -131,9 +141,8 @@ export function ProductCard({
 
       // Optimistically update to the new value
       queryClient.setQueryData(["cart"], (old: unknown) => {
-        if (!old || typeof old !== "object") return old;
-
-        const oldCart = old as { cart?: { items?: unknown[] } };
+        const oldCart = cachedCartSchema.safeParse(old).data;
+        if (!oldCart) return old;
 
         // Create optimistic cart item
         const newItem = {
@@ -156,7 +165,7 @@ export function ProductCard({
           ...oldCart,
           cart: {
             ...oldCart.cart,
-            items: [...(oldCart.cart?.items || []), newItem],
+            items: [...oldCart.cart.items, newItem],
           },
         };
       });
@@ -196,12 +205,8 @@ export function ProductCard({
 
       // Optimistically update to the new value
       queryClient.setQueryData(["cart"], (old: unknown) => {
-        if (!old || typeof old !== "object") return old;
-
-        const oldCart = old as {
-          cart?: { items?: { product: { id: string }; quantity: number }[] };
-        };
-        if (!oldCart.cart?.items) return old;
+        const oldCart = cachedCartSchema.safeParse(old).data;
+        if (!oldCart) return old;
 
         return {
           ...oldCart,

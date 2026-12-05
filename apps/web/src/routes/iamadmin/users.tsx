@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -36,6 +37,8 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 
+const roleSchema = z.enum(["buyer", "vendor", "admin"]);
+
 export const Route = createFileRoute("/iamadmin/users")({
   component: UsersPage,
 });
@@ -54,8 +57,7 @@ function UsersPage() {
     queryKey: ["admin-users", roleFilter, search, page],
     queryFn: () =>
       client.admin.getAllUsers({
-        role: (roleFilter || undefined) as
-          "buyer" | "vendor" | "admin" | undefined,
+        role: roleSchema.safeParse(roleFilter).data,
         search: search || undefined,
         page,
         limit: 20,

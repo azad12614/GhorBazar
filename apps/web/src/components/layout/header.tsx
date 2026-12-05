@@ -66,7 +66,8 @@ export default function Header() {
     const handleClickOutside = (event: MouseEvent) => {
       if (
         categoriesRef.current &&
-        !categoriesRef.current.contains(event.target as Node)
+        event.target instanceof Node &&
+        !categoriesRef.current.contains(event.target)
       ) {
         setShowCategories(false);
       }

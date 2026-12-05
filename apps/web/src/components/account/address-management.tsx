@@ -32,7 +32,7 @@ export function AddressManagement() {
     },
   });
 
-  const addresses = (profile?.addresses ?? []) as unknown as Address[];
+  const addresses = profile?.addresses ?? [];
 
   // Delete address mutation
   const deleteAddressMutation = useMutation({

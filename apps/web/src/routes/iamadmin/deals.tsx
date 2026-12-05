@@ -480,9 +480,9 @@ function DealsPage() {
     onError: (err: Error) => toast.error(getErrorMessage(err, "removing deal")),
   });
 
-  const existingProductIds = new Set((deals as Deal[]).map((d) => d.productId));
+  const existingProductIds = new Set(deals.map((d) => d.productId));
 
-  const activeDeals = (deals as Deal[]).filter(
+  const activeDeals = deals.filter(
     (d) => d.isActive && d.dealEndsAt && !isPast(new Date(d.dealEndsAt)),
   );
 
@@ -510,14 +510,12 @@ function DealsPage() {
           </div>
 
           {/* Stats row */}
-          {!isLoading && (deals as Deal[]).length > 0 && (
+          {!isLoading && deals.length > 0 && (
             <div className="flex items-center gap-4 mt-4 pt-4 border-t border-border">
               <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <BadgePercent className="size-4" />
                 <span>
-                  <strong className="text-foreground">
-                    {(deals as Deal[]).length}
-                  </strong>{" "}
+                  <strong className="text-foreground">{deals.length}</strong>{" "}
                   total deals
                 </span>
               </div>
@@ -543,7 +541,7 @@ function DealsPage() {
                 <CardTitle className="text-lg">Deal Products</CardTitle>
               </div>
               <Badge variant="secondary" className="text-xs">
-                {(deals as Deal[]).length} total
+                {deals.length} total
               </Badge>
             </div>
           </CardHeader>
@@ -570,7 +568,7 @@ function DealsPage() {
                   </div>
                 ))}
               </div>
-            ) : (deals as Deal[]).length === 0 ? (
+            ) : deals.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-14 text-muted-foreground">
                 <BadgePercent className="size-12 mb-3 opacity-20" />
                 <p className="text-sm font-medium">No deals yet</p>
@@ -588,7 +586,7 @@ function DealsPage() {
               </div>
             ) : (
               <div className="space-y-3">
-                {(deals as Deal[]).map((deal) => {
+                {deals.map((deal) => {
                   const expired =
                     deal.dealEndsAt && isPast(new Date(deal.dealEndsAt));
                   return (

@@ -18,7 +18,7 @@ const sessionMiddleware = createMiddleware().server(
     try {
       const session = await authClient.getSession({
         fetchOptions: {
-          headers: request.headers as HeadersInit,
+          headers: request.headers,
         },
       });
       return next({ context: { sessionData: session?.data ?? null } });

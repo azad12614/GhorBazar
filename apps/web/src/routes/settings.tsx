@@ -81,13 +81,14 @@ function SettingsPage() {
                 </p>
                 <p className="text-sm font-medium text-foreground">
                   {session?.user && "createdAt" in session.user
-                    ? new Date(
-                        session.user.createdAt as string | number | Date,
-                      ).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                      })
+                    ? new Date(session.user.createdAt).toLocaleDateString(
+                        "en-US",
+                        {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        },
+                      )
                     : "N/A"}
                 </p>
               </div>
@@ -97,14 +98,15 @@ function SettingsPage() {
                 </p>
                 <p className="text-sm font-medium text-foreground">
                   {session?.user && "updatedAt" in session.user
-                    ? new Date(
-                        session.user.updatedAt as string | number | Date,
-                      ).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })
+                    ? new Date(session.user.updatedAt).toLocaleDateString(
+                        "en-US",
+                        {
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        },
+                      )
                     : "N/A"}
                 </p>
               </div>
