@@ -71,6 +71,17 @@ const requireAdmin = o.middleware(async ({ context, next }) => {
 
 const adminProcedure = protectedProcedure.use(requireAdmin);
 
+// null clears the date. It is listed first so it is not coerced to 1970.
+const bannerDate = z.union([z.null(), z.coerce.date()]).optional();
+
+function rejectEndBeforeStart(startsAt?: Date | null, endsAt?: Date | null) {
+  if (startsAt && endsAt && endsAt < startsAt) {
+    throw new ORPCError("BAD_REQUEST", {
+      message: "The end date must be after the start date",
+    });
+  }
+}
+
 export const adminRouter = {
   // ─── Admin Request Management (Epic 1 - existing) ──────────────────
 
@@ -84,7 +95,7 @@ export const adminRouter = {
       }),
     )
     .handler(async ({ input, context }) => {
-      const userId = context.session.user.id!;
+      const userId = context.session.user.id;
 
       const existingRequest = await db.query.adminRequest.findFirst({
         where: eq(adminRequest.userId, userId),
@@ -127,7 +138,7 @@ export const adminRouter = {
   getMyAdminRequest: protectedProcedure
     .input(z.void())
     .handler(async ({ context }) => {
-      const userId = context.session.user.id!;
+      const userId = context.session.user.id;
 
       const request = await db.query.adminRequest.findFirst({
         where: eq(adminRequest.userId, userId),
@@ -152,10 +163,7 @@ export const adminRouter = {
         where:
           input.status === "all"
             ? undefined
-            : eq(
-                adminRequest.status,
-                input.status as "pending" | "approved" | "rejected",
-              ),
+            : eq(adminRequest.status, input.status),
         with: {
           user: true,
           reviewer: true,
@@ -172,7 +180,7 @@ export const adminRouter = {
       }),
     )
     .handler(async ({ input, context }) => {
-      const adminId = context.session.user.id!;
+      const adminId = context.session.user.id;
 
       const request = await db.query.adminRequest.findFirst({
         where: eq(adminRequest.id, input.requestId),
@@ -229,7 +237,7 @@ export const adminRouter = {
       }),
     )
     .handler(async ({ input, context }) => {
-      const adminId = context.session.user.id!;
+      const adminId = context.session.user.id;
 
       const request = await db.query.adminRequest.findFirst({
         where: eq(adminRequest.id, input.requestId),
@@ -356,7 +364,7 @@ export const adminRouter = {
       }),
     )
     .handler(async ({ input, context }) => {
-      await approveVendorDocument(input.documentId, context.session.user.id!);
+      await approveVendorDocument(input.documentId, context.session.user.id);
       return { success: true, message: "Document approved" };
     }),
 
@@ -370,7 +378,7 @@ export const adminRouter = {
     .handler(async ({ input, context }) => {
       await rejectVendorDocument(
         input.documentId,
-        context.session.user.id!,
+        context.session.user.id,
         input.reason,
       );
       return { success: true, message: "Document rejected" };
@@ -384,7 +392,7 @@ export const adminRouter = {
       }),
     )
     .handler(async ({ input, context }) => {
-      await suspendUser(input.userId, context.session.user.id!, input.reason);
+      await suspendUser(input.userId, context.session.user.id, input.reason);
       return { success: true, message: "User suspended" };
     }),
 
@@ -395,7 +403,7 @@ export const adminRouter = {
       }),
     )
     .handler(async ({ input, context }) => {
-      await activateUser(input.userId, context.session.user.id!);
+      await activateUser(input.userId, context.session.user.id);
       return { success: true, message: "User activated" };
     }),
 
@@ -425,7 +433,7 @@ export const adminRouter = {
       await adminUpdateProductStatus(
         input.productId,
         input.status,
-        context.session.user.id!,
+        context.session.user.id,
       );
       return {
         success: true,
@@ -470,7 +478,7 @@ export const adminRouter = {
       await adminUpdateOrderStatus(
         input.orderId,
         input.status,
-        context.session.user.id!,
+        context.session.user.id,
         input.notes,
       );
       return {
@@ -486,7 +494,7 @@ export const adminRouter = {
       }),
     )
     .handler(async ({ input, context }) => {
-      await adminVerifyCODPayment(input.orderId, context.session.user.id!);
+      await adminVerifyCODPayment(input.orderId, context.session.user.id);
       return { success: true, message: "COD payment verified" };
     }),
 
@@ -500,7 +508,7 @@ export const adminRouter = {
     .handler(async ({ input, context }) => {
       await adminVerifyDigitalPayment(
         input.orderId,
-        context.session.user.id!,
+        context.session.user.id,
         input.transactionId,
       );
       return {
@@ -523,7 +531,7 @@ export const adminRouter = {
     .handler(async ({ input, context }) => {
       const result = await adminProcessRefund(
         input.orderId,
-        context.session.user.id!,
+        context.session.user.id,
         input.reason,
         input.refundTransactionId,
         input.refundPayerPhone,
@@ -677,11 +685,12 @@ export const adminRouter = {
         linkText: z.string().optional(),
         position: z.enum(["hero", "side_top", "side_bottom"]),
         displayOrder: z.number().optional(),
-        startsAt: z.coerce.date().optional(),
-        endsAt: z.coerce.date().optional(),
+        startsAt: bannerDate,
+        endsAt: bannerDate,
       }),
     )
     .handler(async ({ input }) => {
+      rejectEndBeforeStart(input.startsAt, input.endsAt);
       return await createBanner(input);
     }),
 
@@ -697,12 +706,13 @@ export const adminRouter = {
         position: z.enum(["hero", "side_top", "side_bottom"]).optional(),
         displayOrder: z.number().optional(),
         isActive: z.boolean().optional(),
-        startsAt: z.coerce.date().optional(),
-        endsAt: z.coerce.date().optional(),
+        startsAt: bannerDate,
+        endsAt: bannerDate,
       }),
     )
     .handler(async ({ input }) => {
       const { bannerId, ...data } = input;
+      rejectEndBeforeStart(data.startsAt, data.endsAt);
       return await updateBanner(bannerId, data);
     }),
 
@@ -733,7 +743,7 @@ export const adminRouter = {
       return await upsertPlatformSetting(
         input.key,
         input.value,
-        context.session.user.id!,
+        context.session.user.id,
         input.description,
       );
     }),
@@ -784,7 +794,7 @@ export const adminRouter = {
         input.vendorId,
         input.periodStart,
         input.periodEnd,
-        context.session.user.id!,
+        context.session.user.id,
       );
       return { success: true, message: "Payout record created", payout };
     }),
@@ -800,7 +810,7 @@ export const adminRouter = {
     .handler(async ({ input, context }) => {
       const payout = await markPayoutAsPaid(
         input.payoutId,
-        context.session.user.id!,
+        context.session.user.id,
         input.paymentReference,
         input.notes,
       );

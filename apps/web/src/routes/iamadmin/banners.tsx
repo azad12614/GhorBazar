@@ -11,6 +11,7 @@ import {
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
+import { format } from "date-fns";
 
 import { client } from "@/utils/orpc";
 import { getErrorMessage } from "@/utils/error";
@@ -32,6 +33,19 @@ import {
 export const Route = createFileRoute("/iamadmin/banners")({
   component: BannersPage,
 });
+
+/** The value a date input expects, in the admin's local time. */
+function toDateInput(date?: Date | null) {
+  return date ? format(date, "yyyy-MM-dd") : "";
+}
+
+/** A banner runs from the start of its first day to the end of its last day. */
+function toBannerDates(startDate: string, endDate: string) {
+  return {
+    startsAt: startDate ? new Date(`${startDate}T00:00:00`) : null,
+    endsAt: endDate ? new Date(`${endDate}T23:59:59`) : null,
+  };
+}
 
 function BannersPage() {
   const queryClient = useQueryClient();
@@ -55,6 +69,8 @@ function BannersPage() {
   const [linkText, setLinkText] = useState("");
   const [position, setPosition] = useState<string>("hero");
   const [displayOrder, setDisplayOrder] = useState(0);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -122,6 +138,8 @@ function BannersPage() {
       linkText?: string;
       position: "hero" | "side_top" | "side_bottom";
       displayOrder?: number;
+      startsAt: Date | null;
+      endsAt: Date | null;
     }) => client.admin.createBanner(data),
     onSuccess: () => {
       toast.success("Banner created");
@@ -144,6 +162,8 @@ function BannersPage() {
       position?: "hero" | "side_top" | "side_bottom";
       displayOrder?: number;
       isActive?: boolean;
+      startsAt: Date | null;
+      endsAt: Date | null;
     }) => client.admin.updateBanner(data),
     onSuccess: () => {
       toast.success("Banner updated");
@@ -187,6 +207,8 @@ function BannersPage() {
     setLinkText("");
     setPosition("hero");
     setDisplayOrder(0);
+    setStartDate("");
+    setEndDate("");
     setEditing(null);
     setImagePreview(null);
     setIsUploading(false);
@@ -206,6 +228,8 @@ function BannersPage() {
     linkText?: string | null;
     position: string;
     displayOrder: number;
+    startsAt?: Date | null;
+    endsAt?: Date | null;
   }) {
     setEditing(b);
     setTitle(b.title);
@@ -215,6 +239,8 @@ function BannersPage() {
     setLinkText(b.linkText || "");
     setPosition(b.position);
     setDisplayOrder(b.displayOrder);
+    setStartDate(toDateInput(b.startsAt));
+    setEndDate(toDateInput(b.endsAt));
     setDialogOpen(true);
   }
 
@@ -229,6 +255,7 @@ function BannersPage() {
         linkText: linkText || undefined,
         position: position as "hero" | "side_top" | "side_bottom",
         displayOrder,
+        ...toBannerDates(startDate, endDate),
       });
     } else {
       createMutation.mutate({
@@ -239,6 +266,7 @@ function BannersPage() {
         linkText: linkText || undefined,
         position: position as "hero" | "side_top" | "side_bottom",
         displayOrder,
+        ...toBannerDates(startDate, endDate),
       });
     }
   }
@@ -325,6 +353,8 @@ function BannersPage() {
                     position: string;
                     displayOrder: number;
                     isActive: boolean;
+                    startsAt?: Date | null;
+                    endsAt?: Date | null;
                   }) => (
                     <div
                       key={b.id}
@@ -346,6 +376,11 @@ function BannersPage() {
                           <Badge variant="outline" className="text-xs">
                             {positionLabel(b.position)}
                           </Badge>
+                          {b.endsAt && b.endsAt < new Date() && (
+                            <Badge variant="destructive" className="text-xs">
+                              Expired
+                            </Badge>
+                          )}
                           {!b.isActive && (
                             <Badge variant="destructive" className="text-xs">
                               Hidden
@@ -527,6 +562,30 @@ function BannersPage() {
                   />
                 </div>
               </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="banner-start">Start date (optional)</Label>
+                  <Input
+                    id="banner-start"
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="banner-end">End date (optional)</Label>
+                  <Input
+                    id="banner-end"
+                    type="date"
+                    value={endDate}
+                    min={startDate || undefined}
+                    onChange={(e) => setEndDate(e.target.value)}
+                  />
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Leave the end date empty to show the banner until you hide it.
+              </p>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setDialogOpen(false)}>

@@ -1,6 +1,9 @@
 import { db } from "../index";
 import { banner, featuredProduct } from "../schema";
 
+// A deal needs an end date. One year keeps the demo filled.
+const demoDealEnd = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
+
 export async function seedBanners(productRecords: any[]) {
   console.log("🎨 Seeding banners...");
 
@@ -18,7 +21,7 @@ export async function seedBanners(productRecords: any[]) {
       displayOrder: 1,
       isActive: true,
       startsAt: new Date(),
-      endsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      endsAt: null, // demo banners never expire
     },
     {
       id: crypto.randomUUID(),
@@ -32,7 +35,7 @@ export async function seedBanners(productRecords: any[]) {
       displayOrder: 2,
       isActive: true,
       startsAt: new Date(),
-      endsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      endsAt: null, // demo banners never expire
     },
     {
       id: crypto.randomUUID(),
@@ -46,7 +49,7 @@ export async function seedBanners(productRecords: any[]) {
       displayOrder: 3,
       isActive: true,
       startsAt: new Date(),
-      endsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      endsAt: null, // demo banners never expire
     },
     {
       id: crypto.randomUUID(),
@@ -60,7 +63,7 @@ export async function seedBanners(productRecords: any[]) {
       displayOrder: 4,
       isActive: true,
       startsAt: new Date(),
-      endsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      endsAt: null, // demo banners never expire
     },
 
     // Side Banners - Top
@@ -76,7 +79,7 @@ export async function seedBanners(productRecords: any[]) {
       displayOrder: 1,
       isActive: true,
       startsAt: new Date(),
-      endsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      endsAt: null, // demo banners never expire
     },
     {
       id: crypto.randomUUID(),
@@ -90,7 +93,7 @@ export async function seedBanners(productRecords: any[]) {
       displayOrder: 2,
       isActive: true,
       startsAt: new Date(),
-      endsAt: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000),
+      endsAt: null, // demo banners never expire
     },
 
     // Side Banners - Bottom
@@ -106,7 +109,7 @@ export async function seedBanners(productRecords: any[]) {
       displayOrder: 1,
       isActive: true,
       startsAt: new Date(),
-      endsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      endsAt: null, // demo banners never expire
     },
     {
       id: crypto.randomUUID(),
@@ -120,7 +123,7 @@ export async function seedBanners(productRecords: any[]) {
       displayOrder: 2,
       isActive: true,
       startsAt: new Date(),
-      endsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      endsAt: null, // demo banners never expire
     },
   ];
 
@@ -139,7 +142,7 @@ export async function seedBanners(productRecords: any[]) {
       sectionType: "deal" as const,
       displayOrder: 1,
       discountPercentage: "4",
-      dealEndsAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      dealEndsAt: demoDealEnd,
       isActive: true,
     },
     {
@@ -148,7 +151,7 @@ export async function seedBanners(productRecords: any[]) {
       sectionType: "deal" as const,
       displayOrder: 2,
       discountPercentage: "9",
-      dealEndsAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      dealEndsAt: demoDealEnd,
       isActive: true,
     },
     {
@@ -157,7 +160,7 @@ export async function seedBanners(productRecords: any[]) {
       sectionType: "deal" as const,
       displayOrder: 3,
       discountPercentage: "9",
-      dealEndsAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      dealEndsAt: demoDealEnd,
       isActive: true,
     },
     {
@@ -166,7 +169,7 @@ export async function seedBanners(productRecords: any[]) {
       sectionType: "deal" as const,
       displayOrder: 4,
       discountPercentage: "6",
-      dealEndsAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      dealEndsAt: demoDealEnd,
       isActive: true,
     },
     {
@@ -175,7 +178,7 @@ export async function seedBanners(productRecords: any[]) {
       sectionType: "deal" as const,
       displayOrder: 5,
       discountPercentage: "11",
-      dealEndsAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      dealEndsAt: demoDealEnd,
       isActive: true,
     },
     {
@@ -184,7 +187,7 @@ export async function seedBanners(productRecords: any[]) {
       sectionType: "deal" as const,
       displayOrder: 6,
       discountPercentage: "6",
-      dealEndsAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      dealEndsAt: demoDealEnd,
       isActive: true,
     },
 
