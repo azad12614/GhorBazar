@@ -15,13 +15,19 @@ function getTransporter(): Transporter {
     );
     console.log("📨 EMAIL_FROM:", env.EMAIL_FROM ? "✓ Set" : "✗ Not set");
 
-    transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: env.GMAIL_USER,
-        pass: env.GMAIL_APP_PASSWORD,
-      },
-    });
+    transporter = env.SMTP_HOST
+      ? nodemailer.createTransport({
+          host: env.SMTP_HOST,
+          port: env.SMTP_PORT,
+          secure: false,
+        })
+      : nodemailer.createTransport({
+          service: "gmail",
+          auth: {
+            user: env.GMAIL_USER,
+            pass: env.GMAIL_APP_PASSWORD,
+          },
+        });
 
     console.log("✅ Email transporter initialized");
   }

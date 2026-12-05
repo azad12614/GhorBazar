@@ -51,6 +51,9 @@ export const env = createEnv({
     NODE_ENV: z
       .enum(["development", "production", "test"])
       .default("development"),
+    // Local SMTP server (Mailpit). When SMTP_HOST is set, Gmail is not used.
+    SMTP_HOST: z.string().min(1).optional(),
+    SMTP_PORT: z.coerce.number().int().positive().default(54325),
     // Gmail SMTP Configuration
     GMAIL_USER: z.string().email(),
     GMAIL_APP_PASSWORD: z.string().min(1),
