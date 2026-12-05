@@ -27,14 +27,14 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-interface ProductImage {
+type ProductImage = {
   id: string;
   url: string;
   altText: string | null;
   displayOrder: number;
-}
+};
 
-interface ProductDetailPageProps {
+type ProductDetailPageProps = {
   product: {
     id: string;
     name: string;
@@ -72,7 +72,7 @@ interface ProductDetailPageProps {
     stockQuantity: number;
     brand: string | null;
   }[];
-}
+};
 
 export function ProductDetailPage({
   product,

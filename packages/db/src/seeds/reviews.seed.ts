@@ -1,14 +1,14 @@
 import { db } from "../index";
 import { productReview } from "../schema";
 
-interface SeedReviewsContext {
+type SeedReviewsContext = {
   buyerId: string;
   orderId: string;
   orderItems: {
     id: string;
     productId: string;
   }[];
-}
+};
 
 export async function seedReviews(context: SeedReviewsContext) {
   console.log("⭐ Seeding product reviews...");

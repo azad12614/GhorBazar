@@ -1,12 +1,12 @@
 import { Star } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
-interface ReviewSummaryProps {
+type ReviewSummaryProps = {
   rating: string; // Decimal string from database (e.g., "4.50")
   reviewCount: number;
   size?: "sm" | "md" | "lg";
   showDetailed?: boolean;
-}
+};
 
 /**
  * Star Rating Component

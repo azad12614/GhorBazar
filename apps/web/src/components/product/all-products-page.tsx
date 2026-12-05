@@ -15,7 +15,7 @@ import { ProductFilters } from "./product-filters";
 import { orpc } from "@/utils/orpc";
 import { useQuery } from "@tanstack/react-query";
 
-interface FilterState {
+type FilterState = {
   categoryId?: string;
   subcategoryId?: string;
   brand?: string;
@@ -25,7 +25,7 @@ interface FilterState {
   freeShipping?: boolean;
   inStock?: boolean;
   onSale?: boolean;
-}
+};
 
 export function AllProductsPage() {
   const navigate = useNavigate({ from: "/products/all" });
@@ -66,11 +66,8 @@ export function AllProductsPage() {
   const currentPage = searchParams?.page ?? 1;
   const itemsPerPage = 20;
   const sortBy = (searchParams?.sortBy ?? "createdAt") as
-    | "price"
-    | "createdAt"
-    | "popularity"
-    | "rating";
-  const sortOrder = (searchParams?.sortOrder ?? "desc") as "asc" | "desc";
+    "price" | "createdAt" | "popularity" | "rating";
+  const sortOrder = searchParams?.sortOrder ?? "desc";
 
   const filters: FilterState = {
     categoryId: searchParams?.categoryId,

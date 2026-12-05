@@ -179,7 +179,7 @@ export async function updateProductReview({
 
   // Recalculate product rating if rating changed
   if (rating !== undefined) {
-    await updateProductRating(review!.productId);
+    await updateProductRating(review.productId);
   }
 
   return reviewId;

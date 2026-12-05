@@ -16,13 +16,13 @@ import { toast } from "sonner";
 
 const RATING_LABELS = ["", "Terrible", "Poor", "Average", "Good", "Excellent"];
 
-interface WriteReviewModalProps {
+type WriteReviewModalProps = {
   productId: string;
   productName: string;
   orderItemId: string;
   open: boolean;
   onClose: () => void;
-}
+};
 
 export function WriteReviewModal({
   productId,

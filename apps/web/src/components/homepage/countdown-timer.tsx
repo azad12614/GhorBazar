@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 
-interface CountdownTimerProps {
+type CountdownTimerProps = {
   targetDate: Date | null;
-}
+};
 
-interface TimeLeft {
+type TimeLeft = {
   hours: number;
   minutes: number;
   seconds: number;
-}
+};
 
 export function CountdownTimer({ targetDate }: CountdownTimerProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({

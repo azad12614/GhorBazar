@@ -1,11 +1,11 @@
 import { db } from "../index";
 import { product } from "../schema";
 
-interface SeedContext {
+type SeedContext = {
   categories: any[];
   subcategories: any[];
   vendors: any[];
-}
+};
 
 export async function seedProducts(context: SeedContext) {
   console.log("📦 Seeding products...");

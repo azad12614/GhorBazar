@@ -14,12 +14,12 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { PasswordInput } from "../ui/password-input";
 
-interface AuthError {
+type AuthError = {
   error?: {
     message?: string;
     statusText?: string;
   };
-}
+};
 
 export default function SignInForm({
   onSwitchToSignUp,

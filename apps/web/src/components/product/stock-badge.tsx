@@ -1,9 +1,9 @@
 import { Badge } from "../ui/badge";
 
-interface StockBadgeProps {
+type StockBadgeProps = {
   stockQuantity: number;
   className?: string;
-}
+};
 
 export function StockBadge({ stockQuantity, className }: StockBadgeProps) {
   if (stockQuantity === 0) {

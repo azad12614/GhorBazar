@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { CountdownTimer } from "./countdown-timer";
 import { ProductCard } from "../product/product-card";
 
-interface FeaturedProduct {
+type FeaturedProduct = {
   id: string;
   name: string;
   slug: string;
@@ -17,13 +17,13 @@ interface FeaturedProduct {
   vendorName: string | null;
   discountPercentage: string | null;
   dealEndsAt: Date | null;
-}
+};
 
-interface FeaturedProductsProps {
+type FeaturedProductsProps = {
   type: "featured" | "popular" | "deal";
   title: string;
   showCountdown?: boolean;
-}
+};
 
 export function FeaturedProducts({
   type,

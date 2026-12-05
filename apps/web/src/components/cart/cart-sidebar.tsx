@@ -23,7 +23,7 @@ import { toast } from "sonner";
 import { Button } from "../ui/button";
 
 // Type for authenticated cart items from API
-interface AuthenticatedCartItem {
+type AuthenticatedCartItem = {
   id: string;
   quantity: number;
   product: {
@@ -36,7 +36,7 @@ interface AuthenticatedCartItem {
   isAvailable: boolean;
   availableStock: number;
   vendorName: string;
-}
+};
 
 // Type guard to check if item is authenticated cart item
 function isAuthenticatedCartItem(
@@ -48,10 +48,10 @@ function isAuthenticatedCartItem(
 // Union type for all cart items
 type CartItem = AuthenticatedCartItem | GuestCartItem;
 
-interface CartSidebarProps {
+type CartSidebarProps = {
   isOpen: boolean;
   onClose: () => void;
-}
+};
 
 export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
   const queryClient = useQueryClient();

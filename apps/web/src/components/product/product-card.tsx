@@ -14,7 +14,7 @@ import {
   updateGuestCartQuantity,
 } from "@/utils/guest-cart";
 
-interface ProductCardProps {
+type ProductCardProps = {
   id: string;
   name: string;
   slug?: string;
@@ -29,7 +29,7 @@ interface ProductCardProps {
   vendorName?: string;
   stockQuantity?: number;
   minimumOrderQuantity?: number;
-}
+};
 
 export function ProductCard({
   id,
@@ -71,8 +71,7 @@ export function ProductCard({
   // Get quantity of this product in cart
   const cartItem = (
     cartData?.cart?.items as
-      | { id: string; quantity: number; product: { id: string } }[]
-      | undefined
+      { id: string; quantity: number; product: { id: string } }[] | undefined
   )?.find((item) => item.product.id === id);
   const cartQuantity = cartItem?.quantity || 0;
 

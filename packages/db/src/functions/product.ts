@@ -154,7 +154,7 @@ function generateSlug(name: string, vendorId: string): string {
 /**
  * Create a new product for a vendor
  */
-export interface CreateProductInput {
+export type CreateProductInput = {
   vendorId: string;
   name: string;
   categoryId: string;
@@ -184,7 +184,7 @@ export interface CreateProductInput {
   length?: number;
   width?: number;
   height?: number;
-}
+};
 
 export async function createProduct(input: CreateProductInput) {
   const productId = crypto.randomUUID();
@@ -223,12 +223,12 @@ export async function createProduct(input: CreateProductInput) {
 /**
  * Add images to a product
  */
-export interface AddProductImageInput {
+export type AddProductImageInput = {
   productId: string;
   url: string;
   altText?: string;
   displayOrder?: number;
-}
+};
 
 export async function addProductImage(input: AddProductImageInput) {
   const imageId = crypto.randomUUID();
@@ -271,12 +271,12 @@ export async function addProductImages(
 /**
  * Get all products for a vendor with pagination
  */
-export interface VendorProductsOptions {
+export type VendorProductsOptions = {
   vendorId: string;
   page?: number;
   limit?: number;
   status?: "draft" | "active" | "inactive" | "out_of_stock";
-}
+};
 
 export async function getVendorProducts(options: VendorProductsOptions) {
   const { vendorId, page = 1, limit = 20, status } = options;
@@ -385,7 +385,7 @@ export async function getVendorProductById(
 /**
  * Update a product
  */
-export interface UpdateProductInput {
+export type UpdateProductInput = {
   name?: string;
   categoryId?: string;
   subcategoryId?: string | null;
@@ -414,7 +414,7 @@ export interface UpdateProductInput {
   length?: number | null;
   width?: number | null;
   height?: number | null;
-}
+};
 
 export async function updateProduct(
   productId: string,

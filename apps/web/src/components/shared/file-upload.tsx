@@ -4,7 +4,7 @@ import { Label } from "../ui/label";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/utils/error";
 
-interface FileUploadProps {
+type FileUploadProps = {
   label: string;
   accept?: string;
   onUpload: (
@@ -17,7 +17,7 @@ interface FileUploadProps {
   ) => void;
   currentUrl?: string;
   disabled?: boolean;
-}
+};
 
 export function FileUpload({
   label,

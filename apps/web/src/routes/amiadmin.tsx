@@ -106,8 +106,7 @@ function RouteComponent() {
       },
     };
 
-    const config =
-      statusConfig[existingRequest.status as keyof typeof statusConfig];
+    const config = statusConfig[existingRequest.status];
     const Icon = config.icon;
 
     return (

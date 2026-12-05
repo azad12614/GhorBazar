@@ -117,10 +117,10 @@ app.use("/*", async (c, next) => {
 
 const API_DOCS_RATE_LIMIT_WINDOW_MS = 60_000; // 1 minute
 const API_DOCS_RATE_LIMIT_MAX_REQUESTS = 60; // max requests per window per client
-interface RateLimitState {
+type RateLimitState = {
   count: number;
   resetTime: number;
-}
+};
 const apiDocsRateLimitStore = new Map<string, RateLimitState>();
 
 const getClientIdentifier = (c: HonoContext): string => {

@@ -16,11 +16,11 @@ import { getSessionForContext } from "@/functions/get-user";
 
 import Header from "../components/layout/header";
 import appCss from "../index.css?url";
-export interface RouterAppContext {
+export type RouterAppContext = {
   orpc: typeof orpc;
   queryClient: QueryClient;
   session?: unknown;
-}
+};
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   beforeLoad: async () => {

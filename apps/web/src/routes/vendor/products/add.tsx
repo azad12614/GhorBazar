@@ -46,21 +46,21 @@ const statusOptions = [
   { value: "active", label: "Active (visible to buyers)" },
 ] as const;
 
-interface UploadedImage {
+type UploadedImage = {
   url: string;
   altText?: string;
   displayOrder: number;
   isUploading?: boolean;
   tempId?: string;
-}
+};
 
 // Type for categories returned from API
-interface Category {
+type Category = {
   id: string;
   name: string;
   slug: string;
   subcategories: { id: string; name: string; slug: string }[];
-}
+};
 
 function AddProduct() {
   const navigate = useNavigate();
@@ -207,7 +207,7 @@ function AddProduct() {
           lowStockThreshold: parseInt(value.lowStockThreshold, 10),
           unitType: value.unitType,
           minimumOrderQuantity: parseInt(value.minimumOrderQuantity, 10),
-          status: value.status as "draft" | "active",
+          status: value.status,
           thumbnailUrl: uploadedImages[0]?.url,
           images: uploadedImages.map((img, index) => ({
             url: img.url,
@@ -792,11 +792,7 @@ function AddProduct() {
                           name="status"
                           value={option.value}
                           checked={field.state.value === option.value}
-                          onChange={() =>
-                            field.handleChange(
-                              option.value as "draft" | "active",
-                            )
-                          }
+                          onChange={() => field.handleChange(option.value)}
                           className="h-4 w-4 text-primary"
                         />
                         <span className="text-sm">{option.label}</span>

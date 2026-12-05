@@ -8,10 +8,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-interface SortOptionsProps {
+type SortOptionsProps = {
   sortBy: "price" | "createdAt" | "popularity";
   sortOrder: "asc" | "desc";
-}
+};
 
 const sortOptions = [
   { label: "Relevance", sortBy: "popularity", sortOrder: "desc" },

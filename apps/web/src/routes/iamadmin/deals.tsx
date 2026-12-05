@@ -36,7 +36,7 @@ export const Route = createFileRoute("/iamadmin/deals")({
   component: DealsPage,
 });
 
-interface Deal {
+type Deal = {
   id: string;
   productId: string;
   productName: string;
@@ -50,16 +50,16 @@ interface Deal {
   displayOrder: number;
   isActive: boolean;
   createdAt: Date;
-}
+};
 
-interface ProductResult {
+type ProductResult = {
   id: string;
   name: string;
   thumbnailUrl: string | null;
   price: string;
   salePrice: string | null;
   stockQuantity: number;
-}
+};
 
 // ─── Add Deal Dialog ────────────────────────────────────────────────
 

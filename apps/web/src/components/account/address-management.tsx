@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { AddressFormModal } from "./address-form-modal";
 import { getErrorMessage } from "@/utils/error";
 
-interface Address {
+type Address = {
   id: string;
   label: string;
   fullName: string;
@@ -16,7 +16,7 @@ interface Address {
   district: string;
   postalCode?: string | null;
   isDefault: boolean;
-}
+};
 
 export function AddressManagement() {
   const queryClient = useQueryClient();

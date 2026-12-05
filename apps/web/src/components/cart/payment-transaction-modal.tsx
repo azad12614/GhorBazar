@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { InfoIcon } from "lucide-react";
 
-interface PaymentTransactionModalProps {
+type PaymentTransactionModalProps = {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (transactionId: string) => void;
@@ -21,7 +21,7 @@ interface PaymentTransactionModalProps {
   orderTotal: number;
   isLoading?: boolean;
   merchantNumber?: string | null;
-}
+};
 
 export function PaymentTransactionModal({
   isOpen,

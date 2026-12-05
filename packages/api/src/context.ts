@@ -3,9 +3,9 @@ import type { Context as HonoContext } from "hono";
 import { auth } from "@GhorBazar/auth";
 import { getUserWithVendorProfile } from "@GhorBazar/db";
 
-export interface CreateContextOptions {
+export type CreateContextOptions = {
   context: HonoContext;
-}
+};
 
 export async function createContext({ context }: CreateContextOptions) {
   const session = await auth.api.getSession({
