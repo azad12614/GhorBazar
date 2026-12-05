@@ -227,31 +227,34 @@ GhorBazar is an e-commerce platform connecting buyers with verified vendors for 
 ### 3.2 User Personas
 
 **Persona 1: Rafiq Ahmed (Homeowner)**
-| Attribute | Details |
-|-----------|---------|
-| **Age** | 42 |
-| **Occupation** | Bank Manager |
-| **Goal** | Building his first home |
-| **Challenge** | No construction experience, worried about pricing |
-| **Quote** | _"I want to compare prices and know I'm paying fairly."_ |
+
+| Attribute      | Details                                                  |
+| -------------- | -------------------------------------------------------- |
+| **Age**        | 42                                                       |
+| **Occupation** | Bank Manager                                             |
+| **Goal**       | Building his first home                                  |
+| **Challenge**  | No construction experience, worried about pricing        |
+| **Quote**      | _"I want to compare prices and know I'm paying fairly."_ |
 
 **Persona 2: Kamal Hossain (Contractor)**
-| Attribute | Details |
-|-----------|---------|
-| **Age** | 38 |
-| **Occupation** | Small contractor (5 workers) |
-| **Goal** | Better material prices to improve margins |
-| **Challenge** | Cannot negotiate factory prices due to small volume |
-| **Quote** | _"If I could get bulk prices, I could take on more projects."_ |
+
+| Attribute      | Details                                                        |
+| -------------- | -------------------------------------------------------------- |
+| **Age**        | 38                                                             |
+| **Occupation** | Small contractor (5 workers)                                   |
+| **Goal**       | Better material prices to improve margins                      |
+| **Challenge**  | Cannot negotiate factory prices due to small volume            |
+| **Quote**      | _"If I could get bulk prices, I could take on more projects."_ |
 
 **Persona 3: Nasreen Begum (Vendor)**
-| Attribute | Details |
-|-----------|---------|
-| **Age** | 45 |
-| **Occupation** | Hardware shop owner |
-| **Goal** | Sell products to more customers |
-| **Challenge** | Limited digital presence |
-| **Quote** | _"I have good products but only locals know about my shop."_ |
+
+| Attribute      | Details                                                      |
+| -------------- | ------------------------------------------------------------ |
+| **Age**        | 45                                                           |
+| **Occupation** | Hardware shop owner                                          |
+| **Goal**       | Sell products to more customers                              |
+| **Challenge**  | Limited digital presence                                     |
+| **Quote**      | _"I have good products but only locals know about my shop."_ |
 
 ---
 

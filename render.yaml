@@ -1,0 +1,67 @@
+# Two free services. The browser only talks to the web service, which proxies the API.
+# "sync: false" values are typed into the Render dashboard, never stored here.
+services:
+  - type: web
+    name: ghorbazar-api
+    runtime: node
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    buildCommand: bun install --frozen-lockfile
+    startCommand: bun run apps/server/src/index.ts
+    healthCheckPath: /
+    envVars:
+      - key: BUN_VERSION
+        value: "1.3.10"
+      - key: NODE_ENV
+        value: production
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      # Both are the public address of ghorbazar-web.
+      - key: BETTER_AUTH_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: EMAIL_API_KEY
+        sync: false
+      # Optional social login. Leave empty to turn it off.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+
+  - type: web
+    name: ghorbazar-web
+    runtime: node
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    buildCommand: bun install --frozen-lockfile && bun run --filter web build
+    startCommand: bun run apps/web/serve.ts
+    healthCheckPath: /robots.txt
+    envVars:
+      - key: BUN_VERSION
+        value: "1.3.10"
+      - key: NODE_ENV
+        value: production
+      # The public address of ghorbazar-api.
+      - key: API_ORIGIN
+        sync: false
+      # Both are the public address of this service. They are built into the pages,
+      # so rebuild after changing them.
+      - key: VITE_SERVER_URL
+        sync: false
+      - key: VITE_WEB_URL
+        sync: false
