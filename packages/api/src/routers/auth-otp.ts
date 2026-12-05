@@ -15,7 +15,7 @@ import {
   sendVerificationOTP,
   sendPasswordResetOTP,
 } from "@GhorBazar/auth/email-service";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "better-auth/crypto";
 
 const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
 // Keys carry the action, so each action has its own count per email.
@@ -227,8 +227,8 @@ export const authOtpRouter = {
         });
       }
 
-      // Hash the new password using bcrypt (compatible with better-auth)
-      const hashedPassword = await bcrypt.hash(input.newPassword, 10);
+      // Must be the same hash that sign-in verifies
+      const hashedPassword = await hashPassword(input.newPassword);
 
       // Update password in the account table (Better Auth stores credentials there)
       // The credential provider uses providerId = "credential" and accountId = email

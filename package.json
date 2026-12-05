@@ -41,7 +41,6 @@
   },
   "dependencies": {
     "@GhorBazar/env": "workspace:*",
-    "bcryptjs": "^3.0.3",
     "dotenv": "catalog:",
     "nodemailer": "^9.1.1",
     "zod": "catalog:"
@@ -49,7 +48,6 @@
   "devDependencies": {
     "@GhorBazar/config": "workspace:*",
     "@eslint/js": "^9.39.2",
-    "@types/bcryptjs": "^3.0.0",
     "@types/bun": "catalog:",
     "@types/nodemailer": "^7.0.9",
     "eslint": "^9",
