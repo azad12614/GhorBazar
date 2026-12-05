@@ -2,13 +2,13 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-interface OTPInputProps {
+type OTPInputProps = {
   value: string;
   onChange: (value: string) => void;
   length?: number;
   disabled?: boolean;
   className?: string;
-}
+};
 
 export function OTPInput({
   value,

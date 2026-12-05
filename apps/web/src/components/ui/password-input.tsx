@@ -5,12 +5,9 @@ import { cn } from "@/lib/utils";
 
 import { Input } from "./input";
 
-interface PasswordInputProps extends Omit<
-  React.ComponentProps<"input">,
-  "type"
-> {
+type PasswordInputProps = {
   showToggle?: boolean;
-}
+} & Omit<React.ComponentProps<"input">, "type">;
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
   ({ className, showToggle = true, ...props }, ref) => {

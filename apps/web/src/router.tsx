@@ -22,6 +22,8 @@ export const getRouter = () => {
 };
 
 declare module "@tanstack/react-router" {
+  // Must be an interface: it merges into the library's own declaration.
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
   interface Register {
     router: ReturnType<typeof getRouter>;
   }

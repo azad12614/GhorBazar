@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 // Type definitions
-interface OrderListItem {
+type OrderListItem = {
   id: string;
   orderNumber: string;
   status: string;
@@ -20,7 +20,7 @@ interface OrderListItem {
     productName: string;
     quantity: number;
   }[];
-}
+};
 
 export const Route = createFileRoute("/orders/")({
   component: OrdersPage,

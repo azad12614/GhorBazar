@@ -7,7 +7,7 @@ import { ProductFilters } from "./product-filters";
 import { SortOptions } from "./sort-options";
 import { Button } from "@/components/ui/button";
 
-interface AllProductsProps {
+type AllProductsProps = {
   data?: {
     products: {
       id: string;
@@ -45,7 +45,7 @@ interface AllProductsProps {
     onSale?: boolean;
     search?: string;
   };
-}
+};
 
 export function AllProducts({ data, isLoading, search }: AllProductsProps) {
   const [showFilters, setShowFilters] = useState(true);

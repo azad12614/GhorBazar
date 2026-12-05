@@ -22,7 +22,7 @@ import { Separator } from "@/components/ui/separator";
 import { WriteReviewModal } from "@/components/reviews/write-review-modal";
 
 // Type definitions for Order and related entities
-interface OrderItem {
+type OrderItem = {
   id: string;
   productId: string;
   productName: string;
@@ -36,25 +36,25 @@ interface OrderItem {
     slug: string;
     thumbnailUrl: string | null;
   };
-}
+};
 
-interface Payment {
+type Payment = {
   id: string;
   paymentMethod: string;
   status: string;
   amount: string;
-}
+};
 
-interface TrackingUpdate {
+type TrackingUpdate = {
   id: string;
   status: string;
   location: string | null;
   notes: string | null;
   timestamp: Date;
   createdAt: Date | string;
-}
+};
 
-interface Order {
+type Order = {
   id: string;
   orderNumber: string;
   status: string;
@@ -77,7 +77,7 @@ interface Order {
   items: OrderItem[];
   payment: Payment | null;
   tracking: TrackingUpdate[];
-}
+};
 
 export const Route = createFileRoute("/orders/$orderId")({
   component: OrderDetailPage,

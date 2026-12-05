@@ -32,7 +32,7 @@ export const Route = createFileRoute("/vendor/products/")({
 
 type ProductStatus = "draft" | "active" | "inactive" | "out_of_stock";
 
-interface Product {
+type Product = {
   id: string;
   name: string;
   slug: string;
@@ -45,7 +45,7 @@ interface Product {
   categoryName: string;
   createdAt: Date;
   updatedAt: Date;
-}
+};
 
 function VendorProductsList() {
   const navigate = useNavigate();

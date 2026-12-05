@@ -47,7 +47,7 @@ const statusOptions = [
   { value: "inactive", label: "Inactive (hidden from buyers)" },
 ] as const;
 
-interface UploadedImage {
+type UploadedImage = {
   id?: string;
   url: string;
   altText?: string;
@@ -55,22 +55,22 @@ interface UploadedImage {
   isUploading?: boolean;
   tempId?: string;
   isNew?: boolean;
-}
+};
 
 // Type for categories returned from API
-interface Category {
+type Category = {
   id: string;
   name: string;
   slug: string;
   subcategories: { id: string; name: string; slug: string }[];
-}
+};
 
-interface ProductImage {
+type ProductImage = {
   id: string;
   url: string;
   altText: string | null;
   displayOrder: number;
-}
+};
 
 type EditableProductStatus = "draft" | "active" | "inactive";
 
@@ -303,7 +303,7 @@ function EditProduct() {
           lowStockThreshold: parseInt(value.lowStockThreshold, 10),
           unitType: value.unitType,
           minimumOrderQuantity: parseInt(value.minimumOrderQuantity, 10),
-          status: value.status as EditableProductStatus,
+          status: value.status,
           thumbnailUrl: uploadedImages[0]?.url,
         };
 

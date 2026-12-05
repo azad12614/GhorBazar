@@ -3,13 +3,13 @@ import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 
-interface QuantitySelectorProps {
+type QuantitySelectorProps = {
   value: number;
   onChange: (value: number) => void;
   min?: number;
   max?: number;
   disabled?: boolean;
-}
+};
 
 export function QuantitySelector({
   value,

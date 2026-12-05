@@ -9,11 +9,11 @@ import { Badge } from "@/components/ui/badge";
 import { ChevronLeft, ChevronRight, CheckCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
-interface ProductReviewsProps {
+type ProductReviewsProps = {
   productId: string;
-}
+};
 
-interface Review {
+type Review = {
   id: string;
   rating: number;
   reviewText: string | null;
@@ -29,7 +29,7 @@ interface Review {
         id: string;
         name: string;
       }[];
-}
+};
 
 export function ProductReviews({ productId }: ProductReviewsProps) {
   const [currentPage, setCurrentPage] = useState(1);

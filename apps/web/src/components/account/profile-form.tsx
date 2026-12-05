@@ -34,11 +34,11 @@ const profileSchema = z.object({
     .or(z.literal("")),
 });
 
-interface ProfileFormData {
+type ProfileFormData = {
   name: string;
   phoneNumber: string;
   profilePicture: string;
-}
+};
 
 // Helper to safely extract buyer profile data (handles both object and array types)
 function getBuyerProfileData(buyerProfile: unknown): {

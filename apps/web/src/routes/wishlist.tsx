@@ -37,7 +37,7 @@ export const Route = createFileRoute("/wishlist")({
   },
 });
 
-interface WishlistItem {
+type WishlistItem = {
   id: string;
   productId: string;
   createdAt: Date;
@@ -56,7 +56,7 @@ interface WishlistItem {
     reviewCount?: string | number | null;
     vendorName?: string;
   };
-}
+};
 
 function WishlistPage() {
   // Fetch wishlist

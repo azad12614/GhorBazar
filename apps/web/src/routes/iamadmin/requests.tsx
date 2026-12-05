@@ -35,7 +35,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 
-interface AdminRequest {
+type AdminRequest = {
   id: string;
   userId: string;
   reason: string;
@@ -57,7 +57,7 @@ interface AdminRequest {
     name: string | null;
     email: string;
   } | null;
-}
+};
 
 export const Route = createFileRoute("/iamadmin/requests")({
   component: RouteComponent,

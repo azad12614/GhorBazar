@@ -55,10 +55,7 @@ function UsersPage() {
     queryFn: () =>
       client.admin.getAllUsers({
         role: (roleFilter || undefined) as
-          | "buyer"
-          | "vendor"
-          | "admin"
-          | undefined,
+          "buyer" | "vendor" | "admin" | undefined,
         search: search || undefined,
         page,
         limit: 20,

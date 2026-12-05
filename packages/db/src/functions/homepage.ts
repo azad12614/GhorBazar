@@ -21,12 +21,12 @@ import {
 export type BannerPosition = "hero" | "side_top" | "side_bottom";
 export type SectionType = "featured" | "popular" | "deal";
 
-export interface PaginationOptions {
+export type PaginationOptions = {
   page: number;
   limit: number;
-}
+};
 
-export interface FilterOptions {
+export type FilterOptions = {
   categoryId?: string;
   subcategoryId?: string;
   brand?: string;
@@ -38,7 +38,7 @@ export interface FilterOptions {
   sortBy?: "price" | "createdAt" | "popularity" | "rating";
   sortOrder?: "asc" | "desc";
   search?: string;
-}
+};
 
 /**
  * Get active banners by position

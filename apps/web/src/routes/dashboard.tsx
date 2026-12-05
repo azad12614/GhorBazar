@@ -107,13 +107,13 @@ function getBuyerProfileData(buyerProfile: unknown): {
 }
 
 // Type for order items in dashboard
-interface DashboardOrder {
+type DashboardOrder = {
   id: string;
   orderNumber: string;
   status: string;
   total: string;
   createdAt: Date | string;
-}
+};
 
 function RouteComponent() {
   const { session } = Route.useRouteContext();

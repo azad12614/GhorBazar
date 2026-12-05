@@ -1,14 +1,14 @@
 import { ChevronRight, Home } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
-interface BreadcrumbItem {
+type BreadcrumbItem = {
   label: string;
   href?: string;
-}
+};
 
-interface BreadcrumbProps {
+type BreadcrumbProps = {
   items: BreadcrumbItem[];
-}
+};
 
 export function Breadcrumb({ items }: BreadcrumbProps) {
   return (

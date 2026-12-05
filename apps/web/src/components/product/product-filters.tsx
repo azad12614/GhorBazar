@@ -5,7 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 
-interface FilterState {
+type FilterState = {
   categoryId?: string;
   subcategoryId?: string;
   brand?: string;
@@ -15,30 +15,30 @@ interface FilterState {
   freeShipping?: boolean;
   inStock?: boolean;
   onSale?: boolean;
-}
+};
 
-interface Subcategory {
+type Subcategory = {
   id: string;
   name: string;
   slug: string;
-}
+};
 
-interface Category {
+type Category = {
   id: string;
   name: string;
   slug: string;
   subcategories?: Subcategory[];
   [key: string]: unknown;
-}
+};
 
-interface ProductFiltersProps {
+type ProductFiltersProps = {
   filters: FilterState;
   onFilterChange: (filters: FilterState) => void;
   onClearAll?: () => void;
   onClose?: () => void;
   isOpen?: boolean;
   categories?: Category[];
-}
+};
 
 const priceRanges = [
   { label: "Under ৳500", min: 0, max: 500 },

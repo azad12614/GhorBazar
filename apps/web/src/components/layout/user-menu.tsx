@@ -13,7 +13,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { LayoutDashboard, LogOut, Settings, Shield, Store } from "lucide-react";
 import { toast } from "sonner";
 
-interface UserMenuProps {
+type UserMenuProps = {
   session: {
     user: {
       name: string;
@@ -22,7 +22,7 @@ interface UserMenuProps {
       image?: string | null;
     };
   };
-}
+};
 
 export default function UserMenu({ session }: UserMenuProps) {
   const navigate = useNavigate();

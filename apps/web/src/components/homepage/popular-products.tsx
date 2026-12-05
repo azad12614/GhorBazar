@@ -27,7 +27,7 @@ const TABS: {
   },
 ];
 
-interface PopularProduct {
+type PopularProduct = {
   id: string;
   name: string;
   slug: string;
@@ -38,7 +38,7 @@ interface PopularProduct {
   rating: string | null;
   reviewCount: number | null;
   vendorName: string | null;
-}
+};
 
 export function PopularProducts() {
   const [activeTab, setActiveTab] = useState<Tab>("trending");

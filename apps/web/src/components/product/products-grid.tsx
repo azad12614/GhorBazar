@@ -1,7 +1,7 @@
 import { ProductCard } from "./product-card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-interface Product {
+type Product = {
   id: string;
   name: string;
   slug: string;
@@ -10,14 +10,14 @@ interface Product {
   salePrice?: string | null;
   stockQuantity?: number;
   discountPercentage?: number | null;
-}
+};
 
-interface ProductsGridProps {
+type ProductsGridProps = {
   products: Product[];
   isLoading?: boolean;
   viewMode?: "grid" | "list";
   columns?: { mobile: number; tablet: number; desktop: number };
-}
+};
 
 export function ProductsGrid({
   products,

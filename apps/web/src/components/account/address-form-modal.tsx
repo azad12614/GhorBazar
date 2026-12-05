@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-interface Address {
+type Address = {
   id: string;
   label: string;
   fullName: string;
@@ -17,19 +17,19 @@ interface Address {
   district: string;
   postalCode?: string | null;
   isDefault: boolean;
-}
+};
 
-interface BuyerProfileData {
+type BuyerProfileData = {
   phoneNumber?: string | null;
   dateOfBirth?: Date | null;
   profilePicture?: string | null;
-}
+};
 
-interface AddressFormModalProps {
+type AddressFormModalProps = {
   address: Address | null;
   onClose: () => void;
   isCheckout?: boolean;
-}
+};
 
 export function AddressFormModal({
   address,

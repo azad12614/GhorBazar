@@ -1,6 +1,6 @@
 // Guest cart utilities using localStorage
 
-export interface GuestCartItem {
+export type GuestCartItem = {
   id: string; // product ID
   productId: string;
   name: string;
@@ -8,7 +8,7 @@ export interface GuestCartItem {
   thumbnailUrl: string | null;
   quantity: number;
   vendorName?: string;
-}
+};
 
 const CART_STORAGE_KEY = "guestCart";
 

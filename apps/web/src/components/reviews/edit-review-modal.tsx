@@ -17,7 +17,7 @@ import { toast } from "sonner";
 
 const RATING_LABELS = ["", "Terrible", "Poor", "Average", "Good", "Excellent"];
 
-interface EditReviewModalProps {
+type EditReviewModalProps = {
   review: {
     id: string;
     productId: string;
@@ -28,7 +28,7 @@ interface EditReviewModalProps {
   } | null;
   open: boolean;
   onClose: () => void;
-}
+};
 
 export function EditReviewModal({
   review,

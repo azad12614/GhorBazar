@@ -30,7 +30,7 @@ export const Route = createFileRoute("/reviews")({
   },
 });
 
-interface UserReview {
+type UserReview = {
   id: string;
   productId: string;
   rating: number;
@@ -45,9 +45,9 @@ interface UserReview {
     thumbnailUrl: string | null;
     price: string;
   };
-}
+};
 
-interface ReviewableProduct {
+type ReviewableProduct = {
   productId: string;
   productName: string;
   productSlug: string;
@@ -55,7 +55,7 @@ interface ReviewableProduct {
   orderItemId: string;
   orderId: string;
   deliveredAt: Date;
-}
+};
 
 function RouteComponent() {
   const [writeModalOpen, setWriteModalOpen] = useState(false);
