@@ -56,6 +56,6 @@ async function sendWithBrevo(apiKey: string, message: EmailMessage) {
 /** SMTP_HOST (local Mailpit) wins over Brevo, so local runs never send real mail. */
 export async function sendEmail(message: EmailMessage): Promise<void> {
   if (env.SMTP_HOST) return sendWithSmtp(env.SMTP_HOST, message);
-  if (env.BREVO_API_KEY) return sendWithBrevo(env.BREVO_API_KEY, message);
-  throw new Error("No email service is set. Set SMTP_HOST or BREVO_API_KEY.");
+  if (env.EMAIL_API_KEY) return sendWithBrevo(env.EMAIL_API_KEY, message);
+  throw new Error("No email service is set. Set SMTP_HOST or EMAIL_API_KEY.");
 }
