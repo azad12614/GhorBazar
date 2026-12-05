@@ -51,10 +51,10 @@ export const env = createEnv({
     NODE_ENV: z
       .enum(["development", "production", "test"])
       .default("development"),
-    // Email: SMTP_HOST for local Mailpit, BREVO_API_KEY for deployments.
+    // Email: SMTP_HOST for a local test server, EMAIL_API_KEY for deployments.
     SMTP_HOST: z.string().min(1).optional(),
     SMTP_PORT: z.coerce.number().int().positive().default(54325),
-    BREVO_API_KEY: z.string().min(1).optional(),
+    EMAIL_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM: z.string().email(),
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
@@ -71,6 +71,6 @@ export const env = createEnv({
   emptyStringAsUndefined: true,
 });
 
-if (!env.SMTP_HOST && !env.BREVO_API_KEY) {
-  throw new Error("No email service is set. Set SMTP_HOST or BREVO_API_KEY.");
+if (!env.SMTP_HOST && !env.EMAIL_API_KEY) {
+  throw new Error("No email service is set. Set SMTP_HOST or EMAIL_API_KEY.");
 }
