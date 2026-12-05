@@ -10,10 +10,13 @@ import { z } from "zod";
 import { db } from "../index";
 import { account, user, vendorProfile } from "../schema/auth";
 
-const passwords = z
+const settings = z
   .object({
+    DEMO_BUYER_EMAIL: z.email().default("buyer@ghorbazar.com"),
     DEMO_BUYER_PASSWORD: z.string().min(12).optional(),
+    DEMO_VENDOR_EMAIL: z.email().default("confidence@ghorbazar.com"),
     DEMO_VENDOR_PASSWORD: z.string().min(12).optional(),
+    DEMO_ADMIN_EMAIL: z.email().default("admin@ghorbazar.com"),
     DEMO_ADMIN_PASSWORD: z.string().min(12).optional(),
   })
   .parse(
@@ -22,25 +25,25 @@ const passwords = z
     ),
   );
 
-// The buyer and vendor emails match the seed data, so they log in to filled accounts.
+// The default buyer and vendor emails match the seed data, so they log in to filled accounts.
 const demoAccounts = [
   {
     role: "buyer",
     name: "Demo Buyer",
-    email: "buyer@ghorbazar.com",
-    password: passwords.DEMO_BUYER_PASSWORD,
+    email: settings.DEMO_BUYER_EMAIL,
+    password: settings.DEMO_BUYER_PASSWORD,
   },
   {
     role: "vendor",
     name: "Confidence Cement Ltd",
-    email: "confidence@ghorbazar.com",
-    password: passwords.DEMO_VENDOR_PASSWORD,
+    email: settings.DEMO_VENDOR_EMAIL,
+    password: settings.DEMO_VENDOR_PASSWORD,
   },
   {
     role: "admin",
     name: "Demo Admin",
-    email: "admin@ghorbazar.com",
-    password: passwords.DEMO_ADMIN_PASSWORD,
+    email: settings.DEMO_ADMIN_EMAIL,
+    password: settings.DEMO_ADMIN_PASSWORD,
   },
 ] as const;
 
