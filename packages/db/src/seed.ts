@@ -14,6 +14,7 @@ import { seedOrders } from "./seeds/orders.seed";
 import { seedCartAndWishlist } from "./seeds/cart-wishlist.seed";
 import { seedNotifications } from "./seeds/notifications.seed";
 import { seedReviews } from "./seeds/reviews.seed";
+import { seedDemoAccounts } from "./seeds/demo-accounts.seed";
 
 export async function seed() {
   console.log("🌱 Starting database seeding...\n");
@@ -62,6 +63,9 @@ export async function seed() {
       orderId,
       orderNumber,
     });
+
+    // 10. Logins for the demo buyer, vendor and admin
+    await seedDemoAccounts();
 
     console.log("\n✨ Database seeding completed successfully!");
     console.log("\n📊 Summary:");
