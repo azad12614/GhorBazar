@@ -16,7 +16,7 @@ export async function createNotification(data: {
   resourceType?: string;
   resourceId?: string;
   actionUrl?: string;
-  metadata?: any;
+  metadata?: unknown;
 }) {
   const newNotification = await db
     .insert(notification)

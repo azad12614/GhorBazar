@@ -168,7 +168,7 @@ export async function updateProductReview({
   }
 
   // Update review
-  const updateData: any = {};
+  const updateData: { rating?: number; reviewText?: string } = {};
   if (rating !== undefined) updateData.rating = rating;
   if (reviewText !== undefined) updateData.reviewText = reviewText;
 

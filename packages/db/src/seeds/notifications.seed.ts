@@ -1,9 +1,11 @@
+import type { VendorSeed } from "./vendors.seed";
 import { db } from "../index";
 import { notification } from "../schema";
+import { seedRecord } from "./seed-record";
 
 export async function seedNotifications(context: {
   buyerId: string;
-  vendorRecords: any[];
+  vendorRecords: VendorSeed[];
   orderId: string;
   orderNumber: string;
 }) {
@@ -25,7 +27,7 @@ export async function seedNotifications(context: {
     },
     {
       id: crypto.randomUUID(),
-      userId: vendorRecords[0]?.id,
+      userId: seedRecord(vendorRecords, 0).id,
       type: "vendor_new_order" as const,
       status: "read" as const,
       title: "New Order Received",

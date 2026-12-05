@@ -1,9 +1,11 @@
+import type { product } from "../schema";
 import { db } from "../index";
 import { cart, cartItem, wishlist } from "../schema";
+import { seedRecord } from "./seed-record";
 
 export async function seedCartAndWishlist(context: {
   buyerId: string;
-  productRecords: any[];
+  productRecords: (typeof product.$inferSelect)[];
 }) {
   console.log("🛒 Creating cart with items...");
 
@@ -19,7 +21,7 @@ export async function seedCartAndWishlist(context: {
     {
       id: crypto.randomUUID(),
       cartId,
-      productId: productRecords[4]?.id,
+      productId: seedRecord(productRecords, 4).id,
       quantity: 20,
       priceAtAdd: "500.00",
       salePriceAtAdd: "480.00",
@@ -27,7 +29,7 @@ export async function seedCartAndWishlist(context: {
     {
       id: crypto.randomUUID(),
       cartId,
-      productId: productRecords[2]?.id,
+      productId: seedRecord(productRecords, 2).id,
       quantity: 2000,
       priceAtAdd: "9.50",
       salePriceAtAdd: null,
@@ -43,17 +45,17 @@ export async function seedCartAndWishlist(context: {
     {
       id: crypto.randomUUID(),
       userId: buyerId,
-      productId: productRecords[0]?.id,
+      productId: seedRecord(productRecords, 0).id,
     },
     {
       id: crypto.randomUUID(),
       userId: buyerId,
-      productId: productRecords[10]?.id,
+      productId: seedRecord(productRecords, 10).id,
     },
     {
       id: crypto.randomUUID(),
       userId: buyerId,
-      productId: productRecords[13]?.id,
+      productId: seedRecord(productRecords, 13).id,
     },
   ];
 

@@ -12,6 +12,7 @@ import {
   getPlatformSettingByKey,
 } from "@GhorBazar/db";
 import { ORPCError } from "@orpc/server";
+import { orderStatusEnum } from "@GhorBazar/db/schema/order";
 
 // Checkout input schema
 const checkoutSchema = z.object({
@@ -180,7 +181,7 @@ export const orderRouter = {
       z.object({
         page: z.number().int().min(1).default(1),
         limit: z.number().int().min(1).max(50).default(10),
-        status: z.string().optional(),
+        status: z.string().pipe(z.enum(orderStatusEnum.enumValues)).optional(),
       }),
     )
     .handler(async ({ input, context }) => {

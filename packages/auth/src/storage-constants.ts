@@ -1,53 +1,18 @@
 /**
  * Storage Bucket Constants and Configuration
- * This module provides strict TypeScript enums and helper functions
+ * This module provides bucket names and helper functions
  * for Supabase Storage bucket management to prevent bucket routing errors.
  */
 
-export enum StorageBucket {
-  USER_PROFILE = "User_Profile",
-  PRODUCT_IMG = "Product_Img",
-  VENDOR_DOC = "Vendor_Doc",
-  SITE_IMG = "Site_Img",
-  BANNER_IMG = "Banner_Img",
-}
+export const StorageBucket = {
+  USER_PROFILE: "User_Profile",
+  PRODUCT_IMG: "Product_Img",
+  VENDOR_DOC: "Vendor_Doc",
+  SITE_IMG: "Site_Img",
+  BANNER_IMG: "Banner_Img",
+} as const;
 
-// Upload type categories for determining the correct bucket
-export enum UploadType {
-  USER_PROFILE_PICTURE = "user_profile_picture",
-  PRODUCT_IMAGE = "product_image",
-  VENDOR_DOCUMENT = "vendor_document",
-  SITE_IMAGE = "site_image",
-  BANNER_IMAGE = "banner_image",
-}
-
-// Map upload types to their corresponding storage buckets
-// This ensures consistent bucket selection across the application
-const UPLOAD_TYPE_TO_BUCKET_MAP: Record<UploadType, StorageBucket> = {
-  [UploadType.USER_PROFILE_PICTURE]: StorageBucket.USER_PROFILE,
-  [UploadType.PRODUCT_IMAGE]: StorageBucket.PRODUCT_IMG,
-  [UploadType.VENDOR_DOCUMENT]: StorageBucket.VENDOR_DOC,
-  [UploadType.SITE_IMAGE]: StorageBucket.SITE_IMG,
-  [UploadType.BANNER_IMAGE]: StorageBucket.BANNER_IMG,
-};
-
-/**
- * Get the appropriate storage bucket for a given upload type
- * @param uploadType - The type of file being uploaded
- * @returns The storage bucket name
- * @throws Error if upload type is not recognized
- */
-export function getBucketForUploadType(uploadType: UploadType): StorageBucket {
-  const bucket = UPLOAD_TYPE_TO_BUCKET_MAP[uploadType];
-
-  if (!bucket) {
-    throw new Error(
-      `Unrecognized upload type: ${uploadType}. Cannot determine storage bucket.`,
-    );
-  }
-
-  return bucket;
-}
+export type StorageBucket = (typeof StorageBucket)[keyof typeof StorageBucket];
 
 /**
  * Get maximum file size in bytes for a storage bucket

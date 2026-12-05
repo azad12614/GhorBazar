@@ -93,7 +93,7 @@ export async function updatePaymentStatus(
   paymentId: string,
   newStatus: (typeof paymentStatusEnum.enumValues)[number],
   transactionId?: string,
-  gatewayResponse?: any,
+  gatewayResponse?: unknown,
   failureReason?: string,
 ) {
   const updated = await db
@@ -101,7 +101,7 @@ export async function updatePaymentStatus(
     .set({
       status: newStatus,
       ...(transactionId && { transactionId }),
-      ...(gatewayResponse && {
+      ...(gatewayResponse !== undefined && {
         gatewayResponse: JSON.stringify(gatewayResponse),
       }),
       ...(failureReason && { failureReason }),

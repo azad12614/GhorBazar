@@ -1,10 +1,13 @@
+import type { product } from "../schema";
+import type { VendorSeed } from "./vendors.seed";
 import { db } from "../index";
 import { order, orderItem, orderTracking, payment } from "../schema";
+import { seedRecord } from "./seed-record";
 
 export async function seedOrders(context: {
   buyerId: string;
-  productRecords: any[];
-  vendorRecords: any[];
+  productRecords: (typeof product.$inferSelect)[];
+  vendorRecords: VendorSeed[];
 }) {
   console.log("📦 Creating sample order...");
 
@@ -38,11 +41,11 @@ export async function seedOrders(context: {
     {
       id: crypto.randomUUID(),
       orderId,
-      productId: productRecords[4]?.id,
-      vendorId: vendorRecords[0]?.id,
-      productName: productRecords[4]?.name,
-      productSlug: productRecords[4]?.slug,
-      thumbnailUrl: productRecords[4]?.thumbnailUrl,
+      productId: seedRecord(productRecords, 4).id,
+      vendorId: seedRecord(vendorRecords, 0).id,
+      productName: seedRecord(productRecords, 4).name,
+      productSlug: seedRecord(productRecords, 4).slug,
+      thumbnailUrl: seedRecord(productRecords, 4).thumbnailUrl,
       quantity: 20,
       unitPrice: "500.00",
       salePrice: "480.00",

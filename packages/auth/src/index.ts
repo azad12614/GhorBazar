@@ -59,7 +59,7 @@ export const auth = betterAuth({
           // This hook is called before any user creation (email/password or OAuth)
           if (user.email) {
             const existingUser = await db.query.user.findFirst({
-              where: (users: any, { eq }: any) => eq(users.email, user.email),
+              where: (users, { eq }) => eq(users.email, user.email),
             });
 
             if (existingUser) {
@@ -79,24 +79,23 @@ export const auth = betterAuth({
           if (account.accountId) {
             // This is an OAuth account
             const user = await db.query.user.findFirst({
-              where: (users: any, { eq }: any) => eq(users.id, account.userId),
+              where: (users, { eq }) => eq(users.id, account.userId),
             });
 
             if (user?.email) {
               // Check if this email is already used with a different auth method
               const existingAccounts = await db.query.account.findMany({
-                where: (accounts: any, { eq }: any) =>
-                  eq(accounts.userId, user.id),
+                where: (accounts, { eq }) => eq(accounts.userId, user.id),
               });
 
               // If user already has an email/password account, don't allow OAuth
               // If user already has OAuth, don't allow another OAuth with same email
               if (existingAccounts.length > 0) {
                 const hasCredential = existingAccounts.some(
-                  (acc: any) => acc.providerId === "credential",
+                  (acc) => acc.providerId === "credential",
                 );
                 const hasOAuth = existingAccounts.some(
-                  (acc: any) => acc.providerId !== "credential",
+                  (acc) => acc.providerId !== "credential",
                 );
 
                 if (

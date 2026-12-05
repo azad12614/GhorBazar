@@ -9,8 +9,6 @@ import {
   getAllProducts,
   getTrendingProducts,
   getAllTimeBestsellers,
-  type BannerPosition,
-  type SectionType,
 } from "@GhorBazar/db/functions/homepage";
 
 // Input schemas
@@ -54,9 +52,7 @@ export const homepageRouter = {
   getBanners: publicProcedure
     .input(getBannersInput)
     .handler(async ({ input }) => {
-      const banners = await getActiveBanners(
-        input.position as BannerPosition | undefined,
-      );
+      const banners = await getActiveBanners(input.position);
       return banners;
     }),
 
@@ -76,10 +72,7 @@ export const homepageRouter = {
   getFeaturedProducts: publicProcedure
     .input(getFeaturedProductsInput)
     .handler(async ({ input }) => {
-      const products = await getFeaturedProducts(
-        input.type as SectionType,
-        input.limit,
-      );
+      const products = await getFeaturedProducts(input.type, input.limit);
       return products;
     }),
 

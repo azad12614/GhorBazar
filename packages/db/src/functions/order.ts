@@ -12,6 +12,7 @@ import { payment } from "../schema/payment";
 import { cart, cartItem } from "../schema/cart";
 import { buyerAddress } from "../schema/auth";
 import { isVendorSuspended } from "./vendor";
+import type { OrderStatus } from "../status";
 
 /**
  * Generate unique order number
@@ -52,7 +53,7 @@ export async function createOrderFromCart(
     },
   });
 
-  const items = userCart?.items as any[];
+  const items = userCart?.items;
   if (!items || items.length === 0) {
     throw new Error("Cart is empty");
   }
@@ -207,12 +208,12 @@ export async function getUserOrders(
   userId: string,
   page = 1,
   limit = 10,
-  status?: string,
+  status?: OrderStatus,
 ) {
   const offset = (page - 1) * limit;
 
   const whereClause = status
-    ? and(eq(order.userId, userId), eq(order.status, status as any))
+    ? and(eq(order.userId, userId), eq(order.status, status))
     : eq(order.userId, userId);
 
   const orders = await db.query.order.findMany({
@@ -258,7 +259,7 @@ export async function getVendorOrders(
   vendorId: string,
   page = 1,
   limit = 10,
-  status?: string,
+  status?: OrderStatus,
 ) {
   const offset = (page - 1) * limit;
 
@@ -266,7 +267,7 @@ export async function getVendorOrders(
   const conditions = [eq(orderItem.vendorId, vendorId)];
 
   if (status) {
-    conditions.push(eq(order.status, status as any));
+    conditions.push(eq(order.status, status));
   }
 
   const items = await db
