@@ -2,14 +2,12 @@ import { env } from "@GhorBazar/env/server";
 import { S3Client } from "bun";
 import {
   StorageBucket,
-  UploadType,
-  getBucketForUploadType,
   getMaxFileSize,
   validateFileType,
 } from "./storage-constants";
 
 // Re-export for backward compatibility
-export { StorageBucket, UploadType, getBucketForUploadType };
+export { StorageBucket };
 
 /**
  * Create S3 client for a specific bucket
@@ -193,35 +191,6 @@ export function downloadFile(bucket: StorageBucket, path: string): Blob {
     console.error("S3 download error:", error);
     throw new Error(
       `Failed to download file: ${error instanceof Error ? error.message : "Unknown error"}`,
-    );
-  }
-}
-
-/**
- * List files in a bucket with optional prefix
- * @param bucket - Storage bucket name
- * @param prefix - Optional prefix to filter files
- * @param maxKeys - Maximum number of files to return (default: 1000)
- * @returns Array of file keys
- */
-export async function listFiles(
-  bucket: StorageBucket,
-  prefix?: string,
-  maxKeys?: number,
-): Promise<string[]> {
-  try {
-    const s3 = getS3Client(bucket);
-    const result = await s3.list({
-      prefix,
-      maxKeys,
-    });
-
-    // The result is an array of S3File objects
-    return (result as any[]).map((item: any) => item.key);
-  } catch (error) {
-    console.error("S3 list error:", error);
-    throw new Error(
-      `Failed to list files: ${error instanceof Error ? error.message : "Unknown error"}`,
     );
   }
 }

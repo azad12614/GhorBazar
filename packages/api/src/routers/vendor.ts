@@ -882,9 +882,8 @@ export const vendorRouter = {
       const orderData = await fetchOrder(input.orderId);
 
       // Only expose items belonging to this vendor
-      const items = orderData.items as any[];
-      const vendorItems = items.filter(
-        (item: { vendorId: string }) => item.vendorId === vendorId,
+      const vendorItems = orderData.items.filter(
+        (item) => item.vendorId === vendorId,
       );
       if (vendorItems.length === 0) {
         throw new ORPCError("NOT_FOUND", { message: "Order not found" });

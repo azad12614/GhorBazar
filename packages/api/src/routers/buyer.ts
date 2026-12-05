@@ -301,7 +301,7 @@ export const buyerRouter = {
               }
             }
           }
-          updateData.profilePicture = null as any; // Set to null to remove from DB
+          updateData.profilePicture = null; // Set to null to remove from DB
         }
         // If it's a new base64 image, upload it
         else if (input.profilePicture.startsWith("data:")) {
@@ -391,10 +391,7 @@ export const buyerRouter = {
       .input(createAddressSchema)
       .handler(async ({ input, context }) => {
         const userId = context.session.user.id;
-        const address = (await buyerFunctions.createBuyerAddress(
-          userId,
-          input,
-        )) as Record<string, unknown>;
+        const address = await buyerFunctions.createBuyerAddress(userId, input);
         return address;
       }),
 

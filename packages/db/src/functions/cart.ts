@@ -197,8 +197,8 @@ export async function updateCartItemQuantity(
     throw new Error("Cart item not found");
   }
 
-  const cartData = item.cart as any;
-  const productData = item.product as any;
+  const cartData = item.cart;
+  const productData = item.product;
 
   if (cartData.userId !== userId) {
     throw new Error("Unauthorized");
@@ -241,7 +241,7 @@ export async function removeFromCart(userId: string, cartItemId: string) {
     throw new Error("Cart item not found");
   }
 
-  const cartData = item.cart as any;
+  const cartData = item.cart;
   if (cartData.userId !== userId) {
     throw new Error("Unauthorized");
   }
@@ -282,8 +282,8 @@ export async function getCartWithTotals(userId: string) {
   let hasUnavailableItems = false;
   let hasPriceChanges = false;
 
-  const items = userCart.items as any[];
-  const itemsWithInfo = items.map((item: any) => {
+  const items = userCart.items;
+  const itemsWithInfo = items.map((item) => {
     const currentPrice = Number.parseFloat(
       item.product.salePrice || item.product.price,
     );
@@ -344,7 +344,7 @@ export async function syncCartPrices(userId: string) {
     return;
   }
 
-  const items = userCart.items as any[];
+  const items = userCart.items;
   for (const item of items) {
     await db
       .update(cartItem)

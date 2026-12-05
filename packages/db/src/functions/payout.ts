@@ -1,11 +1,33 @@
+import { z } from "zod";
 import { eq, and, desc, sql, gte, lte } from "drizzle-orm";
 import { db } from "../index";
 import { user, vendorProfile } from "../schema/auth";
 import { order, orderItem } from "../schema/order";
 import { vendorPayout, adminActivityLog } from "../schema/admin";
 
-// Payout record type
 type PayoutRecord = typeof vendorPayout.$inferSelect;
+
+// Raw SQL has no inferred type, so the rows are parsed.
+const monthlySalesResult = z.object({
+  rows: z.array(
+    z.object({
+      month: z.number(),
+      gross_sales: z.string(),
+      order_count: z.number(),
+    }),
+  ),
+});
+
+const paidTotalsResult = z.object({
+  rows: z.array(
+    z.object({
+      total_paid_sales: z.string(),
+      total_paid_net: z.string(),
+      total_paid_commission: z.string(),
+      paid_count: z.number(),
+    }),
+  ),
+});
 
 // ─── US-6.5: Vendor Payout Management ──────────────────────────────
 
@@ -89,7 +111,7 @@ export async function getVendorPayoutSummary(options: {
     .offset(offset);
 
   // Get existing payouts for this period (there may be multiple per vendor — paid + pending)
-  const existingPayouts: PayoutRecord[] = (await db
+  const existingPayouts = await db
     .select()
     .from(vendorPayout)
     .where(
@@ -97,7 +119,7 @@ export async function getVendorPayoutSummary(options: {
         eq(vendorPayout.periodStart, periodStart),
         eq(vendorPayout.periodEnd, periodEnd),
       ),
-    )) as PayoutRecord[];
+    );
 
   // Group payouts by vendor — separate paid vs pending
   const paidPayoutsByVendor = new Map<string, PayoutRecord[]>();
@@ -355,7 +377,7 @@ export async function getVendorPayoutDetail(
   const netPayout = Math.round((totalSales - commissionAmount) * 100) / 100;
 
   // Check existing payout record
-  const existingPayout = (await db
+  const existingPayout = await db
     .select()
     .from(vendorPayout)
     .where(
@@ -365,7 +387,7 @@ export async function getVendorPayoutDetail(
         eq(vendorPayout.periodEnd, periodEnd),
       ),
     )
-    .limit(1)) as PayoutRecord[];
+    .limit(1);
 
   return {
     vendor: vendorInfo[0],
@@ -399,7 +421,7 @@ export async function createVendorPayout(
   const detail = await getVendorPayoutDetail(vendorId, periodStart, periodEnd);
 
   // Get ALL existing payouts for this vendor + period
-  const existingPayouts = (await db
+  const existingPayouts = await db
     .select()
     .from(vendorPayout)
     .where(
@@ -408,7 +430,7 @@ export async function createVendorPayout(
         eq(vendorPayout.periodStart, periodStart),
         eq(vendorPayout.periodEnd, periodEnd),
       ),
-    )) as PayoutRecord[];
+    );
 
   // Sum up already-paid amounts
   const paidPayouts = existingPayouts.filter((p) => p.status === "paid");
@@ -498,11 +520,11 @@ export async function markPayoutAsPaid(
   paymentReference: string,
   notes?: string,
 ) {
-  const existing = (await db
+  const existing = await db
     .select()
     .from(vendorPayout)
     .where(eq(vendorPayout.id, payoutId))
-    .limit(1)) as PayoutRecord[];
+    .limit(1);
 
   if (!existing[0]) throw new Error("Payout record not found");
   if (existing[0].status === "paid")
@@ -648,7 +670,8 @@ export async function getYearlyPayoutOverview(year: number) {
   const yearEnd = `${year}-12-31`;
 
   // Get monthly sales breakdown from delivered orders
-  const monthlySales = (await db.execute(sql`
+  const monthlySales = monthlySalesResult.parse(
+    await db.execute(sql`
     SELECT
       EXTRACT(MONTH FROM o.delivered_at)::integer AS month,
       COALESCE(SUM(CAST(oi.subtotal AS numeric)), 0)::numeric(12,2) AS gross_sales,
@@ -660,12 +683,12 @@ export async function getYearlyPayoutOverview(year: number) {
       AND o.delivered_at < (${yearEnd}::date + interval '1 day')
     GROUP BY EXTRACT(MONTH FROM o.delivered_at)
     ORDER BY month
-  `)) as {
-    rows: { month: number; gross_sales: string; order_count: number }[];
-  };
+  `),
+  );
 
   // Get total paid out for the year from payout records
-  const paidResult = (await db.execute(sql`
+  const paidResult = paidTotalsResult.parse(
+    await db.execute(sql`
     SELECT
       COALESCE(SUM(CAST(total_sales AS numeric)), 0)::numeric(12,2) AS total_paid_sales,
       COALESCE(SUM(CAST(net_payout AS numeric)), 0)::numeric(12,2) AS total_paid_net,
@@ -675,14 +698,8 @@ export async function getYearlyPayoutOverview(year: number) {
     WHERE status = 'paid'
       AND period_start >= ${yearStart}::date
       AND period_end <= ${yearEnd}::date
-  `)) as {
-    rows: {
-      total_paid_sales: string;
-      total_paid_net: string;
-      total_paid_commission: string;
-      paid_count: number;
-    }[];
-  };
+  `),
+  );
 
   const COMMISSION_RATE = 5.0;
 

@@ -1,10 +1,13 @@
+import type { category, subcategory } from "../schema";
+import type { VendorSeed } from "./vendors.seed";
 import { db } from "../index";
 import { product } from "../schema";
+import { seedRecord } from "./seed-record";
 
 type SeedContext = {
-  categories: any[];
-  subcategories: any[];
-  vendors: any[];
+  categories: (typeof category.$inferSelect)[];
+  subcategories: (typeof subcategory.$inferSelect)[];
+  vendors: VendorSeed[];
 };
 
 export async function seedProducts(context: SeedContext) {
@@ -575,8 +578,8 @@ export async function seedProducts(context: SeedContext) {
       price: p.price,
       salePrice: p.sale,
       stockQuantity: p.stock,
-      categoryId: categoryRecords[p.category].id,
-      subcategoryId: subcategoryRecords[p.sub].id,
+      categoryId: seedRecord(categoryRecords, p.category).id,
+      subcategoryId: seedRecord(subcategoryRecords, p.sub).id,
       vendorId: vendorForCategory!.id,
       brand: p.brand,
       status: "active" as const,

@@ -1,6 +1,8 @@
 import { db } from "../index";
 import { user, account, vendorProfile } from "../schema";
 
+export type VendorSeed = { id: string; categoryIndex: number };
+
 export async function seedVendors() {
   console.log("👥 Creating vendors...");
 
@@ -135,7 +137,7 @@ export async function seedVendors() {
     },
   ];
 
-  const vendorRecords = [];
+  const vendorRecords: VendorSeed[] = [];
   for (const vendor of vendors) {
     const vendorUserId = crypto.randomUUID();
     const vendorAccountId = crypto.randomUUID();

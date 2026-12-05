@@ -1,10 +1,14 @@
+import type { product } from "../schema";
 import { db } from "../index";
 import { banner, featuredProduct } from "../schema";
+import { seedRecord } from "./seed-record";
 
 // A deal needs an end date. One year keeps the demo filled.
 const demoDealEnd = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
 
-export async function seedBanners(productRecords: any[]) {
+export async function seedBanners(
+  productRecords: (typeof product.$inferSelect)[],
+) {
   console.log("🎨 Seeding banners...");
 
   const banners = [
@@ -138,7 +142,7 @@ export async function seedBanners(productRecords: any[]) {
     // Deals (products with sale prices)
     {
       id: crypto.randomUUID(),
-      productId: productRecords[4]?.id,
+      productId: seedRecord(productRecords, 4).id,
       sectionType: "deal" as const,
       displayOrder: 1,
       discountPercentage: "4",
@@ -147,7 +151,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[3]?.id,
+      productId: seedRecord(productRecords, 3).id,
       sectionType: "deal" as const,
       displayOrder: 2,
       discountPercentage: "9",
@@ -156,7 +160,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[6]?.id,
+      productId: seedRecord(productRecords, 6).id,
       sectionType: "deal" as const,
       displayOrder: 3,
       discountPercentage: "9",
@@ -165,7 +169,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[8]?.id,
+      productId: seedRecord(productRecords, 8).id,
       sectionType: "deal" as const,
       displayOrder: 4,
       discountPercentage: "6",
@@ -174,7 +178,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[10]?.id,
+      productId: seedRecord(productRecords, 10).id,
       sectionType: "deal" as const,
       displayOrder: 5,
       discountPercentage: "11",
@@ -183,7 +187,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[12]?.id,
+      productId: seedRecord(productRecords, 12).id,
       sectionType: "deal" as const,
       displayOrder: 6,
       discountPercentage: "6",
@@ -194,7 +198,7 @@ export async function seedBanners(productRecords: any[]) {
     // Featured (top products)
     {
       id: crypto.randomUUID(),
-      productId: productRecords[0]?.id,
+      productId: seedRecord(productRecords, 0).id,
       sectionType: "featured" as const,
       displayOrder: 1,
       discountPercentage: null,
@@ -203,7 +207,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[1]?.id,
+      productId: seedRecord(productRecords, 1).id,
       sectionType: "featured" as const,
       displayOrder: 2,
       discountPercentage: null,
@@ -212,7 +216,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[5]?.id,
+      productId: seedRecord(productRecords, 5).id,
       sectionType: "featured" as const,
       displayOrder: 3,
       discountPercentage: null,
@@ -221,7 +225,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[9]?.id,
+      productId: seedRecord(productRecords, 9).id,
       sectionType: "featured" as const,
       displayOrder: 4,
       discountPercentage: null,
@@ -230,7 +234,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[11]?.id,
+      productId: seedRecord(productRecords, 11).id,
       sectionType: "featured" as const,
       displayOrder: 5,
       discountPercentage: null,
@@ -239,7 +243,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[13]?.id,
+      productId: seedRecord(productRecords, 13).id,
       sectionType: "featured" as const,
       displayOrder: 6,
       discountPercentage: null,
@@ -250,7 +254,7 @@ export async function seedBanners(productRecords: any[]) {
     // Popular (best sellers)
     {
       id: crypto.randomUUID(),
-      productId: productRecords[2]?.id,
+      productId: seedRecord(productRecords, 2).id,
       sectionType: "popular" as const,
       displayOrder: 1,
       discountPercentage: null,
@@ -259,7 +263,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[4]?.id,
+      productId: seedRecord(productRecords, 4).id,
       sectionType: "popular" as const,
       displayOrder: 2,
       discountPercentage: null,
@@ -268,7 +272,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[7]?.id,
+      productId: seedRecord(productRecords, 7).id,
       sectionType: "popular" as const,
       displayOrder: 3,
       discountPercentage: null,
@@ -277,7 +281,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[10]?.id,
+      productId: seedRecord(productRecords, 10).id,
       sectionType: "popular" as const,
       displayOrder: 4,
       discountPercentage: null,
@@ -286,7 +290,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[12]?.id,
+      productId: seedRecord(productRecords, 12).id,
       sectionType: "popular" as const,
       displayOrder: 5,
       discountPercentage: null,
@@ -295,7 +299,7 @@ export async function seedBanners(productRecords: any[]) {
     },
     {
       id: crypto.randomUUID(),
-      productId: productRecords[15]?.id,
+      productId: seedRecord(productRecords, 15).id,
       sectionType: "popular" as const,
       displayOrder: 6,
       discountPercentage: null,

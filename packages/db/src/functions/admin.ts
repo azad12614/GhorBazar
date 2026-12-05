@@ -11,6 +11,7 @@ import {
   vendorDocument,
   platformSetting,
 } from "../schema/admin";
+import type { OrderStatus, ProductStatus } from "../status";
 
 // ─── US-6.1: Platform Overview ──────────────────────────────────────
 
@@ -436,7 +437,7 @@ export async function activateUser(userId: string, adminId: string) {
 // ─── Admin Product Management ────────────────────────────────────────
 
 export async function getAdminProducts(options: {
-  status?: string;
+  status?: ProductStatus;
   search?: string;
   page?: number;
   limit?: number;
@@ -447,12 +448,7 @@ export async function getAdminProducts(options: {
   const conditions = [];
 
   if (status) {
-    conditions.push(
-      eq(
-        product.status,
-        status as "draft" | "active" | "inactive" | "out_of_stock",
-      ),
-    );
+    conditions.push(eq(product.status, status));
   }
 
   if (search) {
@@ -534,7 +530,7 @@ export async function adminUpdateProductStatus(
 // ─── US-6.3: Order Oversight ────────────────────────────────────────
 
 export async function getAdminOrders(options: {
-  status?: string;
+  status?: OrderStatus;
   search?: string;
   page?: number;
   limit?: number;
@@ -545,7 +541,7 @@ export async function getAdminOrders(options: {
   const conditions = [];
 
   if (status) {
-    conditions.push(eq(order.status, status as any));
+    conditions.push(eq(order.status, status));
   }
 
   if (search) {
@@ -612,11 +608,11 @@ export async function getAdminOrderDetail(orderId: string) {
 
 export async function adminUpdateOrderStatus(
   orderId: string,
-  newStatus: string,
+  newStatus: OrderStatus,
   adminId: string,
   notes?: string,
 ) {
-  await updateOrderStatus(orderId, newStatus as any, notes, adminId);
+  await updateOrderStatus(orderId, newStatus, notes, adminId);
 
   // Log activity
   await db.insert(adminActivityLog).values({

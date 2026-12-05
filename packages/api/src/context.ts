@@ -27,7 +27,7 @@ export async function createContext({ context }: CreateContextOptions) {
         user: {
           ...session.user,
           role: userData.role,
-        } as typeof session.user & { role: string },
+        },
       };
 
       // Set vendor profile if user is a vendor

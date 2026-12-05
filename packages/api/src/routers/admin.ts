@@ -53,6 +53,8 @@ import {
   StorageBucket,
 } from "@GhorBazar/auth/storage-service-s3";
 import { protectedProcedure, o } from "../index";
+import { orderStatusEnum } from "@GhorBazar/db/schema/order";
+import { productStatusEnum } from "@GhorBazar/db/schema/products";
 
 // Admin-only procedure middleware
 const requireAdmin = o.middleware(async ({ context, next }) => {
@@ -412,7 +414,10 @@ export const adminRouter = {
   getAdminProducts: adminProcedure
     .input(
       z.object({
-        status: z.string().optional(),
+        status: z
+          .string()
+          .pipe(z.enum(productStatusEnum.enumValues))
+          .optional(),
         search: z.string().optional(),
         page: z.number().min(1).default(1),
         limit: z.number().min(1).max(100).default(20),
@@ -446,7 +451,7 @@ export const adminRouter = {
   getAdminOrders: adminProcedure
     .input(
       z.object({
-        status: z.string().optional(),
+        status: z.string().pipe(z.enum(orderStatusEnum.enumValues)).optional(),
         search: z.string().optional(),
         page: z.number().min(1).default(1),
         limit: z.number().min(1).max(100).default(20),
@@ -470,7 +475,7 @@ export const adminRouter = {
     .input(
       z.object({
         orderId: z.string(),
-        status: z.string(),
+        status: z.string().pipe(z.enum(orderStatusEnum.enumValues)),
         notes: z.string().optional(),
       }),
     )
