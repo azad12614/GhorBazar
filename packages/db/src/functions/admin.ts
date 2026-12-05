@@ -930,8 +930,8 @@ export async function createBanner(data: {
   linkText?: string;
   position: "hero" | "side_top" | "side_bottom";
   displayOrder?: number;
-  startsAt?: Date;
-  endsAt?: Date;
+  startsAt?: Date | null;
+  endsAt?: Date | null;
 }) {
   const [newBanner] = await db
     .insert(banner)
@@ -956,8 +956,8 @@ export async function updateBanner(
     position: "hero" | "side_top" | "side_bottom";
     displayOrder: number;
     isActive: boolean;
-    startsAt: Date;
-    endsAt: Date;
+    startsAt: Date | null;
+    endsAt: Date | null;
   }>,
 ) {
   const [updated] = await db
