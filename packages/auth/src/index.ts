@@ -41,12 +41,12 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24, // Update daily
     cookieCache: {
       enabled: true,
-      maxAge: 60 * 60 * 24 * 30, // 30 days for remember me
+      maxAge: 60 * 5, // an ended session stays usable at most this long
     },
   },
   advanced: {
     defaultCookieAttributes: {
-      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
+      sameSite: "lax",
       secure: env.NODE_ENV === "production",
       httpOnly: true,
     },

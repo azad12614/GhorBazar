@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { protectedProcedure, publicProcedure } from "../index";
+import { limitEmailRequests } from "../rate-limit";
 import * as buyerFunctions from "@GhorBazar/db";
 import {
   auth,
@@ -139,6 +140,7 @@ export const setDefaultAddressSchema = z.object({
 export const buyerRouter = {
   // Buyer registration endpoint (public)
   registerBuyer: publicProcedure
+    .use(limitEmailRequests)
     .input(
       z.object({
         email: z.string().email(),
