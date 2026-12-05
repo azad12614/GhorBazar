@@ -32,6 +32,14 @@ export async function getUserWithVendorProfile(userId: string) {
   });
 }
 
+export async function isVendorSuspended(vendorId: string) {
+  const profile = await db.query.vendorProfile.findFirst({
+    where: eq(vendorProfile.userId, vendorId),
+    columns: { verificationStatus: true },
+  });
+  return profile?.verificationStatus === "suspended";
+}
+
 export async function updateVendorProfile(
   userId: string,
   data: Partial<{

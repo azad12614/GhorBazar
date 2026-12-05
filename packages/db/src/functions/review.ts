@@ -247,7 +247,7 @@ export async function getProductReviews({
     limit,
     offset,
     with: {
-      user: true,
+      user: { columns: { id: true, name: true, image: true } },
     },
   });
 
@@ -304,7 +304,7 @@ export async function getReview(reviewId: string) {
   return await db.query.productReview.findFirst({
     where: eq(productReview.id, reviewId),
     with: {
-      user: true,
+      user: { columns: { id: true, name: true, image: true } },
       product: true,
     },
   });

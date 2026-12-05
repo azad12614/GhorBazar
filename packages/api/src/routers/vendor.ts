@@ -7,13 +7,13 @@ import {
   createVendorDocument,
   getVendorDocumentsWithProfile,
   getVendorProfileIdByUserId,
-  updateVendorDocument,
-  deleteVendorDocument,
+  isVendorSuspended,
 } from "@GhorBazar/db";
 import {
   auth,
   uploadFile,
   generateFilePath,
+  signVendorDocumentUrl,
   StorageBucket,
 } from "@GhorBazar/auth";
 import {
@@ -25,6 +25,14 @@ import { verification } from "@GhorBazar/db/schema/auth";
 
 import { protectedProcedure, publicProcedure } from "../index";
 import { limitEmailRequests } from "../rate-limit";
+
+async function rejectSuspendedVendor(vendorId: string) {
+  if (await isVendorSuspended(vendorId)) {
+    throw new ORPCError("FORBIDDEN", {
+      message: "Your vendor account is suspended",
+    });
+  }
+}
 
 export const vendorRouter = {
   // Vendor registration endpoint (public)
@@ -240,7 +248,10 @@ export const vendorRouter = {
 
         // Vendor profile remains in "pending" status until admin approves
 
-        return { success: true, documentUrl: publicUrl };
+        return {
+          success: true,
+          documentUrl: signVendorDocumentUrl(publicUrl),
+        };
       } catch (error) {
         console.error("Document upload error:", error);
         if (error instanceof ORPCError) {
@@ -262,45 +273,14 @@ export const vendorRouter = {
       throw new ORPCError("FORBIDDEN");
     }
 
-    return await getVendorDocumentsWithProfile(context.session.user.id);
+    const documents = await getVendorDocumentsWithProfile(
+      context.session.user.id,
+    );
+    return documents.map((document) => ({
+      ...document,
+      documentUrl: signVendorDocumentUrl(document.documentUrl),
+    }));
   }),
-
-  // Update vendor document (protected)
-  updateDocument: protectedProcedure
-    .input(
-      z.object({
-        documentId: z.string(),
-        documentUrl: z.string().url(),
-        documentNumber: z.string().optional(),
-      }),
-    )
-    .handler(async ({ input, context }) => {
-      const userRole = context.session?.user?.role;
-      if (userRole !== "vendor") {
-        throw new ORPCError("FORBIDDEN");
-      }
-
-      await updateVendorDocument(input.documentId, {
-        documentUrl: input.documentUrl,
-        documentNumber: input.documentNumber,
-      });
-
-      return { success: true };
-    }),
-
-  // Delete vendor document (protected)
-  deleteDocument: protectedProcedure
-    .input(z.object({ documentId: z.string() }))
-    .handler(async ({ input, context }) => {
-      const userRole = context.session?.user?.role;
-      if (userRole !== "vendor") {
-        throw new ORPCError("FORBIDDEN");
-      }
-
-      await deleteVendorDocument(input.documentId);
-
-      return { success: true };
-    }),
 
   // =====================================
   // VENDOR PRODUCT MANAGEMENT ENDPOINTS
@@ -459,6 +439,7 @@ export const vendorRouter = {
       if (userRole !== "vendor") {
         throw new ORPCError("FORBIDDEN");
       }
+      await rejectSuspendedVendor(context.session.user.id);
 
       const vendorId = context.session.user.id;
 
@@ -478,7 +459,7 @@ export const vendorRouter = {
 
       try {
         // Generate unique file path
-        const filePath = `${vendorId}/${Date.now()}-${input.fileName}`;
+        const filePath = generateFilePath(vendorId, input.fileName);
         const publicUrl = await uploadFile(
           StorageBucket.PRODUCT_IMG,
           filePath,
@@ -590,6 +571,7 @@ export const vendorRouter = {
       if (userRole !== "vendor") {
         throw new ORPCError("FORBIDDEN");
       }
+      await rejectSuspendedVendor(context.session.user.id);
 
       const vendorId = context.session.user.id;
       const { productId, ...updateData } = input;
@@ -690,6 +672,7 @@ export const vendorRouter = {
       if (userRole !== "vendor") {
         throw new ORPCError("FORBIDDEN");
       }
+      await rejectSuspendedVendor(context.session.user.id);
 
       // Verify product belongs to vendor
       const { getVendorProductById, addProductImage } =
@@ -735,6 +718,7 @@ export const vendorRouter = {
       if (userRole !== "vendor") {
         throw new ORPCError("FORBIDDEN");
       }
+      await rejectSuspendedVendor(context.session.user.id);
 
       // Verify product belongs to vendor
       const { getVendorProductById, deleteProductImage } =

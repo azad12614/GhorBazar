@@ -1,4 +1,5 @@
-import { eq, and, desc, sql, gte, lte } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
+import { z } from "zod";
 import { db } from "../index";
 import {
   order,
@@ -10,6 +11,7 @@ import { product } from "../schema/products";
 import { payment } from "../schema/payment";
 import { cart, cartItem } from "../schema/cart";
 import { buyerAddress } from "../schema/auth";
+import { isVendorSuspended } from "./vendor";
 
 /**
  * Generate unique order number
@@ -19,19 +21,11 @@ async function generateOrderNumber(): Promise<string> {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
 
-  // Get count of orders for this month
-  const startOfMonth = new Date(year, date.getMonth(), 1);
-  const endOfMonth = new Date(year, date.getMonth() + 1, 0, 23, 59, 59);
-
-  const monthOrders = await db
-    .select({ count: sql<number>`cast(count(*) as integer)` })
-    .from(order)
-    .where(
-      and(gte(order.createdAt, startOfMonth), lte(order.createdAt, endOfMonth)),
-    );
-
-  const orderCount = (monthOrders[0]?.count || 0) + 1;
-  const orderSequence = String(orderCount).padStart(5, "0");
+  const result = await db.execute(
+    sql`select nextval('order_number_seq')::int as value`,
+  );
+  const { value } = z.object({ value: z.number() }).parse(result.rows[0]);
+  const orderSequence = String(value).padStart(5, "0");
 
   return `ORD-${year}${month}-${orderSequence}`;
 }
@@ -43,12 +37,7 @@ export async function createOrderFromCart(
   userId: string,
   deliveryAddressId: string,
   _paymentMethod:
-    | "cod"
-    | "bkash"
-    | "nagad"
-    | "rocket"
-    | "card"
-    | "bank_transfer",
+    "cod" | "bkash" | "nagad" | "rocket" | "card" | "bank_transfer",
   notes?: string,
 ) {
   // Get user's cart with items
@@ -98,7 +87,7 @@ export async function createOrderFromCart(
     const prod = item.product;
 
     // Verify product is available
-    if (prod.status !== "active") {
+    if (prod.status !== "active" || (await isVendorSuspended(prod.vendorId))) {
       throw new Error(`Product ${prod.name} is no longer available`);
     }
 
@@ -175,12 +164,23 @@ export async function createOrderFromCart(
       });
 
       // Deduct stock immediately for ALL payment methods
-      await tx
+      // Check and deduct in one statement, so two orders cannot take the same stock.
+      const deducted = await tx
         .update(product)
         .set({
-          stockQuantity: sql`GREATEST(0, ${product.stockQuantity} - ${itemData.quantity})`,
+          stockQuantity: sql`${product.stockQuantity} - ${itemData.quantity}`,
         })
-        .where(eq(product.id, itemData.productId));
+        .where(
+          and(
+            eq(product.id, itemData.productId),
+            sql`${product.stockQuantity} - coalesce(${product.reservedStock}, 0) >= ${itemData.quantity}`,
+          ),
+        )
+        .returning({ id: product.id });
+
+      if (deducted.length === 0) {
+        throw new Error(`Out of stock: ${itemData.productName}`);
+      }
     }
 
     // Create initial tracking entry

@@ -2,6 +2,7 @@ import { eq, and } from "drizzle-orm";
 import { db } from "../index";
 import { cart, cartItem } from "../schema/cart";
 import { product } from "../schema/products";
+import { isVendorSuspended } from "./vendor";
 
 /**
  * Get or create cart for user
@@ -114,7 +115,10 @@ export async function addToCart(
     throw new Error("Product not found");
   }
 
-  if (productData.status !== "active") {
+  if (
+    productData.status !== "active" ||
+    (await isVendorSuspended(productData.vendorId))
+  ) {
     throw new Error("Product is not available");
   }
 
@@ -387,7 +391,10 @@ export async function mergeGuestCart(
         where: eq(product.id, guestItem.productId),
       });
 
-      if (productData?.status !== "active") {
+      if (
+        productData?.status !== "active" ||
+        (await isVendorSuspended(productData.vendorId))
+      ) {
         continue; // Skip unavailable products
       }
 

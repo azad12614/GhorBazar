@@ -4,6 +4,7 @@ import {
   createOrderFromCart,
   getOrderById,
   createPayment,
+  checkDuplicateTransactionId,
   getUserOrders,
   cancelOrder as cancelOrderInDb,
   getPaymentByOrderId,
@@ -36,6 +37,17 @@ export const orderRouter = {
     .input(checkoutSchema)
     .handler(async ({ input, context }) => {
       const userId = context.session.user.id;
+
+      // Checked before the order exists, so a rejected ID leaves the cart intact.
+      if (
+        input.transactionId &&
+        input.paymentMethod !== "cod" &&
+        (await checkDuplicateTransactionId(input.transactionId))
+      ) {
+        throw new ORPCError("BAD_REQUEST", {
+          message: "This transaction ID has already been used.",
+        });
+      }
 
       try {
         // 1. Create order from cart (handles stock validation, reservation, cart clearing)
