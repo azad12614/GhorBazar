@@ -37,7 +37,12 @@ export async function createContext({ context }: CreateContextOptions) {
     }
   }
 
+  // First X-Forwarded-For entry. A caller may forge it, so it is only a first line of defence.
+  const clientIp =
+    context.req.header("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+
   return {
+    clientIp,
     session: enhancedSession,
     vendorProfile,
   };

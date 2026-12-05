@@ -1,8 +1,15 @@
 import { db, getUserByEmail, eq, and, gt } from "@GhorBazar/db";
-import { user, verification, account } from "@GhorBazar/db/schema/auth";
+import {
+  user,
+  verification,
+  account,
+  session,
+} from "@GhorBazar/db/schema/auth";
 import { z } from "zod";
 import { publicProcedure } from "../index";
 import { ORPCError } from "@orpc/server";
+import { createRateLimiter } from "@GhorBazar/auth/rate-limit";
+import { enforceRateLimit, limitEmailRequests } from "../rate-limit";
 import {
   generateOTP,
   sendVerificationOTP,
@@ -10,58 +17,14 @@ import {
 } from "@GhorBazar/auth/email-service";
 import bcrypt from "bcryptjs";
 
-// Simple in-memory rate limiting
-interface RateLimitEntry {
-  count: number;
-  resetTime: number;
-}
-
-const rateLimitStore = new Map<string, RateLimitEntry>();
-
-// Clean up expired entries every 5 minutes
-setInterval(
-  () => {
-    const now = Date.now();
-    for (const [key, entry] of rateLimitStore.entries()) {
-      if (now > entry.resetTime) {
-        rateLimitStore.delete(key);
-      }
-    }
-  },
-  5 * 60 * 1000,
-);
-
-function checkRateLimit(
-  email: string,
-  maxAttempts = 5,
-  windowMs = 15 * 60 * 1000,
-) {
-  const now = Date.now();
-  const entry = rateLimitStore.get(email);
-
-  if (!entry || now > entry.resetTime) {
-    // Create new entry or reset expired one
-    rateLimitStore.set(email, {
-      count: 1,
-      resetTime: now + windowMs,
-    });
-    return true;
-  }
-
-  if (entry.count >= maxAttempts) {
-    const remainingTime = Math.ceil((entry.resetTime - now) / 1000 / 60);
-    throw new ORPCError("TOO_MANY_REQUESTS", {
-      message: `Too many attempts. Please try again in ${remainingTime} minute${remainingTime > 1 ? "s" : ""}.`,
-    });
-  }
-
-  entry.count++;
-  return true;
-}
+const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
+// Keys carry the action, so each action has its own count per email.
+const hitByEmail = createRateLimiter(5, FIFTEEN_MINUTES_MS);
 
 export const authOtpRouter = {
   // Send email verification OTP
   sendVerificationOTP: publicProcedure
+    .use(limitEmailRequests)
     .input(
       z.object({
         email: z.string().email(),
@@ -69,7 +32,7 @@ export const authOtpRouter = {
     )
     .handler(async ({ input }) => {
       // Rate limiting: 5 attempts per 15 minutes
-      checkRateLimit(`verify:${input.email}`, 5, 15 * 60 * 1000);
+      enforceRateLimit(hitByEmail, `verify:${input.email}`);
 
       // Check if user exists
       const existingUser = await getUserByEmail(input.email);
@@ -128,7 +91,7 @@ export const authOtpRouter = {
     )
     .handler(async ({ input }) => {
       // Rate limiting: 5 verification attempts per 15 minutes
-      checkRateLimit(`verify-attempt:${input.email}`, 5, 15 * 60 * 1000);
+      enforceRateLimit(hitByEmail, `verify-attempt:${input.email}`);
 
       // Find valid OTP
       const [otpRecord] = await db
@@ -168,6 +131,7 @@ export const authOtpRouter = {
 
   // Send password reset OTP
   sendPasswordResetOTP: publicProcedure
+    .use(limitEmailRequests)
     .input(
       z.object({
         email: z.string().email(),
@@ -175,7 +139,7 @@ export const authOtpRouter = {
     )
     .handler(async ({ input }) => {
       // Rate limiting: 5 attempts per 15 minutes
-      checkRateLimit(`reset:${input.email}`, 5, 15 * 60 * 1000);
+      enforceRateLimit(hitByEmail, `reset:${input.email}`);
 
       // Check if user exists
       const existingUser = await getUserByEmail(input.email);
@@ -231,7 +195,7 @@ export const authOtpRouter = {
     )
     .handler(async ({ input }) => {
       // Rate limiting: 5 reset attempts per 15 minutes
-      checkRateLimit(`reset-attempt:${input.email}`, 5, 15 * 60 * 1000);
+      enforceRateLimit(hitByEmail, `reset-attempt:${input.email}`);
 
       // Find valid OTP
       const [otpRecord] = await db
@@ -277,6 +241,9 @@ export const authOtpRouter = {
             eq(account.providerId, "credential"),
           ),
         );
+
+      // Sign out everywhere: whoever held the old password loses access.
+      await db.delete(session).where(eq(session.userId, existingUser.id));
 
       // Delete used OTP
       await db.delete(verification).where(eq(verification.id, otpRecord.id));

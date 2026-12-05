@@ -24,10 +24,12 @@ import { db } from "@GhorBazar/db";
 import { verification } from "@GhorBazar/db/schema/auth";
 
 import { protectedProcedure, publicProcedure } from "../index";
+import { limitEmailRequests } from "../rate-limit";
 
 export const vendorRouter = {
   // Vendor registration endpoint (public)
   registerVendor: publicProcedure
+    .use(limitEmailRequests)
     .input(
       z.object({
         email: z.string().email(),
