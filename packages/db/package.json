@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@GhorBazar/env": "workspace:*",
+    "better-auth": "catalog:",
     "dotenv": "catalog:",
     "drizzle-orm": "^0.45.4",
     "drizzle-zod": "^0.8.3",
