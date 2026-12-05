@@ -48,27 +48,6 @@ export async function getVendorDocumentByType(
     .limit(1);
 }
 
-export async function updateVendorDocument(
-  documentId: string,
-  data: Partial<{
-    documentUrl: string;
-    documentNumber: string;
-    verificationStatus: "pending" | "approved" | "rejected" | "suspended";
-    rejectionReason: string;
-  }>,
-) {
-  return await db
-    .update(vendorDocument)
-    .set(data)
-    .where(eq(vendorDocument.id, documentId));
-}
-
-export async function deleteVendorDocument(documentId: string) {
-  return await db
-    .delete(vendorDocument)
-    .where(eq(vendorDocument.id, documentId));
-}
-
 export async function getVendorProfileIdByUserId(userId: string) {
   const result = await db
     .select({ id: vendorProfile.id })

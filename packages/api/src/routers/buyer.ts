@@ -276,7 +276,11 @@ export const buyerRouter = {
             // Match pattern: .../storage/v1/object/public/User_Profile/{path}
             const regex = /\/storage\/v1\/object\/public\/User_Profile\/(.+)$/;
             const match = regex.exec(url);
-            return match?.[1] ?? null;
+            // The stored URL is user-controlled. Only ever delete the caller's own files.
+            const path = match?.[1];
+            return path?.startsWith(`${userId}/`) && !path.includes("..")
+              ? path
+              : null;
           } catch {
             return null;
           }
@@ -354,9 +358,16 @@ export const buyerRouter = {
               }`,
             });
           }
+        } else if (
+          input.profilePicture === oldProfilePicture ||
+          input.profilePicture === currentProfile?.buyerProfile?.profilePicture
+        ) {
+          // Unchanged picture sent back by the form
+          updateData.profilePicture = input.profilePicture;
         } else {
-          // It's already a URL (from previous uploads), keep it as is
-          updateData.profilePicture = input.profilePicture ?? null;
+          throw new ORPCError("BAD_REQUEST", {
+            message: "Upload the picture instead of sending a link",
+          });
         }
       }
 

@@ -3,6 +3,7 @@ import {
   type AnyPgColumn,
   index,
   pgEnum,
+  pgSequence,
   pgTable,
   text,
   timestamp,
@@ -14,6 +15,8 @@ import { product } from "./products";
 import { payment } from "./payment";
 
 // Order status enum
+export const orderNumberSequence = pgSequence("order_number_seq");
+
 export const orderStatusEnum = pgEnum("order_status", [
   "pending", // Order created, awaiting payment
   "payment_pending", // Awaiting payment confirmation

@@ -32,6 +32,22 @@ for await (const file of new Bun.Glob("**/*").scan(CLIENT_DIR)) {
   staticFiles.add(`/${file}`);
 }
 
+const SECURITY_HEADERS = {
+  "content-security-policy": "frame-ancestors 'none'",
+  "x-frame-options": "DENY",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
+};
+
+function withSecurityHeaders(response: Response): Response {
+  const secured = new Response(response.body, response);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    secured.headers.set(name, value);
+  }
+  return secured;
+}
+
 async function proxyToApi(request: Request, url: URL): Promise<Response> {
   const headers = new Headers(request.headers);
   headers.delete("host");
@@ -56,7 +72,7 @@ const server = Bun.serve({
   port: PORT,
   // A sleeping free API can take a long time to answer its first request.
   idleTimeout: 120,
-  fetch(request) {
+  async fetch(request) {
     const url = new URL(request.url);
 
     if (PROXIED_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
@@ -65,14 +81,15 @@ const server = Bun.serve({
 
     if (staticFiles.has(url.pathname)) {
       const isHashedAsset = url.pathname.startsWith("/assets/");
-      return new Response(Bun.file(CLIENT_DIR + url.pathname.slice(1)), {
+      const file = new Response(Bun.file(CLIENT_DIR + url.pathname.slice(1)), {
         headers: isHashedAsset
           ? { "cache-control": "public, max-age=31536000, immutable" }
           : {},
       });
+      return withSecurityHeaders(file);
     }
 
-    return app.fetch(request);
+    return withSecurityHeaders(await app.fetch(request));
   },
 });
 

@@ -47,7 +47,11 @@ import {
   getAllPayouts,
   getYearlyPayoutOverview,
 } from "@GhorBazar/db";
-import { uploadFile, StorageBucket } from "@GhorBazar/auth/storage-service-s3";
+import {
+  uploadFile,
+  signVendorDocumentUrl,
+  StorageBucket,
+} from "@GhorBazar/auth/storage-service-s3";
 import { protectedProcedure, o } from "../index";
 
 // Admin-only procedure middleware
@@ -333,7 +337,16 @@ export const adminRouter = {
       }),
     )
     .handler(async ({ input }) => {
-      return await getVendorDetail(input.vendorUserId);
+      const vendor = await getVendorDetail(input.vendorUserId);
+      if (!vendor) return null;
+
+      return {
+        ...vendor,
+        documents: vendor.documents.map((document) => ({
+          ...document,
+          documentUrl: signVendorDocumentUrl(document.documentUrl),
+        })),
+      };
     }),
 
   approveVendorDocument: adminProcedure

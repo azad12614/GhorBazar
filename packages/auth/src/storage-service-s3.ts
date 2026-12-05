@@ -243,6 +243,22 @@ export function getPresignedUrl(
 }
 
 /**
+ * The Vendor_Doc bucket is private. Turn a stored document URL into a link that
+ * works for ten minutes.
+ */
+export function signVendorDocumentUrl(storedUrl: string): string {
+  const marker = `/${StorageBucket.VENDOR_DOC}/`;
+  const start = storedUrl.indexOf(marker);
+  if (start === -1) {
+    console.warn("Refused to sign a URL outside the vendor document bucket");
+    return "";
+  }
+
+  const path = storedUrl.slice(start + marker.length);
+  return getPresignedUrl(StorageBucket.VENDOR_DOC, path, 10 * 60);
+}
+
+/**
  * Generate a unique file path for storage
  * @param userId - User ID
  * @param fileName - Original file name
