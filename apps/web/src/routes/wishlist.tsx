@@ -54,7 +54,6 @@ type WishlistItem = {
     brand: string | null;
     rating?: string | number | null;
     reviewCount?: string | number | null;
-    vendorName?: string;
   };
 };
 
@@ -67,7 +66,7 @@ function WishlistPage() {
     },
   });
 
-  const wishlistItems = (wishlistData?.wishlist ?? []) as WishlistItem[];
+  const wishlistItems = wishlistData?.wishlist ?? [];
 
   const getAvailableStock = (item: WishlistItem) => {
     return item.product.stockQuantity - item.product.reservedStock;
@@ -171,7 +170,6 @@ function WishlistPage() {
                       rating={Number(item.product.rating) || 0}
                       reviewCount={Number(item.product.reviewCount) || 0}
                       discountPercentage={discountPercentage}
-                      vendorName={item.product.vendorName}
                       stockQuantity={availableStock}
                     />
                   );

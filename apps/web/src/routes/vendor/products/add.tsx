@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { readAsDataUrl } from "@/utils/read-file";
+import { unitTypeSchema, type UnitType } from "@/utils/product-options";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useForm } from "@tanstack/react-form";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -55,12 +58,7 @@ type UploadedImage = {
 };
 
 // Type for categories returned from API
-type Category = {
-  id: string;
-  name: string;
-  slug: string;
-  subcategories: { id: string; name: string; slug: string }[];
-};
+const statusSchema = z.enum(["draft", "active"]);
 
 function AddProduct() {
   const navigate = useNavigate();
@@ -72,7 +70,7 @@ function AddProduct() {
   const { data: categories, isLoading: categoriesLoading } = useQuery({
     queryKey: ["vendor", "categories"],
     queryFn: async () => {
-      return (await client.vendor.getCategories()) as Category[];
+      return await client.vendor.getCategories();
     },
   });
 
@@ -80,12 +78,7 @@ function AddProduct() {
   const uploadImageMutation = useMutation({
     mutationFn: async (file: File) => {
       // Read file as base64
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+      const base64 = await readAsDataUrl(file);
 
       const result = await client.vendor.uploadProductImage({
         fileData: base64,
@@ -110,27 +103,13 @@ function AddProduct() {
       salePrice?: number;
       stockQuantity: number;
       lowStockThreshold?: number;
-      unitType?: string;
+      unitType?: UnitType;
       minimumOrderQuantity?: number;
       status?: "draft" | "active";
       thumbnailUrl?: string;
       images?: { url: string; altText?: string; displayOrder: number }[];
     }) => {
-      return await client.vendor.createProduct({
-        ...data,
-        unitType: data.unitType as
-          | "piece"
-          | "bag"
-          | "kg"
-          | "gram"
-          | "ton"
-          | "sqft"
-          | "cft"
-          | "meter"
-          | "liter"
-          | "gallon"
-          | undefined,
-      });
+      return await client.vendor.createProduct(data);
     },
     onSuccess: () => {
       // Invalidate vendor products query
@@ -155,9 +134,9 @@ function AddProduct() {
       salePrice: "",
       stockQuantity: "",
       lowStockThreshold: "5",
-      unitType: "piece",
+      unitType: unitTypeSchema.parse("piece"),
       minimumOrderQuantity: "1",
-      status: "draft" as "draft" | "active",
+      status: statusSchema.parse("draft"),
     },
     onSubmit: async ({ value }) => {
       setIsSubmitting(true);
@@ -626,7 +605,11 @@ function AddProduct() {
                         id="unitType"
                         className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                         value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
+                        onChange={(e) =>
+                          field.handleChange(
+                            unitTypeSchema.parse(e.target.value),
+                          )
+                        }
                         onBlur={field.handleBlur}
                       >
                         {unitTypeOptions.map((option) => (

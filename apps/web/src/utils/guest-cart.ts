@@ -1,21 +1,27 @@
+import { z } from "zod";
+
 // Guest cart utilities using localStorage
 
-export type GuestCartItem = {
-  id: string; // product ID
-  productId: string;
-  name: string;
-  price: string;
-  thumbnailUrl: string | null;
-  quantity: number;
-  vendorName?: string;
-};
+const guestCartSchema = z.array(
+  z.object({
+    id: z.string(), // product ID
+    productId: z.string(),
+    name: z.string(),
+    price: z.string(),
+    thumbnailUrl: z.string().nullable(),
+    quantity: z.number(),
+    vendorName: z.string().optional(),
+  }),
+);
+
+export type GuestCartItem = z.infer<typeof guestCartSchema>[number];
 
 const CART_STORAGE_KEY = "guestCart";
 
 export function getGuestCart(): GuestCartItem[] {
   try {
     const cart = localStorage.getItem(CART_STORAGE_KEY);
-    return cart ? (JSON.parse(cart) as GuestCartItem[]) : [];
+    return cart ? guestCartSchema.parse(JSON.parse(cart)) : [];
   } catch (error) {
     console.error("Error reading guest cart:", error);
     return [];

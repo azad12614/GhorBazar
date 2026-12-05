@@ -19,12 +19,6 @@ type Address = {
   isDefault: boolean;
 };
 
-type BuyerProfileData = {
-  phoneNumber?: string | null;
-  dateOfBirth?: Date | null;
-  profilePicture?: string | null;
-};
-
 type AddressFormModalProps = {
   address: Address | null;
   onClose: () => void;
@@ -70,7 +64,7 @@ export function AddressFormModal({
   // Auto-populate fullName and phoneNumber from profile (only for new addresses)
   useEffect(() => {
     if (!isEditing && session?.data?.user && profile) {
-      const buyerProfile = profile.buyerProfile as BuyerProfileData | undefined;
+      const buyerProfile = profile.buyerProfile;
       setFormData((prev) => ({
         ...prev,
         fullName: session.data?.user.name || "",

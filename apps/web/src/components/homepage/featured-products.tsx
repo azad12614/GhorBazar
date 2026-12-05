@@ -4,21 +4,6 @@ import { ArrowRight } from "lucide-react";
 import { CountdownTimer } from "./countdown-timer";
 import { ProductCard } from "../product/product-card";
 
-type FeaturedProduct = {
-  id: string;
-  name: string;
-  slug: string;
-  thumbnailUrl: string | null;
-  price: string;
-  salePrice: string | null;
-  stockQuantity: number;
-  rating: string | null;
-  reviewCount: number | null;
-  vendorName: string | null;
-  discountPercentage: string | null;
-  dealEndsAt: Date | null;
-};
-
 type FeaturedProductsProps = {
   type: "featured" | "popular" | "deal";
   title: string;
@@ -36,7 +21,7 @@ export function FeaturedProducts({
     }),
   );
 
-  const products = (productsData || []) as FeaturedProduct[];
+  const products = productsData || [];
 
   // Get deal end time - deals end at midnight every day
   const getMidnight = () => {
@@ -94,11 +79,7 @@ export function FeaturedProducts({
                 rating={product.rating ? parseFloat(product.rating) : undefined}
                 reviewCount={product.reviewCount || undefined}
                 vendorName={product.vendorName || undefined}
-                discountPercentage={
-                  product.discountPercentage
-                    ? parseFloat(product.discountPercentage)
-                    : undefined
-                }
+                discountPercentage={product.discountPercentage || undefined}
               />
             ))}
           </div>

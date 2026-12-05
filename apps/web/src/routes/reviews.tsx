@@ -54,7 +54,7 @@ type ReviewableProduct = {
   thumbnailUrl: string | null;
   orderItemId: string;
   orderId: string;
-  deliveredAt: Date;
+  deliveredAt: Date | null;
 };
 
 function RouteComponent() {
@@ -174,9 +174,8 @@ function RouteComponent() {
     );
   }
 
-  const reviews = (reviewsData?.reviews || []) as unknown as UserReview[];
-  const reviewableProducts = (reviewableData?.products ||
-    []) as unknown as ReviewableProduct[];
+  const reviews = reviewsData?.reviews || [];
+  const reviewableProducts = reviewableData?.products || [];
 
   return (
     <div className="container mx-auto p-6 max-w-5xl">
@@ -226,9 +225,10 @@ function RouteComponent() {
                       </Link>
                       <p className="text-sm text-gray-500 mt-1">
                         Delivered{" "}
-                        {formatDistanceToNow(new Date(item.deliveredAt), {
-                          addSuffix: true,
-                        })}
+                        {item.deliveredAt &&
+                          formatDistanceToNow(item.deliveredAt, {
+                            addSuffix: true,
+                          })}
                       </p>
                     </div>
 

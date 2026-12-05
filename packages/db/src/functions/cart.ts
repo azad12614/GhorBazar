@@ -270,7 +270,7 @@ export async function getCartWithTotals(userId: string) {
 
   if (!userCart?.items) {
     return {
-      cart: userCart,
+      cart: userCart && { ...userCart, items: [] },
       itemCount: 0,
       subtotal: "0",
       hasUnavailableItems: false,

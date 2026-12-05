@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -34,6 +35,8 @@ export const Route = createFileRoute("/iamadmin/banners")({
   component: BannersPage,
 });
 
+const positionSchema = z.enum(["hero", "side_top", "side_bottom"]);
+
 /** The value a date input expects, in the admin's local time. */
 function toDateInput(date?: Date | null) {
   return date ? format(date, "yyyy-MM-dd") : "";
@@ -67,7 +70,7 @@ function BannersPage() {
   const [imageUrl, setImageUrl] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [linkText, setLinkText] = useState("");
-  const [position, setPosition] = useState<string>("hero");
+  const [position, setPosition] = useState(positionSchema.parse("hero"));
   const [displayOrder, setDisplayOrder] = useState(0);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -114,7 +117,8 @@ function BannersPage() {
     setIsUploading(true);
     const reader = new FileReader();
     reader.onloadend = () => {
-      const dataUrl = reader.result as string;
+      const dataUrl = reader.result;
+      if (typeof dataUrl !== "string") return;
       setImagePreview(dataUrl);
       uploadBannerMutation.mutate({
         base64: dataUrl,
@@ -237,7 +241,7 @@ function BannersPage() {
     setImageUrl(b.imageUrl);
     setLinkUrl(b.linkUrl || "");
     setLinkText(b.linkText || "");
-    setPosition(b.position);
+    setPosition(positionSchema.parse(b.position));
     setDisplayOrder(b.displayOrder);
     setStartDate(toDateInput(b.startsAt));
     setEndDate(toDateInput(b.endsAt));
@@ -253,7 +257,7 @@ function BannersPage() {
         imageUrl,
         linkUrl: linkUrl || undefined,
         linkText: linkText || undefined,
-        position: position as "hero" | "side_top" | "side_bottom",
+        position,
         displayOrder,
         ...toBannerDates(startDate, endDate),
       });
@@ -264,7 +268,7 @@ function BannersPage() {
         imageUrl,
         linkUrl: linkUrl || undefined,
         linkText: linkText || undefined,
-        position: position as "hero" | "side_top" | "side_bottom",
+        position,
         displayOrder,
         ...toBannerDates(startDate, endDate),
       });
@@ -365,7 +369,7 @@ function BannersPage() {
                         alt={b.title}
                         className="h-20 w-full sm:h-16 sm:w-24 rounded object-cover bg-muted flex-shrink-0"
                         onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = "none";
+                          e.currentTarget.style.display = "none";
                         }}
                       />
                       <div className="flex-1 min-w-0 w-full">
@@ -494,7 +498,7 @@ function BannersPage() {
                         alt="Banner preview"
                         className="w-full h-32 object-cover"
                         onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = "none";
+                          e.currentTarget.style.display = "none";
                         }}
                       />
                     </div>
@@ -546,7 +550,9 @@ function BannersPage() {
                   <Label>Position</Label>
                   <Select
                     value={position}
-                    onChange={(e) => setPosition(e.target.value)}
+                    onChange={(e) =>
+                      setPosition(positionSchema.parse(e.target.value))
+                    }
                   >
                     <option value="hero">Hero</option>
                     <option value="side_top">Side Top</option>

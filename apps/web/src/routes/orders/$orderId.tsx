@@ -22,63 +22,6 @@ import { Separator } from "@/components/ui/separator";
 import { WriteReviewModal } from "@/components/reviews/write-review-modal";
 
 // Type definitions for Order and related entities
-type OrderItem = {
-  id: string;
-  productId: string;
-  productName: string;
-  quantity: number;
-  unitPrice: string;
-  salePrice: string | null;
-  subtotal: string;
-  thumbnailUrl: string | null;
-  product: {
-    name: string;
-    slug: string;
-    thumbnailUrl: string | null;
-  };
-};
-
-type Payment = {
-  id: string;
-  paymentMethod: string;
-  status: string;
-  amount: string;
-};
-
-type TrackingUpdate = {
-  id: string;
-  status: string;
-  location: string | null;
-  notes: string | null;
-  timestamp: Date;
-  createdAt: Date | string;
-};
-
-type Order = {
-  id: string;
-  orderNumber: string;
-  status: string;
-  total: string;
-  subtotal: string;
-  deliveryFee: string;
-  tax: string;
-  discount: string;
-  createdAt: Date;
-  deliveredAt: Date | null;
-  estimatedDeliveryDate: Date | null;
-  notes: string | null;
-  deliveryFullName: string;
-  deliveryPhoneNumber: string;
-  deliveryAddressLine1: string;
-  deliveryAddressLine2: string | null;
-  deliveryCity: string;
-  deliveryDistrict: string;
-  deliveryPostalCode: string | null;
-  items: OrderItem[];
-  payment: Payment | null;
-  tracking: TrackingUpdate[];
-};
-
 export const Route = createFileRoute("/orders/$orderId")({
   component: OrderDetailPage,
   beforeLoad: async (opts) => {
@@ -170,7 +113,7 @@ function OrderDetailPage() {
   });
 
   // Cast to proper type to handle Drizzle relation types
-  const order = orderData as unknown as Order | undefined;
+  const order = orderData;
 
   // Check which products user has already reviewed
   const { data: userReviews } = useQuery({

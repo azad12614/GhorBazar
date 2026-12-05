@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -14,6 +15,10 @@ import { ProductCard } from "./product-card";
 import { ProductFilters } from "./product-filters";
 import { orpc } from "@/utils/orpc";
 import { useQuery } from "@tanstack/react-query";
+
+const recentSearchesSchema = z.array(z.string()).catch([]);
+const sortBySchema = z.enum(["price", "createdAt", "popularity", "rating"]);
+const sortOrderSchema = z.enum(["asc", "desc"]);
 
 type FilterState = {
   categoryId?: string;
@@ -43,7 +48,7 @@ export function AllProductsPage() {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("recentSearches");
       if (saved) {
-        setRecentSearches(JSON.parse(saved) as string[]);
+        setRecentSearches(recentSearchesSchema.parse(JSON.parse(saved)));
       }
     }
   }, []);
@@ -65,8 +70,7 @@ export function AllProductsPage() {
 
   const currentPage = searchParams?.page ?? 1;
   const itemsPerPage = 20;
-  const sortBy = (searchParams?.sortBy ?? "createdAt") as
-    "price" | "createdAt" | "popularity" | "rating";
+  const sortBy = sortBySchema.catch("createdAt").parse(searchParams?.sortBy);
   const sortOrder = searchParams?.sortOrder ?? "desc";
 
   const filters: FilterState = {
@@ -173,8 +177,8 @@ export function AllProductsPage() {
     void navigate({
       search: (prev) => ({
         ...prev,
-        sortBy: sort as "price" | "createdAt" | "popularity",
-        sortOrder: order as "asc" | "desc",
+        sortBy: sortBySchema.exclude(["rating"]).catch("createdAt").parse(sort),
+        sortOrder: sortOrderSchema.catch("desc").parse(order),
         page: 1,
       }),
     });

@@ -1,3 +1,4 @@
+import { getBuyerProfileData } from "@/utils/buyer-profile";
 import { getErrorMessage } from "@/utils/error";
 import { client } from "@/utils/orpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -39,28 +40,6 @@ type ProfileFormData = {
   phoneNumber: string;
   profilePicture: string;
 };
-
-// Helper to safely extract buyer profile data (handles both object and array types)
-function getBuyerProfileData(buyerProfile: unknown): {
-  phoneNumber?: string;
-  profilePicture?: string;
-} {
-  if (!buyerProfile) return {};
-  // Handle array case (take first item)
-  if (Array.isArray(buyerProfile)) {
-    const first = buyerProfile[0] as Record<string, unknown> | undefined;
-    return {
-      phoneNumber: (first?.phoneNumber as string) ?? undefined,
-      profilePicture: (first?.profilePicture as string) ?? undefined,
-    };
-  }
-  // Handle object case
-  const profile = buyerProfile as Record<string, unknown>;
-  return {
-    phoneNumber: (profile.phoneNumber as string) ?? undefined,
-    profilePicture: (profile.profilePicture as string) ?? undefined,
-  };
-}
 
 export function ProfileForm() {
   const queryClient = useQueryClient();
@@ -147,11 +126,7 @@ export function ProfileForm() {
     } catch (error) {
       if (error instanceof z.ZodError) {
         const fieldErrors: Record<string, string> = {};
-        const zodIssues = error.issues as {
-          path: (string | number)[];
-          message: string;
-        }[];
-        for (const issue of zodIssues) {
+        for (const issue of error.issues) {
           const fieldName = issue.path[0];
           if (fieldName && typeof fieldName === "string") {
             fieldErrors[fieldName] = issue.message;
@@ -224,7 +199,8 @@ export function ProfileForm() {
     // Convert to base64 for now (in production, upload to cloud storage)
     const reader = new FileReader();
     reader.onloadend = () => {
-      const base64String = reader.result as string;
+      const base64String = reader.result;
+      if (typeof base64String !== "string") return;
       handleFieldChange("profilePicture", base64String);
       toast.success("Image uploaded successfully");
       setUploadingImage(false);

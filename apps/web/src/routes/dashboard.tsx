@@ -1,3 +1,4 @@
+import { getBuyerProfileData } from "@/utils/buyer-profile";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -86,35 +87,7 @@ function formatDate(date: Date | string) {
   });
 }
 
-// Safely extracts buyer profile fields — handles both object and array shapes
-function getBuyerProfileData(buyerProfile: unknown): {
-  phoneNumber?: string;
-  profilePicture?: string;
-} {
-  if (!buyerProfile) return {};
-  if (Array.isArray(buyerProfile)) {
-    const first = buyerProfile[0] as Record<string, unknown> | undefined;
-    return {
-      phoneNumber: (first?.phoneNumber as string) ?? undefined,
-      profilePicture: (first?.profilePicture as string) ?? undefined,
-    };
-  }
-  const profile = buyerProfile as Record<string, unknown>;
-  return {
-    phoneNumber: (profile.phoneNumber as string) ?? undefined,
-    profilePicture: (profile.profilePicture as string) ?? undefined,
-  };
-}
-
 // Type for order items in dashboard
-type DashboardOrder = {
-  id: string;
-  orderNumber: string;
-  status: string;
-  total: string;
-  createdAt: Date | string;
-};
-
 function RouteComponent() {
   const { session } = Route.useRouteContext();
 
@@ -327,7 +300,7 @@ function RouteComponent() {
             </div>
           ) : (
             <div className="space-y-1">
-              {(recentOrders as unknown as DashboardOrder[]).map((order) => (
+              {recentOrders.map((order) => (
                 <Link
                   key={order.id}
                   to="/orders/$orderId"

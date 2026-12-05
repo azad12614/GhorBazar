@@ -10,6 +10,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FileUpload } from "@/components/shared/file-upload";
 
+type UploadedFile = {
+  base64: string;
+  fileName: string;
+  contentType: string;
+};
+
+// A function keeps the type from narrowing to null.
+function noUploadedFile(): UploadedFile | null {
+  return null;
+}
+
 export const Route = createFileRoute("/vendor/onboarding")({
   component: VendorOnboarding,
 });
@@ -66,18 +77,10 @@ function VendorOnboarding() {
       contactAddress: "",
       tradeLicenseUrl: "",
       tradeLicenseNumber: "",
-      tradeLicenseData: null as {
-        base64: string;
-        fileName: string;
-        contentType: string;
-      } | null,
+      tradeLicenseData: noUploadedFile(),
       nidUrl: "",
       nidNumber: "",
-      nidData: null as {
-        base64: string;
-        fileName: string;
-        contentType: string;
-      } | null,
+      nidData: noUploadedFile(),
     },
     onSubmit: async ({ value }) => {
       if (!session?.user?.id) {

@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -8,20 +9,21 @@ import { client } from "@/utils/orpc";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-type OrderStatus =
-  | "pending"
-  | "payment_pending"
-  | "payment_confirmed"
-  | "processing"
-  | "ready_to_ship"
-  | "shipped"
-  | "in_transit"
-  | "out_for_delivery"
-  | "delivered"
-  | "cancelled"
-  | "refund_requested"
-  | "refunded"
-  | "failed";
+const orderStatusSchema = z.enum([
+  "pending",
+  "payment_pending",
+  "payment_confirmed",
+  "processing",
+  "ready_to_ship",
+  "shipped",
+  "in_transit",
+  "out_for_delivery",
+  "delivered",
+  "cancelled",
+  "refund_requested",
+  "refunded",
+  "failed",
+]);
 
 export const Route = createFileRoute("/vendor/orders/")({
   component: VendorOrdersPage,
@@ -104,7 +106,7 @@ function VendorOrdersPage() {
       return await client.vendor.getOrders({
         page,
         limit: 10,
-        status: activeFilter ? (activeFilter as OrderStatus) : undefined,
+        status: orderStatusSchema.safeParse(activeFilter).data,
       });
     },
   });

@@ -9,19 +9,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 // Type definitions
-type OrderListItem = {
-  id: string;
-  orderNumber: string;
-  status: string;
-  total: string;
-  createdAt: Date | string;
-  items: {
-    id: string;
-    productName: string;
-    quantity: number;
-  }[];
-};
-
 export const Route = createFileRoute("/orders/")({
   component: OrdersPage,
   head: () => ({
@@ -259,7 +246,7 @@ function OrdersPage() {
               </div>
             ) : (
               <div className="space-y-3">
-                {(orders as unknown as OrderListItem[]).map((order) => (
+                {orders.map((order) => (
                   <Link
                     key={order.id}
                     to="/orders/$orderId"

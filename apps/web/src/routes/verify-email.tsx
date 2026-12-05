@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { OTPInput } from "@/components/ui/otp-input";
 
+const pendingAuthSchema = z.object({ email: z.string(), password: z.string() });
+
 export const Route = createFileRoute("/verify-email")({
   component: VerifyEmailPage,
   validateSearch: z.object({
@@ -72,10 +74,9 @@ function VerifyEmailPage() {
         const pendingAuthStr = sessionStorage.getItem("pendingAuth");
         if (pendingAuthStr) {
           try {
-            const { email, password } = JSON.parse(pendingAuthStr) as {
-              email: string;
-              password: string;
-            };
+            const { email, password } = pendingAuthSchema.parse(
+              JSON.parse(pendingAuthStr),
+            );
             // Sign in automatically
             await authClient.signIn.email({
               email,

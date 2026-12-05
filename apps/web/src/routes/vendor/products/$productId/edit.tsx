@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { readAsDataUrl } from "@/utils/read-file";
+import { unitTypeSchema, type UnitType } from "@/utils/product-options";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useForm } from "@tanstack/react-form";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -58,21 +61,8 @@ type UploadedImage = {
 };
 
 // Type for categories returned from API
-type Category = {
-  id: string;
-  name: string;
-  slug: string;
-  subcategories: { id: string; name: string; slug: string }[];
-};
-
-type ProductImage = {
-  id: string;
-  url: string;
-  altText: string | null;
-  displayOrder: number;
-};
-
-type EditableProductStatus = "draft" | "active" | "inactive";
+const statusSchema = z.enum(["draft", "active", "inactive"]);
+type EditableProductStatus = z.infer<typeof statusSchema>;
 
 function EditProduct() {
   const navigate = useNavigate();
@@ -86,7 +76,7 @@ function EditProduct() {
   const { data: categories, isLoading: categoriesLoading } = useQuery({
     queryKey: ["vendor", "categories"],
     queryFn: async () => {
-      return (await client.vendor.getCategories()) as Category[];
+      return await client.vendor.getCategories();
     },
   });
 
@@ -109,7 +99,7 @@ function EditProduct() {
       // Set initial images
       if (product.images && product.images.length > 0) {
         setUploadedImages(
-          (product.images as ProductImage[]).map((img) => ({
+          product.images.map((img) => ({
             id: img.id,
             url: img.url,
             altText: img.altText ?? undefined,
@@ -125,12 +115,7 @@ function EditProduct() {
   const uploadImageMutation = useMutation({
     mutationFn: async (file: File) => {
       // Read file as base64
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+      const base64 = await readAsDataUrl(file);
 
       const result = await client.vendor.uploadProductImage({
         fileData: base64,
@@ -156,26 +141,12 @@ function EditProduct() {
       salePrice?: number | null;
       stockQuantity?: number;
       lowStockThreshold?: number;
-      unitType?: string;
+      unitType?: UnitType;
       minimumOrderQuantity?: number;
       status?: EditableProductStatus;
       thumbnailUrl?: string;
     }) => {
-      return await client.vendor.updateProduct({
-        ...data,
-        unitType: data.unitType as
-          | "piece"
-          | "bag"
-          | "kg"
-          | "gram"
-          | "ton"
-          | "sqft"
-          | "cft"
-          | "meter"
-          | "liter"
-          | "gallon"
-          | undefined,
-      });
+      return await client.vendor.updateProduct(data);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["vendor", "products"] });
@@ -226,7 +197,7 @@ function EditProduct() {
       lowStockThreshold: product?.lowStockThreshold?.toString() ?? "5",
       unitType: product?.unitType ?? "piece",
       minimumOrderQuantity: product?.minimumOrderQuantity?.toString() ?? "1",
-      status: (product?.status ?? "draft") as EditableProductStatus,
+      status: statusSchema.catch("draft").parse(product?.status),
     },
     onSubmit: async ({ value }) => {
       setIsSubmitting(true);
@@ -344,7 +315,7 @@ function EditProduct() {
       // Map out_of_stock to inactive for editing purposes
       const editableStatus =
         product.status === "out_of_stock" ? "inactive" : product.status;
-      form.setFieldValue("status", editableStatus as EditableProductStatus);
+      form.setFieldValue("status", statusSchema.parse(editableStatus));
     }
   }, [product, form]);
 
@@ -785,17 +756,7 @@ function EditProduct() {
                         value={field.state.value}
                         onChange={(e) =>
                           field.handleChange(
-                            e.target.value as
-                              | "piece"
-                              | "bag"
-                              | "kg"
-                              | "gram"
-                              | "ton"
-                              | "sqft"
-                              | "cft"
-                              | "meter"
-                              | "liter"
-                              | "gallon",
+                            unitTypeSchema.parse(e.target.value),
                           )
                         }
                         onBlur={field.handleBlur}
@@ -969,9 +930,7 @@ function EditProduct() {
                           value={option.value}
                           checked={field.state.value === option.value}
                           onChange={() =>
-                            field.handleChange(
-                              option.value as EditableProductStatus,
-                            )
+                            field.handleChange(statusSchema.parse(option.value))
                           }
                           className="h-4 w-4 text-primary"
                         />

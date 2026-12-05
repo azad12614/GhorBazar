@@ -27,19 +27,6 @@ const TABS: {
   },
 ];
 
-type PopularProduct = {
-  id: string;
-  name: string;
-  slug: string;
-  thumbnailUrl: string | null;
-  price: string;
-  salePrice: string | null;
-  stockQuantity: number;
-  rating: string | null;
-  reviewCount: number | null;
-  vendorName: string | null;
-};
-
 export function PopularProducts() {
   const [activeTab, setActiveTab] = useState<Tab>("trending");
 
@@ -51,9 +38,7 @@ export function PopularProducts() {
     orpc.homepage.getAllTimeBestsellers.queryOptions({ input: { limit: 10 } }),
   );
 
-  const products = (
-    activeTab === "trending" ? trending : allTime
-  ) as PopularProduct[];
+  const products = activeTab === "trending" ? trending : allTime;
   const isLoading = activeTab === "trending" ? trendingLoading : allTimeLoading;
 
   return (

@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
@@ -30,7 +31,14 @@ export const Route = createFileRoute("/vendor/products/")({
   },
 });
 
-type ProductStatus = "draft" | "active" | "inactive" | "out_of_stock";
+const productStatusSchema = z.enum([
+  "draft",
+  "active",
+  "inactive",
+  "out_of_stock",
+]);
+type ProductStatus = z.infer<typeof productStatusSchema>;
+const statusFilterSchema = z.enum([...productStatusSchema.options, "all"]);
 
 type Product = {
   id: string;
@@ -130,7 +138,7 @@ function VendorProductsList() {
     setEditStockValue(0);
   };
 
-  const products = (productsData?.products ?? []) as Product[];
+  const products = productsData?.products ?? [];
   const pagination = productsData?.pagination;
 
   const getStatusBadge = (status: string) => {
@@ -204,7 +212,7 @@ function VendorProductsList() {
                 <select
                   value={statusFilter}
                   onChange={(e) => {
-                    setStatusFilter(e.target.value as ProductStatus | "all");
+                    setStatusFilter(statusFilterSchema.parse(e.target.value));
                     setPage(1);
                   }}
                   className="flex h-9 w-full sm:w-[200px] rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
